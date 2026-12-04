@@ -1,4 +1,5 @@
 import type { AbsoluteUrl, IReason, IsoDateTime } from './common';
+import type { ICustomScriptState, IHtmlPagesSettings } from './provider';
 
 /**
  * Scan scope. Default is a single site (A4 / Section 2). Tenant-wide is an explicit,
@@ -35,6 +36,9 @@ export type SiteCoverageStatus = 'scanned' | 'partial' | 'skipped' | 'access-den
 
 export interface IWebCoverage {
   webUrl: AbsoluteUrl;
+  webTemplate?: string;
+  /** HTML pages feature and 'Allow HTML files' state for this web (FINDINGS F-02). */
+  htmlPagesSettings?: IHtmlPagesSettings;
   status: SiteCoverageStatus;
   listsInspected: number;
   pagesInspected: number;
@@ -54,6 +58,11 @@ export interface ISiteCoverage {
   findingsCount: number;
   /** Requests that were throttled (429/503) and retried. */
   throttledRequests: number;
+  /** Per-site custom script state (DenyAddAndCustomizePages), when determined (FINDINGS F-04). */
+  customScript?: ICustomScriptState;
+  /** Root web title and template, for reports. */
+  title?: string;
+  webTemplate?: string;
   reasons: IReason[];
 }
 

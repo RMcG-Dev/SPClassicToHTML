@@ -25,7 +25,7 @@ import type {
 } from './findings';
 import type { IRateCard } from './rateCard';
 import type { IScanSettings, IWebCoverage, ScanProgressEvent, IScanRun } from './scanRun';
-import type { ISharePointProvider } from './provider';
+import type { ICustomScriptState, ISharePointProvider } from './provider';
 import type { ICancellationSignal, IHtmlParser, ILogger } from './services';
 
 /** Context handed to a site scanner for one site collection. */
@@ -50,6 +50,8 @@ export interface ISiteScanResult {
   webCoverage: IWebCoverage[];
   pagesInspected: number;
   warnings: IReason[];
+  /** Set by the classic scanner; the runner copies it into ISiteCoverage.customScript. */
+  customScript?: ICustomScriptState;
 }
 
 export interface ISiteScanner {

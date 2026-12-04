@@ -335,6 +335,17 @@
           "type": "number",
           "description": "Requests that were throttled (429/503) and retried."
         },
+        "customScript": {
+          "$ref": "#/definitions/ICustomScriptState",
+          "description": "Per-site custom script state (DenyAddAndCustomizePages), when determined (FINDINGS F-04)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Root web title and template, for reports."
+        },
+        "webTemplate": {
+          "type": "string"
+        },
         "reasons": {
           "type": "array",
           "items": {
@@ -372,6 +383,13 @@
         "webUrl": {
           "$ref": "#/definitions/AbsoluteUrl"
         },
+        "webTemplate": {
+          "type": "string"
+        },
+        "htmlPagesSettings": {
+          "$ref": "#/definitions/IHtmlPagesSettings",
+          "description": "HTML pages feature and 'Allow HTML files' state for this web (FINDINGS F-02)."
+        },
         "status": {
           "$ref": "#/definitions/SiteCoverageStatus"
         },
@@ -397,6 +415,38 @@
       ],
       "additionalProperties": false
     },
+    "IHtmlPagesSettings": {
+      "type": "object",
+      "properties": {
+        "htmlPagesFeature": {
+          "type": "string",
+          "enum": [
+            "active",
+            "inactive",
+            "unknown"
+          ],
+          "description": "HtmlPages feature (b35f1374-...) active on the web."
+        },
+        "allowHtmlFiles": {
+          "type": "string",
+          "enum": [
+            "enabled",
+            "disabled",
+            "unknown"
+          ],
+          "description": "'Allow HTML files' library setting, where readable."
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "htmlPagesFeature",
+        "allowHtmlFiles"
+      ],
+      "additionalProperties": false,
+      "description": "Site Pages library HTML settings (F-02)."
+    },
     "IReason": {
       "type": "object",
       "properties": {
@@ -415,6 +465,37 @@
       ],
       "additionalProperties": false,
       "description": "Plain-language reason attached to every classification, rule hit and risk."
+    },
+    "ICustomScriptState": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "allowed",
+            "blocked",
+            "unknown"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "tenant-admin",
+            "effective-permissions",
+            "none"
+          ],
+          "description": "How the state was determined: tenant admin API (authoritative) or effective permissions (heuristic)."
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "source"
+      ],
+      "additionalProperties": false,
+      "description": "Per-site custom script state (DenyAddAndCustomizePages, F-04). 'allowed' means custom script can be added; 'blocked' means NoScript."
     },
     "ICoverageLimitation": {
       "type": "object",

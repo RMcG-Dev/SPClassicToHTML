@@ -128,7 +128,12 @@ export interface IListInfo {
 }
 
 export interface IListItemQuery {
-  /** Internal field names to select (beyond the standard file fields). */
+  /**
+   * Internal field names to select (beyond the standard file fields).
+   * Contract: a requested field that does not exist on the list is NOT an error; it is simply
+   * absent from IListItemRecord.fields. A field that exists but is empty is present with value null
+   * (or ''). This lets scanners apply the PnP 'field exists' rules (FINDINGS F-04).
+   */
   fields: string[];
   /** Restrict to files with these extensions (without dots). */
   fileExtensions?: string[];
