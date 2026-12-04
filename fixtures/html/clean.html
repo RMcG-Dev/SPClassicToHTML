@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Team welcome (clean)</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; margin: 24px; }
+    .panel { display: none; padding: 8px; border: 1px solid #ccc; }
+    .panel.open { display: block; }
+    .hero { background: url('/sites/seed/SiteAssets/hero.png') no-repeat; }
+  </style>
+</head>
+<body>
+  <h1>Welcome to the team</h1>
+  <div class="hero"></div>
+  <img src="../SiteAssets/logo.png" alt="Team logo">
+  <p>Note: the task summary below will come from the SeedTasks list through the HTML page list data feature (lists and Excel only).</p>
+  <button type="button" id="toggle">Show details</button>
+  <div class="panel" id="details">Details about the team.</div>
+  <p><a href="/sites/seed/SitePages/Home.aspx">Back to home</a> | <a href="#top">Top</a> | <a href="mailto:team@contoso.example">Mail the team</a></p>
+  <script>
+    (function () {
+      var btn = document.getElementById('toggle');
+      var panel = document.getElementById('details');
+      btn.addEventListener('click', function () {
+        panel.classList.toggle('open');
+      });
+    })();
+  </script>
+</body>
+</html>

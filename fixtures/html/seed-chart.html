@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Seed chart HTML page</title>
+  <!-- Chart.js from the Microsoft-managed CDN. The host and path are PLACEHOLDERS (FINDINGS F-02, UNVERIFIED);
+       replace them with the published Microsoft CDN address once confirmed (LIVE-RUN-COMMANDS step L-6). -->
+  <script src="https://res.cdn.office.net/htmlpages/libs/chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; margin: 24px; }
+    .chart { max-width: 640px; }
+  </style>
+</head>
+<body>
+  <h1>Seed chart HTML page</h1>
+  <div class="chart"><canvas id="sales" aria-label="Sales by quarter" role="img"></canvas></div>
+  <p>Source: <a href="https://www.fabrikam.example/annual-report">Fabrikam annual report</a></p>
+  <script>
+    var data = {
+      labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+      datasets: [{ label: 'Sales', data: [12, 19, 7, 15] }]
+    };
+    if (window.Chart) {
+      new Chart(document.getElementById('sales'), { type: 'bar', data: data });
+    }
+  </script>
+</body>
+</html>

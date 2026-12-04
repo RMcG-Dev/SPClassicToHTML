@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head><title>Storage</title></head>
+<body>
+  <script>
+    localStorage.setItem('theme', 'dark');
+    var t = window.localStorage.getItem('theme');
+    sessionStorage.setItem('visited', '1');
+    var req = indexedDB.open('db', 1);
+    document.cookie = 'seen=1';
+  </script>
+</body>
+</html>
