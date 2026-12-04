@@ -3,97 +3,85 @@ import { createRoot, type Root } from 'react-dom/client';
 import { Version } from '@microsoft/sp-core-library';
 import {
   type IPropertyPaneConfiguration,
-  PropertyPaneTextField
+  PropertyPaneDropdown,
+  PropertyPaneSlider,
+  PropertyPaneTextField,
+  PropertyPaneToggle
 } from '@microsoft/sp-property-pane';
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
-import { IReadonlyTheme } from '@microsoft/sp-component-base';
+import type { IReadonlyTheme } from '@microsoft/sp-component-base';
+import type { PartialTheme } from '@fluentui/react';
 
 import * as strings from 'ClassicToHtmlPagesWebPartStrings';
-import ClassicToHtmlPages from './components/ClassicToHtmlPages';
-import { IClassicToHtmlPagesProps } from './components/IClassicToHtmlPagesProps';
+import type { IAssessmentService } from '../../contracts';
+import { Dashboard, type IDashboardProps } from '../../ui/components/Dashboard';
+import { parseSiteUrlLines, RATE_CARD_OPTIONS, SETTINGS_DEFAULTS, type DataSource } from '../../ui/settings';
+import { format } from '../../ui/format';
+import { label } from '../../ui/labels';
+import { createAssessmentService, createReportWriters } from './serviceFactory';
 
 export interface IClassicToHtmlPagesWebPartProps {
-  description: string;
+  /** One site URL per line. Empty (default) means the current site. Never hard-code a tenant here. */
+  siteUrls: string;
+  includeSubwebs: boolean;
+  /** Off by default (A4). */
+  tenantWide: boolean;
+  concurrency: number;
+  maxRetries: number;
+  rateCardId: string;
+  classicModule: boolean;
+  htmlModule: boolean;
+  dataSource: DataSource;
 }
 
 export default class ClassicToHtmlPagesWebPart extends BaseClientSideWebPart<IClassicToHtmlPagesWebPartProps> {
-
-  private _isDarkTheme: boolean = false;
-  private _environmentMessage: string = '';
   private _root: Root | undefined;
+  private _theme: IReadonlyTheme | undefined;
+  private _service: IAssessmentService | undefined;
+  private _serviceSource: DataSource | undefined;
 
   public render(): void {
-    const element: React.ReactElement<IClassicToHtmlPagesProps> = React.createElement(
-      ClassicToHtmlPages,
-      {
-        description: this.properties.description,
-        isDarkTheme: this._isDarkTheme,
-        environmentMessage: this._environmentMessage,
-        userDisplayName: this.context.pageContext.user.displayName
-      }
-    );
+    const dataSource = this._dataSource();
+    if (!this._service || this._serviceSource !== dataSource) {
+      if (this._service) this._service.cancel();
+      this._service = createAssessmentService({ dataSource, context: this.context });
+      this._serviceSource = dataSource;
+    }
+    const p = this.properties;
+    const element: React.ReactElement<IDashboardProps> = React.createElement(Dashboard, {
+      // Re-mount the dashboard when the data source changes so no state leaks between sources.
+      key: dataSource,
+      service: this._service,
+      writers: createReportWriters(),
+      settingsInput: {
+        siteUrls: p.siteUrls,
+        includeSubwebs: p.includeSubwebs,
+        tenantWide: p.tenantWide,
+        concurrency: p.concurrency,
+        maxRetries: p.maxRetries,
+        rateCardId: p.rateCardId,
+        classicModule: p.classicModule,
+        htmlModule: p.htmlModule
+      },
+      currentSiteUrl: this.context.pageContext.web.absoluteUrl,
+      dataSource,
+      theme: this._theme as PartialTheme | undefined
+    });
 
     if (!this._root) {
       this._root = createRoot(this.domElement);
     }
-
     this._root.render(element);
   }
 
-  protected onInit(): Promise<void> {
-    return this._getEnvironmentMessage().then(message => {
-      this._environmentMessage = message;
-    });
-  }
-
-
-
-  private _getEnvironmentMessage(): Promise<string> {
-    if (!!this.context.sdks.microsoftTeams) { // running in Teams, office.com or Outlook
-      return this.context.sdks.microsoftTeams.teamsJs.app.getContext()
-        .then(context => {
-          let environmentMessage: string = '';
-          switch (context.app.host.name) {
-            case 'Office': // running in Office
-              environmentMessage = this.context.isServedFromLocalhost ? strings.AppLocalEnvironmentOffice : strings.AppOfficeEnvironment;
-              break;
-            case 'Outlook': // running in Outlook
-              environmentMessage = this.context.isServedFromLocalhost ? strings.AppLocalEnvironmentOutlook : strings.AppOutlookEnvironment;
-              break;
-            case 'Teams': // running in Teams
-            case 'TeamsModern':
-              environmentMessage = this.context.isServedFromLocalhost ? strings.AppLocalEnvironmentTeams : strings.AppTeamsTabEnvironment;
-              break;
-            default:
-              environmentMessage = strings.UnknownEnvironment;
-          }
-
-          return environmentMessage;
-        });
-    }
-
-    return Promise.resolve(this.context.isServedFromLocalhost ? strings.AppLocalEnvironmentSharePoint : strings.AppSharePointEnvironment);
-  }
-
   protected onThemeChanged(currentTheme: IReadonlyTheme | undefined): void {
-    if (!currentTheme) {
-      return;
-    }
-
-    this._isDarkTheme = !!currentTheme.isInverted;
-    const {
-      semanticColors
-    } = currentTheme;
-
-    if (semanticColors) {
-      this.domElement.style.setProperty('--bodyText', semanticColors.bodyText || null);
-      this.domElement.style.setProperty('--link', semanticColors.link || null);
-      this.domElement.style.setProperty('--linkHovered', semanticColors.linkHovered || null);
-    }
-
+    this._theme = currentTheme;
+    if (this._root) this.render();
   }
 
   protected onDispose(): void {
+    if (this._service) this._service.cancel();
+    this._service = undefined;
     this._root?.unmount();
     this._root = undefined;
   }
@@ -102,19 +90,97 @@ export default class ClassicToHtmlPagesWebPart extends BaseClientSideWebPart<ICl
     return Version.parse('1.0');
   }
 
+  private _dataSource(): DataSource {
+    return this.properties.dataSource === 'live' ? 'live' : 'demo';
+  }
+
+  private _validateSiteUrls = (value: string): string => {
+    const { issues } = parseSiteUrlLines(value, this.context.pageContext.web.absoluteUrl);
+    return issues.map((i) => format(label('Issue', i.code), i.value || '')).join(' ');
+  };
+
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
     return {
       pages: [
         {
-          header: {
-            description: strings.PropertyPaneDescription
-          },
+          header: { description: strings.PropertyPaneDescription },
           groups: [
             {
-              groupName: strings.BasicGroupName,
+              groupName: strings.ScopeGroupName,
               groupFields: [
-                PropertyPaneTextField('description', {
-                  label: strings.DescriptionFieldLabel
+                PropertyPaneTextField('siteUrls', {
+                  label: strings.SiteUrlsFieldLabel,
+                  description: strings.SiteUrlsFieldDescription,
+                  multiline: true,
+                  rows: 4,
+                  resizable: true,
+                  onGetErrorMessage: this._validateSiteUrls,
+                  deferredValidationTime: 500
+                }),
+                PropertyPaneToggle('includeSubwebs', {
+                  label: strings.IncludeSubwebsLabel,
+                  onText: strings.ToggleOn,
+                  offText: strings.ToggleOff
+                }),
+                PropertyPaneToggle('tenantWide', {
+                  label: strings.TenantWideLabel,
+                  onText: strings.TenantWideOnText,
+                  offText: strings.TenantWideOffText
+                })
+              ]
+            },
+            {
+              groupName: strings.PerformanceGroupName,
+              groupFields: [
+                PropertyPaneSlider('concurrency', {
+                  label: strings.ConcurrencyLabel,
+                  min: SETTINGS_DEFAULTS.minConcurrency,
+                  max: SETTINGS_DEFAULTS.maxConcurrency,
+                  step: 1,
+                  showValue: true
+                }),
+                PropertyPaneSlider('maxRetries', {
+                  label: strings.MaxRetriesLabel,
+                  min: SETTINGS_DEFAULTS.minRetries,
+                  max: SETTINGS_DEFAULTS.maxRetriesLimit,
+                  step: 1,
+                  showValue: true
+                })
+              ]
+            },
+            {
+              groupName: strings.CostingGroupName,
+              groupFields: [
+                PropertyPaneDropdown('rateCardId', {
+                  label: strings.RateCardLabel,
+                  options: RATE_CARD_OPTIONS.map((id) => ({ key: id, text: label('RateCard', id) }))
+                })
+              ]
+            },
+            {
+              groupName: strings.ModulesGroupName,
+              groupFields: [
+                PropertyPaneToggle('classicModule', {
+                  label: strings.ClassicModuleLabel,
+                  onText: strings.ToggleOn,
+                  offText: strings.ToggleOff
+                }),
+                PropertyPaneToggle('htmlModule', {
+                  label: strings.HtmlModuleLabel,
+                  onText: strings.ToggleOn,
+                  offText: strings.ToggleOff
+                })
+              ]
+            },
+            {
+              groupName: strings.DataSourceGroupName,
+              groupFields: [
+                PropertyPaneDropdown('dataSource', {
+                  label: strings.DataSourceLabel,
+                  options: [
+                    { key: 'demo', text: strings.DataSourceDemo },
+                    { key: 'live', text: strings.DataSourceLive }
+                  ]
                 })
               ]
             }
