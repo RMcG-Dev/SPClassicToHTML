@@ -1,0 +1,163 @@
+{
+  "description": "Classic seed test site (SEED-SPEC.md S1-S9) as the SharePoint provider would return it. Fictitious tenant contoso.sharepoint.com.",
+  "siteUrl": "https://contoso.sharepoint.com/sites/ClassicSeed",
+  "customScript": { "state": "allowed", "source": "effective-permissions", "detail": "Site owner has AddAndCustomizePages." },
+  "siteFeatures": ["f6924d36-2fa8-4f0b-b16d-06b7250180fa", "b21b090c-c796-4b0f-ac0f-7ef1659c20ae"],
+  "webs": [
+    {
+      "info": {
+        "id": "0b1c2d3e-0000-4000-8000-000000000001",
+        "url": "https://contoso.sharepoint.com/sites/ClassicSeed",
+        "serverRelativeUrl": "/sites/ClassicSeed",
+        "title": "Classic Seed",
+        "webTemplate": "STS#0",
+        "uiVersion": 15,
+        "masterUrl": "/sites/ClassicSeed/_catalogs/masterpage/seattle.master",
+        "customMasterUrl": "/sites/ClassicSeed/_catalogs/masterpage/seattle.master"
+      },
+      "features": ["00bfea71-d8fe-4fec-8dad-01c19a6e4053", "00bfea71-c796-4402-9f2f-0eb9a6e71b18"],
+      "lists": [
+        {
+          "info": { "id": "a1000000-0000-4000-8000-000000000119", "title": "Site Pages", "baseTemplate": 119, "baseType": 1, "rootFolderServerRelativeUrl": "/sites/ClassicSeed/SitePages", "itemCount": 9, "hidden": false },
+          "items": [
+            { "id": 1, "fileRef": "/sites/ClassicSeed/SitePages/Home.aspx", "fileLeafRef": "Home.aspx", "fileType": "aspx", "contentTypeId": "0x010108001", "contentTypeName": "Wiki Page", "title": "Home", "sizeBytes": 3120,
+              "fields": { "HTML_x0020_File_x0020_Type": null, "ClientSideApplicationId": null, "File_x0020_Type": "aspx" },
+              "fieldFiles": { "WikiField": "content/home-wiki.html" } },
+            { "id": 2, "fileRef": "/sites/ClassicSeed/SitePages/Seed-Wiki.aspx", "fileLeafRef": "Seed-Wiki.aspx", "fileType": "aspx", "contentTypeId": "0x010108002", "contentTypeName": "Wiki Page", "title": "Seed-Wiki",
+              "fields": { "HTML_x0020_File_x0020_Type": null, "ClientSideApplicationId": null, "File_x0020_Type": "aspx" },
+              "fieldFiles": { "WikiField": "content/seed-wiki.html" } },
+            { "id": 3, "fileRef": "/sites/ClassicSeed/SitePages/Seed-ScriptStatic.aspx", "fileLeafRef": "Seed-ScriptStatic.aspx", "fileType": "aspx", "contentTypeName": "Wiki Page", "title": "Seed-ScriptStatic",
+              "fields": { "HTML_x0020_File_x0020_Type": null, "ClientSideApplicationId": null, "File_x0020_Type": "aspx" },
+              "fieldFiles": { "WikiField": "content/s5-wiki.html" } },
+            { "id": 4, "fileRef": "/sites/ClassicSeed/SitePages/Seed-ScriptRest.aspx", "fileLeafRef": "Seed-ScriptRest.aspx", "fileType": "aspx", "contentTypeName": "Wiki Page", "title": "Seed-ScriptRest",
+              "fields": { "HTML_x0020_File_x0020_Type": null, "ClientSideApplicationId": null, "File_x0020_Type": "aspx" },
+              "fieldFiles": { "WikiField": "content/s6-wiki.html" } },
+            { "id": 5, "fileRef": "/sites/ClassicSeed/SitePages/Seed-CEWP.aspx", "fileLeafRef": "Seed-CEWP.aspx", "fileType": "aspx", "contentTypeName": "Wiki Page", "title": "Seed-CEWP",
+              "fields": { "HTML_x0020_File_x0020_Type": null, "ClientSideApplicationId": null, "File_x0020_Type": "aspx" },
+              "fieldFiles": { "WikiField": "content/s7-wiki.html" } },
+            { "id": 6, "fileRef": "/sites/ClassicSeed/SitePages/seed-clean.html", "fileLeafRef": "seed-clean.html", "fileType": "html", "title": "seed-clean",
+              "fields": { "WikiField": null, "HTML_x0020_File_x0020_Type": null, "ClientSideApplicationId": null, "File_x0020_Type": "html" } },
+            { "id": 7, "fileRef": "/sites/ClassicSeed/SitePages/seed-external.html", "fileLeafRef": "seed-external.html", "fileType": "html", "title": "seed-external",
+              "fields": { "WikiField": null, "HTML_x0020_File_x0020_Type": null, "ClientSideApplicationId": null, "File_x0020_Type": "html" } },
+            { "id": 8, "fileRef": "/sites/ClassicSeed/SitePages/seed-chart.html", "fileLeafRef": "seed-chart.html", "fileType": "html", "title": "seed-chart",
+              "fields": { "WikiField": null, "HTML_x0020_File_x0020_Type": null, "ClientSideApplicationId": null, "File_x0020_Type": "html" } }
+          ]
+        },
+        {
+          "info": { "id": "a1000000-0000-4000-8000-000000000101", "title": "Documents", "baseTemplate": 101, "baseType": 1, "rootFolderServerRelativeUrl": "/sites/ClassicSeed/Shared Documents", "itemCount": 2, "hidden": false },
+          "items": [
+            { "id": 1, "fileRef": "/sites/ClassicSeed/Shared Documents/Seed-WebPartPage.aspx", "fileLeafRef": "Seed-WebPartPage.aspx", "fileType": "aspx", "contentTypeName": "Document", "title": "Seed-WebPartPage", "sizeBytes": 2210,
+              "fields": { "HTML_x0020_File_x0020_Type": "SharePoint.WebPartPage.Document", "File_x0020_Type": "aspx" } },
+            { "id": 2, "fileRef": "/sites/ClassicSeed/Shared Documents/Seed report.docx", "fileLeafRef": "Seed report.docx", "fileType": "docx", "title": "Seed report",
+              "fields": { "HTML_x0020_File_x0020_Type": null, "File_x0020_Type": "docx" } }
+          ]
+        },
+        {
+          "info": { "id": "a1000000-0000-4000-8000-000000000102", "title": "Site Assets", "baseTemplate": 101, "baseType": 1, "rootFolderServerRelativeUrl": "/sites/ClassicSeed/SiteAssets", "itemCount": 2, "hidden": false },
+          "items": [
+            { "id": 1, "fileRef": "/sites/ClassicSeed/SiteAssets/seed-cewp.html", "fileLeafRef": "seed-cewp.html", "fileType": "html", "title": "seed-cewp", "fields": { "HTML_x0020_File_x0020_Type": null, "File_x0020_Type": "html" } },
+            { "id": 2, "fileRef": "/sites/ClassicSeed/SiteAssets/seed-logo.png", "fileLeafRef": "seed-logo.png", "fileType": "png", "title": "seed-logo", "fields": { "HTML_x0020_File_x0020_Type": null, "File_x0020_Type": "png" } }
+          ]
+        },
+        {
+          "info": { "id": "a1000000-0000-4000-8000-000000000100", "title": "SeedTasks", "baseTemplate": 100, "baseType": 0, "rootFolderServerRelativeUrl": "/sites/ClassicSeed/Lists/SeedTasks", "itemCount": 3, "hidden": false },
+          "items": []
+        },
+        {
+          "info": { "id": "a1000000-0000-4000-8000-0000000001f0", "title": "Form Templates", "baseTemplate": 101, "baseType": 1, "rootFolderServerRelativeUrl": "/sites/ClassicSeed/FormServerTemplates", "itemCount": 0, "hidden": true },
+          "items": []
+        }
+      ]
+    },
+    {
+      "info": {
+        "id": "0b1c2d3e-0000-4000-8000-000000000002",
+        "url": "https://contoso.sharepoint.com/sites/ClassicSeed/publishing",
+        "serverRelativeUrl": "/sites/ClassicSeed/publishing",
+        "title": "Publishing",
+        "webTemplate": "CMSPUBLISHING#0",
+        "uiVersion": 15,
+        "masterUrl": "/sites/ClassicSeed/_catalogs/masterpage/seattle.master",
+        "customMasterUrl": "/sites/ClassicSeed/_catalogs/masterpage/seattle.master"
+      },
+      "features": ["94c94ca6-b32f-4da9-a9e3-1f3d343d7ecb", "22a9ef51-737b-4ff2-9346-694633fe4416"],
+      "lists": [
+        {
+          "info": { "id": "a2000000-0000-4000-8000-000000000850", "title": "Pages", "baseTemplate": 850, "baseType": 1, "rootFolderServerRelativeUrl": "/sites/ClassicSeed/publishing/Pages", "itemCount": 2, "hidden": false },
+          "items": [
+            { "id": 1, "fileRef": "/sites/ClassicSeed/publishing/Pages/default.aspx", "fileLeafRef": "default.aspx", "fileType": "aspx", "contentTypeId": "0x010100C568DB52D9D0A14D9B2FDCC96666E9F2007948130EC3DB064584E219954237AF3900242457EFB8B24247815D688C526CD44D", "contentTypeName": "Welcome Page", "title": "Home",
+              "fields": { "HTML_x0020_File_x0020_Type": null, "ClientSideApplicationId": null, "PublishingRollupImage": null, "Audience": null, "PublishingPageLayout": "/sites/ClassicSeed/_catalogs/masterpage/WelcomeLinks.aspx, Welcome page with Summary Links", "File_x0020_Type": "aspx" },
+              "fieldFiles": { "PublishingPageContent": "content/publishing-welcome-content.html" } },
+            { "id": 2, "fileRef": "/sites/ClassicSeed/publishing/Pages/Seed-Publishing.aspx", "fileLeafRef": "Seed-Publishing.aspx", "fileType": "aspx", "contentTypeId": "0x010100C568DB52D9D0A14D9B2FDCC96666E9F2007948130EC3DB064584E219954237AF3900242457EFB8B24247815D688C526CD44D02", "contentTypeName": "Article Page", "title": "Seed publishing page",
+              "fields": { "HTML_x0020_File_x0020_Type": null, "ClientSideApplicationId": null, "PublishingRollupImage": "", "Audience": null, "PublishingPageLayout": "/sites/ClassicSeed/_catalogs/masterpage/ArticleLeft.aspx, Article page with image on left", "File_x0020_Type": "aspx" },
+              "fieldFiles": { "PublishingPageContent": "content/publishing-content.html" } }
+          ]
+        },
+        {
+          "info": { "id": "a2000000-0000-4000-8000-000000000101", "title": "Documents", "baseTemplate": 101, "baseType": 1, "rootFolderServerRelativeUrl": "/sites/ClassicSeed/publishing/Documents", "itemCount": 0, "hidden": false },
+          "items": []
+        }
+      ]
+    },
+    {
+      "info": {
+        "id": "0b1c2d3e-0000-4000-8000-000000000003",
+        "url": "https://contoso.sharepoint.com/sites/ClassicSeed/blog",
+        "serverRelativeUrl": "/sites/ClassicSeed/blog",
+        "title": "Blog",
+        "webTemplate": "BLOG#0",
+        "uiVersion": 15,
+        "masterUrl": "/sites/ClassicSeed/_catalogs/masterpage/seattle.master",
+        "customMasterUrl": "/sites/ClassicSeed/_catalogs/masterpage/seattle.master"
+      },
+      "features": [],
+      "lists": [
+        {
+          "info": { "id": "a3000000-0000-4000-8000-000000000301", "title": "Posts", "baseTemplate": 301, "baseType": 0, "rootFolderServerRelativeUrl": "/sites/ClassicSeed/blog/Lists/Posts", "itemCount": 1, "hidden": false },
+          "items": [
+            { "id": 1, "fileRef": "/sites/ClassicSeed/blog/Lists/Posts/1_.000", "fileLeafRef": "1_.000", "contentTypeId": "0x0110001", "contentTypeName": "Post", "title": "Seed blog post",
+              "fields": { "PublishedDate": "2026-12-01T09:00:00Z" },
+              "fieldFiles": { "Body": "content/blog-post.html" } }
+          ]
+        },
+        {
+          "info": { "id": "a3000000-0000-4000-8000-000000000302", "title": "Comments", "baseTemplate": 302, "baseType": 0, "rootFolderServerRelativeUrl": "/sites/ClassicSeed/blog/Lists/Comments", "itemCount": 0, "hidden": false },
+          "items": []
+        }
+      ]
+    }
+  ],
+  "files": {
+    "/sites/ClassicSeed/Shared Documents/Seed-WebPartPage.aspx": "content/s2-webpartpage.aspx",
+    "/sites/ClassicSeed/SiteAssets/seed-cewp.html": "content/seed-cewp.html",
+    "/sites/ClassicSeed/publishing/Pages/default.aspx": "content/publishing-page.aspx",
+    "/sites/ClassicSeed/publishing/Pages/Seed-Publishing.aspx": "content/publishing-page.aspx"
+  },
+  "webParts": {
+    "/sites/ClassicSeed/SitePages/Home.aspx": [
+      { "id": "3a1f0c2e-6a7b-4c1d-9e8f-1234567890ab", "title": "Documents", "typeName": "Microsoft.SharePoint.WebPartPages.XsltListViewWebPart, Microsoft.SharePoint, Version=16.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c", "zoneId": "wpz", "zoneIndex": 0,
+        "properties": { "ListName": "{A1000000-0000-4000-8000-000000000101}", "JSLink": "clienttemplates.js" } }
+    ],
+    "/sites/ClassicSeed/Shared Documents/Seed-WebPartPage.aspx": [
+      { "id": "2b2b2b2b-0002-4a5b-8c9d-00000000aa02", "title": "SeedTasks", "typeName": "Microsoft.SharePoint.WebPartPages.XsltListViewWebPart, Microsoft.SharePoint, Version=16.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c", "zoneId": "FullPage", "zoneIndex": 0,
+        "properties": { "ListName": "{A1000000-0000-4000-8000-000000000100}", "ListUrl": "Lists/SeedTasks", "JSLink": "" } }
+    ],
+    "/sites/ClassicSeed/SitePages/Seed-ScriptStatic.aspx": [
+      { "id": "5b0c1d2e-0005-4a5b-8c9d-00000000aa05", "title": "Script Editor", "typeName": "Microsoft.SharePoint.WebPartPages.ScriptEditorWebPart, Microsoft.SharePoint, Version=16.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c", "zoneId": "wpz", "zoneIndex": 0,
+        "properties": {}, "propertyFiles": { "Content": "content/s5-script-static.html" } }
+    ],
+    "/sites/ClassicSeed/SitePages/Seed-ScriptRest.aspx": [
+      { "id": "6b0c1d2e-0006-4a5b-8c9d-00000000aa06", "title": "Script Editor", "typeName": "Microsoft.SharePoint.WebPartPages.ScriptEditorWebPart, Microsoft.SharePoint, Version=16.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c", "zoneId": "wpz", "zoneIndex": 0,
+        "properties": {}, "propertyFiles": { "Content": "content/s6-script-rest.html" } }
+    ],
+    "/sites/ClassicSeed/SitePages/Seed-CEWP.aspx": [
+      { "id": "7b0c1d2e-0007-4a5b-8c9d-00000000aa07", "title": "Content Editor", "typeName": "Microsoft.SharePoint.WebPartPages.ContentEditorWebPart, Microsoft.SharePoint, Version=16.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c", "zoneId": "wpz", "zoneIndex": 0,
+        "properties": { "ContentLink": "/sites/ClassicSeed/SiteAssets/seed-cewp.html", "Content": "" } }
+    ],
+    "/sites/ClassicSeed/publishing/Pages/default.aspx": [
+      { "id": "8c8c8c8c-0008-4a5b-8c9d-00000000bb01", "title": "Summary Links", "typeName": "Microsoft.SharePoint.Publishing.WebControls.SummaryLinkWebPart, Microsoft.SharePoint.Publishing, Version=16.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c", "zoneId": "TopZone", "zoneIndex": 0, "properties": {} }
+    ],
+    "/sites/ClassicSeed/publishing/Pages/Seed-Publishing.aspx": []
+  },
+  "failures": {}
+}

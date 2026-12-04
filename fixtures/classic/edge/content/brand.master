@@ -1,0 +1,17 @@
+<%@Master language="C#"%>
+<!DOCTYPE html>
+<html>
+<head runat="server">
+  <SharePoint:ScriptLink language="javascript" name="core.js" OnDemand="true" runat="server" Localizable="false" />
+  <script type="text/javascript">
+  //<![CDATA[
+  var g_pageLoadAnimationParams = { elementSlideIn : "sideNavBox", elementSlideInPhase2 : "contentBox" };
+  //]]>
+  </script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script type="text/javascript">
+    $(function () { $(".ms-siteicon-img").attr("alt", "Contoso"); });
+  </script>
+</head>
+<body><form runat="server"><div id="s4-workspace"><asp:ContentPlaceHolder id="PlaceHolderMain" runat="server" /></div></form></body>
+</html>

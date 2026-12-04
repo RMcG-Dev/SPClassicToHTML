@@ -1,0 +1,11 @@
+<div id="who"></div>
+<script type="text/javascript">
+  SP.SOD.executeFunc('sp.js', 'SP.ClientContext', function () {
+    var ctx = SP.ClientContext.get_current();
+    var user = ctx.get_web().get_currentUser();
+    ctx.load(user);
+    ctx.executeQueryAsync(function () {
+      document.getElementById('who').textContent = user.get_title();
+    }, function () {});
+  });
+</script>
