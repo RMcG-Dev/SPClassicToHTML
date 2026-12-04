@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Seed chart HTML page</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <h1>Seed chart page</h1>
+  <p>Inline chart data rendered with Chart.js. The library is referenced from a public CDN, not the Microsoft-managed CDN.</p>
+  <canvas id="seedChart" width="480" height="240" aria-label="Sample bar chart of tasks by status" role="img"></canvas>
+  <script>
+    var data = { labels: ['Not started', 'In progress', 'Done'], values: [1, 1, 1] };
+    if (window.Chart) {
+      new window.Chart(document.getElementById('seedChart'), {
+        type: 'bar',
+        data: { labels: data.labels, datasets: [{ label: 'Tasks', data: data.values }] }
+      });
+    }
+  </script>
+</body>
+</html>

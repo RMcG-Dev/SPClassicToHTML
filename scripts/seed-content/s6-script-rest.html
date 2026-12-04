@@ -1,0 +1,21 @@
+<div id="seedTasks">
+  <p>Loading SeedTasks items...</p>
+  <ul id="seedTaskList"></ul>
+  <script type="text/javascript">
+    (function () {
+      fetch("{{SITE_SERVER_RELATIVE_URL}}/_api/web/lists/getbytitle('SeedTasks')/items?$select=Title", {
+        headers: { 'Accept': 'application/json;odata=nometadata' },
+        credentials: 'same-origin'
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var list = document.getElementById('seedTaskList');
+          (data.value || []).forEach(function (item) {
+            var li = document.createElement('li');
+            li.textContent = item.Title;
+            list.appendChild(li);
+          });
+        });
+    })();
+  </script>
+</div>

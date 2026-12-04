@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Seed clean HTML page</title>
+  <style>
+    body { font-family: Segoe UI, sans-serif; margin: 24px; }
+    .card { border: 1px solid #ccc; border-radius: 4px; padding: 12px; max-width: 480px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Seed clean page</h1>
+    <p>Inline CSS and inline JavaScript only. No external scripts, no data calls.</p>
+    <p id="today"></p>
+  </div>
+  <script>
+    document.getElementById('today').textContent = 'Today is ' + new Date().toDateString() + '.';
+  </script>
+</body>
+</html>
