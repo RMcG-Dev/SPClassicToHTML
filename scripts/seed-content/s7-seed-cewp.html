@@ -1,0 +1,10 @@
+<div id="seedCewp">
+  <p>Content Editor sample: this file is linked from a Content Editor web part and loads jQuery from a public CDN.</p>
+  <p id="seedCewpStatus">jQuery not loaded yet.</p>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script type="text/javascript">
+    if (window.jQuery) {
+      window.jQuery(function ($) { $('#seedCewpStatus').text('jQuery ' + $.fn.jquery + ' loaded.'); });
+    }
+  </script>
+</div>

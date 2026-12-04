@@ -1,0 +1,26 @@
+<div id="seedAccordion" class="seed-accordion">
+  <style>
+    .seed-accordion button { display: block; width: 100%; text-align: left; padding: 6px; }
+    .seed-accordion .seed-panel { display: none; padding: 6px; }
+    .seed-accordion .seed-panel.open { display: block; }
+  </style>
+  <p id="seedGreeting">Hello</p>
+  <button type="button" data-target="seedPanel1">Section one</button>
+  <div id="seedPanel1" class="seed-panel">Static text for section one.</div>
+  <button type="button" data-target="seedPanel2">Section two</button>
+  <div id="seedPanel2" class="seed-panel">Static text for section two.</div>
+  <script type="text/javascript">
+    (function () {
+      var hour = new Date().getHours();
+      var greeting = hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening');
+      document.getElementById('seedGreeting').textContent = greeting + ', welcome to the seed page.';
+      var buttons = document.querySelectorAll('#seedAccordion button');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener('click', function (e) {
+          var panel = document.getElementById(e.currentTarget.getAttribute('data-target'));
+          panel.className = panel.className.indexOf('open') >= 0 ? 'seed-panel' : 'seed-panel open';
+        });
+      }
+    })();
+  </script>
+</div>

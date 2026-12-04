@@ -1,7 +1,28 @@
 CLASSIC TO HTML PAGES - LIVE RUN COMMANDS (Round 1)
 ====================================================
-Commands for the owner to run on Windows PowerShell 7+. Nothing here was run by the build agent.
-Every step is labelled READ-ONLY or WRITE. (Skeleton: completed by WS-F and Phase 2.)
+Commands for the owner to run on Windows PowerShell 7+ (pwsh). Nothing here was run by the build agent;
+no agent session ever contacts a tenant.
+
+Every step heading is labelled:
+  LOCAL      - runs only on your machine (no tenant access)
+  READ-ONLY  - signs in to SharePoint and only reads
+  WRITE      - changes something in Entra ID, the app catalog, a page or a site (said plainly in the step)
+
+Placeholders (fill in once, at the top of your PowerShell session; never commit real values):
+  {{TEST_SITE_URL}}        the existing test site you scan, e.g. https://contoso.sharepoint.com/sites/ClassicTest
+  {{TENANT_ADMIN_URL}}     the SharePoint admin centre, e.g. https://contoso-admin.sharepoint.com
+  {{ENTRA_APP_CLIENT_ID}}  the Application (client) id of your PnP sign-in app (step L-1)
+  {{CONTRACTS_V1_SHA}}     filled in by the main agent (step L-0)
+Decision: this file keeps placeholders instead of the real test site URL, because it lives in the
+repository and the repository must not contain tenant names (CLAUDE.md, A6).
+
+Run this block first in every new PowerShell window (LOCAL, sets variables only):
+
+    $TestSiteUrl = '{{TEST_SITE_URL}}'
+    $AdminUrl    = '{{TENANT_ADMIN_URL}}'
+    $ClientId    = '{{ENTRA_APP_CLIENT_ID}}'
+    $RepoRoot    = 'C:\Projects\SPClassicToHTML'
+
 
 L-0  Get the code onto the development machine (LOCAL ONLY, no tenant access)
 ----------------------------------------------------------------------------
@@ -16,3 +37,228 @@ if (Test-Path 'C:\Projects\SPClassicToHTML\.git') {
     git clone https://github.com/RMcG-Dev/SPClassicToHTML.git 'C:\Projects\SPClassicToHTML'
     Set-Location 'C:\Projects\SPClassicToHTML'
 }
+
+# If the tag contracts-v1 is missing on origin (the build agent could not push tags), create it
+# locally. The main agent prints the exact commit in its hand-over message and fills in the token.
+if (-not (git tag --list 'contracts-v1')) {
+    git tag -a contracts-v1 {{CONTRACTS_V1_SHA}} -m "Contracts v1 (Round 1)"
+}
+git show --no-patch --format='%H %s' contracts-v1
+
+# Optional: check local prerequisites (PowerShell, PnP.PowerShell, Node, npm, git). LOCAL, read-only.
+pwsh -File .\scripts\CHECK-PREREQS.ps1
+
+
+L-1  Sign in and check the test site (READ-ONLY on SharePoint; one LOCAL install; one optional WRITE to Entra ID)
+---------------------------------------------------------------------------------------------------------------
+# 1a  LOCAL - install PnP.PowerShell for your user only (no tenant access).
+Install-Module PnP.PowerShell -Scope CurrentUser
+Get-Module -ListAvailable PnP.PowerShell | Select-Object Name, Version
+
+# 1b  WRITE to Entra ID - ONE-TIME, only if you do not already have a PnP sign-in app.
+#     Since 9 September 2024 PnP.PowerShell needs your own app registration for interactive sign-in.
+#     This creates an app registration in Entra ID and asks for consent; it needs an administrator
+#     who can register apps and grant consent. Skip if you already have a client id.
+#     Replace contoso with your tenant name before running.
+# Register-PnPEntraIDAppForInteractiveLogin -ApplicationName 'PnP PowerShell (Classic to HTML)' -Tenant 'contoso.onmicrosoft.com'
+#     Note the "AzureAppId/ClientId" it prints and put it in $ClientId.
+
+# 1c  READ-ONLY - sign in to the test site.
+$site = Connect-PnPOnline -Url $TestSiteUrl -Interactive -ClientId $ClientId -ReturnConnection
+
+# 1d  READ-ONLY - is the HTML pages feature (FINDINGS F-02) active on the test site? Empty output = not active.
+Get-PnPFeature -Identity 'b35f1374-dbc0-454a-973c-2a0ab62d5afa' -Scope Web -Connection $site | Select-Object DisplayName, DefinitionId
+
+# 1e  READ-ONLY - the Site Pages library.
+Get-PnPList -Identity 'Site Pages' -Connection $site | Select-Object Title, Id, BaseTemplate, ItemCount, RootFolder
+
+# 1f  READ-ONLY - count uploaded HTML pages in Site Pages (File_x0020_Type html or htm).
+$htmlItems = Get-PnPListItem -List 'Site Pages' -PageSize 500 -Fields 'FileLeafRef', 'FileRef', 'File_x0020_Type', 'ContentTypeId' -Connection $site |
+    Where-Object { $_.FieldValues['File_x0020_Type'] -in @('html', 'htm') }
+"HTML pages in Site Pages: $(@($htmlItems).Count)"
+$htmlItems | ForEach-Object { $_.FieldValues['FileRef'] }
+
+# 1g  READ-ONLY - custom script state of the test site. Needs the SharePoint Administrator role.
+$admin = Connect-PnPOnline -Url $AdminUrl -Interactive -ClientId $ClientId -ReturnConnection
+Get-PnPTenantSite -Identity $TestSiteUrl -Connection $admin | Select-Object Url, Template, DenyAddAndCustomizePages
+
+# Report back: the output of 1d, 1e, the count from 1f and the line from 1g.
+
+
+L-2  Build locally (LOCAL ONLY, no tenant access)
+-------------------------------------------------
+Set-Location $RepoRoot
+node -v            # 22.14+ (22.x), 24.x or 26.x
+npm ci
+npm test
+npm run build
+Get-Item (Join-Path $RepoRoot 'sharepoint\solution\classic-to-html-pages.sppkg') | Select-Object FullName, Length, LastWriteTime
+
+
+L-3  Deploy the package tenant-wide (WRITE - uploads and deploys an app to the tenant app catalog)
+-------------------------------------------------------------------------------------------------
+# This is a WRITE to the tenant app catalog: it uploads classic-to-html-pages.sppkg, trusts it and makes the
+# web part available on all sites (the package uses skipFeatureDeployment: true). Needs the SharePoint
+# Administrator role or ownership of the app catalog site. The web part itself only reads.
+
+# 3a  READ-ONLY - find the tenant app catalog.
+$admin = Connect-PnPOnline -Url $AdminUrl -Interactive -ClientId $ClientId -ReturnConnection
+$appCatalogUrl = Get-PnPTenantAppCatalogUrl -Connection $admin
+$appCatalogUrl
+
+# 3b  WRITE - upload, deploy and make available to all sites.
+$catalog = Connect-PnPOnline -Url $appCatalogUrl -Interactive -ClientId $ClientId -ReturnConnection
+Add-PnPApp -Path (Join-Path $RepoRoot 'sharepoint\solution\classic-to-html-pages.sppkg') -Scope Tenant -Publish -SkipFeatureDeployment -Overwrite -Connection $catalog
+
+# Manual alternative (same WRITE): SharePoint admin center > More features > Apps > Open > App Catalog >
+# Upload classic-to-html-pages.sppkg > in the dialog tick "Make this solution available to all sites in the
+# organization" > Deploy (or Enable app).
+
+
+L-4  API permissions: confirm nothing is requested or pending (READ-ONLY)
+------------------------------------------------------------------------
+# Round 1 requests NO Entra API permissions (PERMISSIONS.md, D-009). There is nothing to approve.
+# READ-ONLY check that no permission request for this solution is pending (needs SharePoint Administrator):
+$admin = Connect-PnPOnline -Url $AdminUrl -Interactive -ClientId $ClientId -ReturnConnection
+Get-PnPTenantServicePrincipalPermissionRequests -Connection $admin
+# Expected: nothing from "classic-to-html-pages-client-side-solution".
+# SharePoint Online Management Shell equivalent (also read-only): Get-SPOTenantServicePrincipalPermissionRequests
+# UI: SharePoint admin center > Advanced > API access (Pending requests should not list this solution).
+
+
+L-5  Create the control-centre page on the test site (WRITE - creates one page on the test site)
+-----------------------------------------------------------------------------------------------
+# This is a WRITE to the test site: it creates one modern page and adds the web part. Needs site owner.
+$site = Connect-PnPOnline -Url $TestSiteUrl -Interactive -ClientId $ClientId -ReturnConnection
+
+# 5a  WRITE - create the page (fails safely if a page with this name already exists).
+Add-PnPPage -Name 'Classic-to-HTML-Control-Centre' -LayoutType Article -Connection $site
+
+# 5b  READ-ONLY - find the web part component. The title is "Classic to HTML Pages" (older builds:
+#     "ClassicToHtmlPages"); its manifest id is 4f9ca698-f654-4c2d-a3f3-de407180af51.
+$component = Get-PnPPageComponent -Page 'Classic-to-HTML-Control-Centre' -ListAvailable -Connection $site |
+    Where-Object { $_.Id -eq '4f9ca698-f654-4c2d-a3f3-de407180af51' -or $_.Name -in @('Classic to HTML Pages', 'ClassicToHtmlPages') } |
+    Select-Object -First 1
+$component | Select-Object Name, Id
+
+# 5c  WRITE - add the web part and publish the page.
+Add-PnPPageWebPart -Page 'Classic-to-HTML-Control-Centre' -Component $component -Connection $site
+Set-PnPPage -Identity 'Classic-to-HTML-Control-Centre' -Publish -Connection $site
+
+# Manual alternative (same WRITE): on the test site, New > Page > Blank > name it
+# "Classic-to-HTML-Control-Centre" > + > search "Classic to HTML Pages" > add > Publish.
+
+# 5d  Configure (WRITE to the page's web part properties only): open the page > Edit > select the web part >
+#     Edit properties (pencil). Set: Data source = Live; Scope (site URL) = your test site URL;
+#     Tenant-wide = Off. Republish the page.
+
+
+L-6  Scan the test site and export results (READ-ONLY)
+------------------------------------------------------
+# The scan only reads (GET requests, plus the read-only search POST /_api/search/postquery).
+1. Open  <test site URL>/SitePages/Classic-to-HTML-Control-Centre.aspx  in the browser.
+2. Check the header shows Data source: Live and Scope: the test site only (tenant-wide off).
+3. Run the scan (Assess). Wait for it to finish; note the duration.
+4. Export JSON, CSV and HTML. Save them OUTSIDE the repository (scan output contains author names,
+   which are personal data - keep in-tenant; *.scan.json and scan-output/ are git-ignored anyway).
+5. What to look for:
+   - Coverage statement at the top: scanned / partial / skipped / access-denied / error counts, and the
+     custom script state source (tenant-admin, effective-permissions or unknown).
+   - Classic page inventory: counts by type (Wiki, WebPart, Publishing, Blog, ASPX) match what you know.
+   - HTML page inventory: count matches the L-1 step 1f count; each page has a risk level and reasons.
+   - Microsoft CDN host check (FINDINGS F-02, UNVERIFIED): if you have a Copilot-generated HTML page with
+     a chart, open it in Site Pages, download it (or View source in the editor), and record the exact
+     <script src="..."> URL used for Chart.js. Send that URL back so the CDN host list can be calibrated.
+     Note whether the report labels it microsoft-cdn-supported or blocked-other.
+6. Report back: the three export files (shared privately, not committed), the coverage statement text,
+   anything that looks wrong, and the CDN URL from 5.
+
+
+L-7  Check behaviours marked UNVERIFIED in FINDINGS (READ-ONLY)
+---------------------------------------------------------------
+$site = Connect-PnPOnline -Url $TestSiteUrl -Interactive -ClientId $ClientId -ReturnConnection
+$sitePath = ([uri]$TestSiteUrl).AbsolutePath.TrimEnd('/')
+
+# 7a  READ-ONLY - is Script Editor "Content" exposed by GetLimitedWebPartManager (FINDINGS F-04)?
+#     Use a classic page that has a Script Editor web part (e.g. Seed-ScriptStatic.aspx on the seed site, L-8).
+$pagePath = "$sitePath/SitePages/Seed-ScriptStatic.aspx"
+$wpUrl = "/_api/web/GetFileByServerRelativePath(decodedurl='$pagePath')/GetLimitedWebPartManager(scope=1)/WebParts?`$expand=WebPart/Properties"
+$wps = Invoke-PnPSPRestMethod -Method Get -Url $wpUrl -Connection $site
+$wps.value | ForEach-Object { $_.WebPart.Properties | ConvertTo-Json -Depth 3 }
+# Report: is there a "Content" property with the script HTML, or only Title/ChromeType etc.?
+
+# 7b  READ-ONLY - how is an uploaded .html page identified (FINDINGS F-02)? Content type id and type fields.
+Get-PnPListItem -List 'Site Pages' -PageSize 500 -Fields 'FileLeafRef', 'File_x0020_Type', 'ContentTypeId', 'HTML_x0020_File_x0020_Type', 'ClientSideApplicationId' -Connection $site |
+    Where-Object { $_.FieldValues['File_x0020_Type'] -in @('html', 'htm') } |
+    ForEach-Object { [pscustomobject]@{ File = $_.FieldValues['FileLeafRef']; Type = $_.FieldValues['File_x0020_Type']; ContentTypeId = "$($_.FieldValues['ContentTypeId'])"; HtmlFileType = $_.FieldValues['HTML_x0020_File_x0020_Type']; AppId = $_.FieldValues['ClientSideApplicationId'] } } |
+    Format-Table -AutoSize
+# Report the ContentTypeId values seen.
+
+# 7c  READ-ONLY - can a site owner read the site's custom script safe domains?
+Invoke-PnPSPRestMethod -Method Get -Url '/_api/site/CustomScriptSafeDomains' -Connection $site | ConvertTo-Json -Depth 3
+# Report: the output, or the error text (e.g. access denied / not found).
+
+# 7d  READ-ONLY - web part page identification field on a known web part page (seed site S2).
+Get-PnPListItem -List 'Documents' -PageSize 500 -Fields 'FileLeafRef', 'HTML_x0020_File_x0020_Type', 'ContentTypeId' -Connection $site |
+    Where-Object { $_.FieldValues['FileLeafRef'] -like '*.aspx' } |
+    ForEach-Object { '{0}  {1}  {2}' -f $_.FieldValues['FileLeafRef'], $_.FieldValues['HTML_x0020_File_x0020_Type'], $_.FieldValues['ContentTypeId'] }
+
+
+L-8  (Optional) Seed a NEW dedicated test site and compare (WRITE - creates a new site collection)
+-------------------------------------------------------------------------------------------------
+# WRITE: scripts/SEED-TEST-SITE.ps1 creates a NEW classic site collection and content. It refuses existing
+# sites, protected names (SharePointSearchDirectoryAgent) and the publishing step from 2027-03-01
+# (use -SkipPublishing then). It temporarily allows custom script on the NEW site only and sets it back
+# at the end. Needs the SharePoint Administrator role. Choose a site name that does not exist.
+Set-Location $RepoRoot
+$SeedTenant = 'contoso'            # replace with your tenant short name (the part before .sharepoint.com)
+$SeedSite   = 'ClassicSeed01'      # a NEW site name
+$SeedOwner  = 'admin@contoso.onmicrosoft.com'   # replace with your UPN
+
+# 8a  Dry run first - signs in and reads only; prints "What if:" for every write. Nothing is created.
+.\scripts\SEED-TEST-SITE.ps1 -TenantName $SeedTenant -SiteName $SeedSite -Owner $SeedOwner -ClientId $ClientId -WhatIf
+
+# 8b  WRITE - for real. You will be asked to type the site name, then to confirm each write
+#     (answer A = Yes to All once you are happy). A manifest seed-manifest-<site>-<time>.local.json is written
+#     to the current folder.
+.\scripts\SEED-TEST-SITE.ps1 -TenantName $SeedTenant -SiteName $SeedSite -Owner $SeedOwner -ClientId $ClientId
+
+# 8c  READ-ONLY - scan the seed site: set the control-centre web part scope to the seed site URL
+#     (https://<tenant>.sharepoint.com/sites/<SeedSite>), run L-6 and L-7 against it, and compare with:
+
+  | #  | Item                                               | Location (under the site)                          | Expected detection                                                    | Expected disposition                 |
+  |----|----------------------------------------------------|----------------------------------------------------|-----------------------------------------------------------------------|--------------------------------------|
+  | S1 | Classic wiki page with text, an image and a link   | /SitePages/Seed-Wiki.aspx                          | WikiPage (WikiField non-empty)                                        | AutoConvert                          |
+  | S2 | Web part page with XsltListViewWebPart (SeedTasks) | /Shared Documents/Seed-WebPartPage.aspx            | WebPartPage (HTML_x0020_File_x0020_Type = SharePoint.WebPartPage.Document) | AutoConvert or AssistedConvert  |
+  | S3 | Publishing subsite + page (ArticleLeft)            | /publishing (CMSPUBLISHING#0), /publishing/Pages/Seed-Publishing.aspx | PublishingSiteFinding + PublishingPage              | AssistedConvert                      |
+  | S4 | Blog subsite with one post                         | /blog (BLOG#0), Posts item "Seed blog post"        | BlogPage (Body non-empty)                                             | AssistedConvert                      |
+  | S5 | Script Editor, static HTML/JS                      | /SitePages/Seed-ScriptStatic.aspx                  | ScriptCustomisation, carrier ScriptEditorWebPart, static-presentational | HtmlPageCandidate                  |
+  | S6 | Script Editor calling SharePoint REST              | /SitePages/Seed-ScriptRest.aspx                    | profile sharepoint-data, sharePointDataScope lists-only               | HtmlPageCandidate with data-source note |
+  | S7 | Content Editor with ContentLink loading jQuery     | /SitePages/Seed-CEWP.aspx, /SiteAssets/seed-cewp.html | carrier ContentEditorContentLink, profile third-party-library      | RebuildSPFx                          |
+  | S8 | Uploaded HTML pages (only if HTML pages feature on)| /SitePages/seed-clean.html, seed-external.html, seed-chart.html | HtmlPageFinding: low / high / medium risk                | (HTML report)                        |
+  | S9 | Custom list SeedTasks with 3 items                 | /Lists/SeedTasks                                   | used by S2 and S6                                                     | -                                    |
+
+# Report back: the manifest file, the script's summary table, and any row where the scan disagrees.
+
+
+L-9  Clean-up notes (WRITE - removes things; do not run casually)
+-----------------------------------------------------------------
+# Each command below is a WRITE. Run only the ones you need, after checking the target.
+
+# 9a  WRITE - remove the control-centre page from the test site (goes to the recycle bin).
+$site = Connect-PnPOnline -Url $TestSiteUrl -Interactive -ClientId $ClientId -ReturnConnection
+Remove-PnPPage -Identity 'Classic-to-HTML-Control-Centre' -Recycle -Connection $site
+
+# 9b  WRITE - retract and remove the app from the tenant app catalog (removes the web part from all sites).
+$admin = Connect-PnPOnline -Url $AdminUrl -Interactive -ClientId $ClientId -ReturnConnection
+$catalog = Connect-PnPOnline -Url (Get-PnPTenantAppCatalogUrl -Connection $admin) -Interactive -ClientId $ClientId -ReturnConnection
+$app = Get-PnPApp -Scope Tenant -Connection $catalog | Where-Object { $_.Title -like 'classic-to-html-pages*' }
+$app | Select-Object Title, Id, Deployed
+Remove-PnPApp -Identity $app.Id -Scope Tenant -Connection $catalog
+
+# 9c  WRITE - delete the SEED site only (L-8). Never point this at any other site. Goes to the recycle bin.
+$SeedSiteUrl = "https://$SeedTenant.sharepoint.com/sites/$SeedSite"
+Get-PnPTenantSite -Identity $SeedSiteUrl -Connection $admin | Select-Object Url, Template, Title   # READ-ONLY: check first
+Remove-PnPTenantSite -Url $SeedSiteUrl -Connection $admin
+
+# 9d  LOCAL - delete exported scan files and seed manifests from your machine when no longer needed.

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Seed external HTML page</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+  <h1>Seed external page</h1>
+  <p>This page loads a library from a public CDN, calls an external API and links to an external site. All three are expected to be flagged.</p>
+  <p><a href="https://www.example.com/">External link (example.com)</a></p>
+  <pre id="result">Waiting for the external API...</pre>
+  <script>
+    fetch('https://api.example.com/data')
+      .then(function (r) { return r.json(); })
+      .then(function (d) { document.getElementById('result').textContent = JSON.stringify(d); })
+      .catch(function () { document.getElementById('result').textContent = 'The external call was blocked or failed, as expected.'; });
+  </script>
+</body>
+</html>
