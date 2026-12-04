@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Remote fonts</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&display=swap">
+  <link rel="preload" as="font" href="https://fonts.gstatic.com/s/roboto/v30/KFOmCnqEu92Fr1Mu4mxK.woff2" crossorigin>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Open+Sans");
+    @import 'https://cdn.fabrikam.example/theme.css';
+    @font-face {
+      font-family: "Fabrikam Sans";
+      src: url(https://fonts.fabrikam.example/fabrikam-sans.woff2) format("woff2"),
+           url('https://fonts.fabrikam.example/fabrikam-sans.woff') format("woff");
+    }
+    /* url(https://commented.fabrikam.example/ignored.png) */
+    body { font-family: "Fabrikam Sans", "Roboto", sans-serif; }
+  </style>
+</head>
+<body><p>Fonts</p></body>
+</html>

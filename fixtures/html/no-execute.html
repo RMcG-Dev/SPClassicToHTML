@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html>
+<head><title>Must not run</title></head>
+<body onload="window.__c2hBodyOnload = true">
+  <script>window.__c2hExecuted = true;</script>
+  <img src="x-does-not-exist.png" onerror="window.__c2hOnError = true" alt="">
+  <iframe srcdoc="<script>parent.__c2hFrame = true</script>"></iframe>
+</body>
+</html>

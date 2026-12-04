@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><title>Dynamic code</title></head>
+<body>
+  <script>
+    var expr = '1 + 2';
+    var result = eval(expr);
+    var adder = new Function('a', 'b', 'return a + b');
+    setTimeout("console.log('later')", 100);
+    setInterval(function () {}, 1000);
+    // eval('this is a comment and must not count')
+    var label = "the word eval( inside a string is not a call";
+    document.write('<p>' + result + '</p>');
+  </script>
+</body>
+</html>

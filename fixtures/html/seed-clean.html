@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Seed clean HTML page</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; margin: 24px; color: #222; }
+    .card { border: 1px solid #ddd; border-radius: 4px; padding: 12px; margin-bottom: 12px; }
+    .card h2 { margin-top: 0; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Seed clean HTML page</h1>
+  <p id="greeting">Hello.</p>
+  <div class="card">
+    <h2>About this page</h2>
+    <p>This page uses only inline CSS and inline JavaScript. It makes no external requests.</p>
+    <button type="button" id="more">Show more</button>
+    <p id="extra" class="hidden">Inline script works inside SharePoint HTML pages.</p>
+  </div>
+  <script>
+    (function () {
+      var hour = new Date().getHours();
+      var text = hour < 12 ? 'Good morning.' : hour < 18 ? 'Good afternoon.' : 'Good evening.';
+      document.getElementById('greeting').textContent = text;
+      document.getElementById('more').addEventListener('click', function () {
+        document.getElementById('extra').classList.toggle('hidden');
+      });
+    })();
+  </script>
+</body>
+</html>

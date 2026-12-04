@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head><title>Data calls</title></head>
+<body>
+  <script>
+    fetch('https://api.fabrikam.example/v1/weather').then(function (r) { return r.json(); });
+    fetch("/sites/seed/_api/web/lists/getbytitle('SeedTasks')/items", { headers: { accept: 'application/json' } });
+    var x = new XMLHttpRequest();
+    x.open('GET', 'https://data.fabrikam.example/items.json');
+    var ws = new WebSocket('wss://live.fabrikam.example/socket');
+    var es = new EventSource('https://events.fabrikam.example/stream');
+    navigator.sendBeacon('https://telemetry.fabrikam.example/hit', 'x');
+    var base = getBase();
+    fetch(base + '/items');
+  </script>
+</body>
+</html>

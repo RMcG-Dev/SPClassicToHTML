@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Seed external HTML page</title>
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js"></script>
+</head>
+<body>
+  <h1>Seed external HTML page</h1>
+  <p>Today: <span id="today"></span></p>
+  <p id="quote">Loading...</p>
+  <p><a href="https://www.fabrikam.example/about">About Fabrikam</a></p>
+  <script>
+    document.getElementById('today').textContent = window.dayjs ? dayjs().format('YYYY-MM-DD') : '';
+    fetch('https://api.fabrikam.example/v1/quote')
+      .then(function (r) { return r.json(); })
+      .then(function (d) { document.getElementById('quote').textContent = d.text; })
+      .catch(function () { document.getElementById('quote').textContent = 'Could not load the quote.'; });
+  </script>
+</body>
+</html>
