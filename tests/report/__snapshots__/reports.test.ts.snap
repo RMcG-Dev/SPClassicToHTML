@@ -1,0 +1,2334 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`CSV reports classic-pages.csv matches the snapshot 1`] = `
+[
+  "id,site_url,web_url,page_url,page_type,title,layout_hint,page_layout,web_part_count,web_part_types,script_count,text_length,image_count,link_count,size_bytes,author,editor,created,modified,notes",
+  "classic-page:bfefebf2,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx,WikiPage,Home,TwoColumnsHeader,,3,Microsoft.SharePoint.WebPartPages.ImageWebPart | Microsoft.SharePoint.WebPartPages.XsltListViewWebPart | Microsoft.SharePoint.WebPartPages.ScriptEditorWebPart,1,1840,2,14,,Megan Bowen,Alex Wilber,2019-03-14T02:11:00Z,2024-08-02T05:40:00Z,",
+  "classic-page:cfbc77d1,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/Policies.aspx,WikiPage,Policies,OneColumnSideBar,,0,,0,5210,,22,,Megan Bowen,Alex Wilber,2019-03-14T02:11:00Z,2024-08-02T05:40:00Z,",
+  "classic-page:daa3d71d,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/Dashboard.aspx,WebPartPage,Team dashboard,spstd2,,4,Microsoft.SharePoint.WebPartPages.ContentEditorWebPart | Microsoft.SharePoint.WebPartPages.XsltListViewWebPart | Microsoft.SharePoint.WebPartPages.ScriptEditorWebPart | Microsoft.SharePoint.WebPartPages.PageViewerWebPart,1,,,,,Megan Bowen,Alex Wilber,2019-03-14T02:11:00Z,2024-08-02T05:40:00Z,",
+  "classic-page:ed7bc134,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/Team-Links.aspx,WebPartPage,Team links,,,3,"Microsoft.SharePoint.Publishing.WebControls.SummaryLinkWebPart | Microsoft.SharePoint.Publishing.WebControls.ContentByQueryWebPart | Contoso.Intranet.WebParts.WeatherWebPart, Contoso.Intranet",0,,,,,Megan Bowen,Alex Wilber,2019-03-14T02:11:00Z,2024-08-02T05:40:00Z,",
+  "classic-page:50c86f90,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/blog/Lists/Posts/Post.aspx?ID=7,BlogPage,Office move 2019,,,0,,0,940,,,,Megan Bowen,Alex Wilber,2019-03-14T02:11:00Z,2019-11-20T00:00:00Z,",
+  "classic-page:ecbfc7c9,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/Legacy-Form.aspx,AspxPage,Leave request (legacy),,,0,,1,,,,48211,Megan Bowen,Alex Wilber,2019-03-14T02:11:00Z,2024-08-02T05:40:00Z,",
+  "classic-page:ca1242b6,https://contoso.sharepoint.com/sites/news,https://contoso.sharepoint.com/sites/news,https://contoso.sharepoint.com/sites/news/Pages/Welcome.aspx,PublishingPage,News home,,WelcomeLinks,2,SummaryLinkWebPart | ContentByQueryWebPart,0,620,,,,Megan Bowen,Alex Wilber,2019-03-14T02:11:00Z,2024-08-02T05:40:00Z,",
+  "classic-page:2dcbbefa,https://contoso.sharepoint.com/sites/news,https://contoso.sharepoint.com/sites/news,https://contoso.sharepoint.com/sites/news/Pages/Quarterly-Results.aspx,PublishingPage,Quarterly results,,ArticleLeft,1,Microsoft.SharePoint.WebPartPages.ContentEditorWebPart,1,3120,1,,,Megan Bowen,Alex Wilber,2019-03-14T02:11:00Z,2024-08-02T05:40:00Z,",
+  "",
+]
+`;
+
+exports[`CSV reports coverage.csv matches the snapshot 1`] = `
+[
+  "site_url,title,status,discovered_by,web_template,webs,pages_inspected,findings_count,throttled_requests,custom_script_state,custom_script_source,started_at,finished_at,reasons",
+  "https://contoso.sharepoint.com/sites/intranet,Contoso Intranet,scanned,configured,STS#0,1,9,13,2,allowed,effective-permissions,2026-12-04T10:00:02Z,2026-12-04T10:14:10Z,All lists and libraries in scope were read.",
+  "https://contoso.sharepoint.com/sites/news,Contoso News,partial,configured,CMSPUBLISHING#0,2,4,6,0,unknown,none,2026-12-04T10:14:11Z,2026-12-04T10:28:40Z,One subsite could not be read (access denied); its pages are not included.",
+  "https://contoso.sharepoint.com/sites/finance,,access-denied,configured,,0,0,0,0,,,2026-12-04T10:00:02Z,2026-12-04T10:00:03Z,The scanning account has no access to this site (HTTP 403). Nothing was read.",
+  "",
+]
+`;
+
+exports[`CSV reports html-dependencies.csv matches the snapshot 1`] = `
+[
+  "page_id,page_url,kind,reference,resolved_url,host,origin_class,sandbox_incompatible,needs_allow_list,library,reason_rule_id,reason",
+  "html-page:e5768be7,https://contoso.sharepoint.com/sites/intranet/SitePages/sales-chart.html,script,https://res.cdn.office.net/chartjs/4.4.0/chart.umd.js,https://res.cdn.office.net/chartjs/4.4.0/chart.umd.js,res.cdn.office.net,microsoft-cdn-supported,false,false,chart.js@4,HTML-DEP-MSCDN,Chart.js from the Microsoft-managed CDN is supported.",
+  "html-page:e5768be7,https://contoso.sharepoint.com/sites/intranet/SitePages/sales-chart.html,fetch,https://contoso.sharepoint.com/sites/intranet/_api/web/lists/getbytitle('Sales')/items,https://contoso.sharepoint.com/sites/intranet/_api/web/lists/getbytitle('Sales')/items,contoso.sharepoint.com,same-tenant,false,false,,HTML-DEP-LIST,"Reads a SharePoint list in this tenant, which HTML pages support."",
+  "html-page:b756ca49,https://contoso.sharepoint.com/sites/news/SitePages/kpi-board.html,link,https://www.fabrikam.example/reports,https://www.fabrikam.example/reports,www.fabrikam.example,allow-list-required,false,true,,HTML-DEP-ALLOWLIST,Links to another domain need an HTML Field Security allow-list entry.",
+  "html-page:b756ca49,https://contoso.sharepoint.com/sites/news/SitePages/kpi-board.html,image,https://contoso.sharepoint.com/sites/news/SiteAssets/logo.png,https://contoso.sharepoint.com/sites/news/SiteAssets/logo.png,contoso.sharepoint.com,same-tenant,false,false,,HTML-DEP-SAME,Image in this tenant.",
+  "html-page:33a42e76,https://contoso.sharepoint.com/sites/intranet/SitePages/legacy-widget.html,script,https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js,https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js,cdnjs.cloudflare.com,blocked-other,true,false,jquery,HTML-DEP-CDN,Libraries from other CDNs are not supported in HTML pages.",
+  "html-page:33a42e76,https://contoso.sharepoint.com/sites/intranet/SitePages/legacy-widget.html,fetch,https://api.fabrikam.example/v1/stock,https://api.fabrikam.example/v1/stock,api.fabrikam.example,blocked-other,true,false,,HTML-DEP-FETCH,Outbound calls to other services are blocked in HTML pages.",
+  "",
+]
+`;
+
+exports[`CSV reports html-pages.csv matches the snapshot 1`] = `
+[
+  "id,site_url,web_url,page_url,file_name,title,size_bytes,over_size_cap,allow_html_files,content_analysed,risk,risk_rule_ids,risk_reasons,dependency_count,sandbox_incompatible_count,allow_list_required_count,pattern_count,patterns,author,editor,created,modified,notes",
+  "html-page:e5768be7,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/sales-chart.html,sales-chart.html,Sales chart,18400,false,enabled,true,low,HTML-RISK-LOW,Uses only supported libraries and SharePoint list data.,2,0,0,0,,Diego Siciliani,Diego Siciliani,2026-11-25T01:00:00Z,2026-11-28T03:15:00Z,",
+  "html-page:b756ca49,https://contoso.sharepoint.com/sites/news,https://contoso.sharepoint.com/sites/news,https://contoso.sharepoint.com/sites/news/SitePages/kpi-board.html,kpi-board.html,KPI board,220000,false,enabled,true,medium,HTML-RISK-ALLOWLIST,One link needs an allow-list entry before it works.,2,0,1,1,large-inline-data x1,Diego Siciliani,Diego Siciliani,2026-11-25T01:00:00Z,2026-11-28T03:15:00Z,",
+  "html-page:33a42e76,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/legacy-widget.html,legacy-widget.html,,64000,false,unknown,true,high,HTML-RISK-BLOCKED | HTML-RISK-STORAGE,"Loads a library from an unsupported CDN and calls an external service; both are blocked. | Relies on local storage, which is not available in the sandbox.",2,2,0,2,local-storage x3 | inline-event-handler x4,Diego Siciliani,Diego Siciliani,2026-11-25T01:00:00Z,2026-11-28T03:15:00Z,",
+  "",
+]
+`;
+
+exports[`CSV reports publishing-sites.csv matches the snapshot 1`] = `
+[
+  "id,site_url,web_url,web_template,template_in_retirement_list,publishing_site_feature_active,publishing_web_feature_active,publishing_page_count,page_layouts_in_use,custom_master_page,notes",
+  "publishing-site:ede1647c,https://contoso.sharepoint.com/sites/news,https://contoso.sharepoint.com/sites/news,CMSPUBLISHING#0,true,true,true,2,WelcomeLinks | ArticleLeft,/sites/news/_catalogs/masterpage/contoso-news.master,The site uses a publishing template that can no longer be created from 1 March 2027.",
+  "",
+]
+`;
+
+exports[`CSV reports scripts.csv matches the snapshot 1`] = `
+[
+  "id,site_url,page_url,carrier,page_finding_id,web_part_id,web_part_title,linked_url,script_length,script_hash,profile_kind,sharepoint_data_scope,uses_lists_or_excel_only,third_party_libraries,external_hosts,dependency_count,signals,notes",
+  "script-customisation:35b6d7f1,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx,ScriptEditorWebPart,classic-page:bfefebf2,a1b2c3d4-0001-4000-8000-000000000003,Countdown banner,,820,5be0c1a2,static-presentational,none,,,,0,The script only changes how content on the page looks; it reads no data.,",
+  "script-customisation:95ad0b7e,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/Dashboard.aspx,ScriptEditorWebPart,classic-page:daa3d71d,b1b2c3d4-0001-4000-8000-000000000003,Exchange rates,,6400,91c3aa07,external-service,none,,,api.fabrikam.example,1,"The script calls an external web service, which HTML pages block.",",
+  "script-customisation:f001d508,https://contoso.sharepoint.com/sites/news,https://contoso.sharepoint.com/sites/news/Pages/Quarterly-Results.aspx,ContentEditorContentLink,classic-page:2dcbbefa,e1b2c3d4-0001-4000-8000-000000000001,Results table,https://contoso.sharepoint.com/sites/news/SiteAssets/results.txt,1500,0d4e7731,sharepoint-data,lists-only,true,,,0,"The script reads a SharePoint list only, which HTML pages support.",",
+  "script-customisation:7deefe86,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/Legacy-Form.aspx,PageInlineScript,classic-page:ecbfc7c9,,,,14800,7f2210be,sharepoint-data,broader-rest,false,,,0,"The script writes to SharePoint through the REST API, beyond reading lists.",",
+  "script-customisation:c04eacdf,https://contoso.sharepoint.com/sites/intranet,,JSLink,,,,https://contoso.sharepoint.com/sites/intranet/SiteAssets/js/tasks-colours.js,3100,c09d2e44,third-party-library,none,,jquery@1.12,code.jquery.com,1,The script loads jQuery 1.12 from a public CDN.,",
+  "script-customisation:0738c059,https://contoso.sharepoint.com/sites/news,,UserCustomAction,,,,https://contoso.sharepoint.com/sites/news/Style Library/analytics.js,0,,unknown,,,,,0,"The linked script file could not be read, so its behaviour is unknown.",",
+  "",
+]
+`;
+
+exports[`CSV reports worklist.csv matches the snapshot 1`] = `
+[
+  "id,site_url,page_url,subject,title,disposition,complexity,reason_rule_ids,reasons,data_source_note,finding_ids,hours,amount,currency,provisional,breakdown",
+  "work-item:1dd52089,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx,classic-page,Home,HtmlPageCandidate,moderate,CLS-DISP-HTML,"The only script is presentational, so it can move to an HTML page.",,classic-page:bfefebf2,5.75,1035.00,AUD,true,"Base page effort (WikiPage): 1.5 | Disposition effort (HtmlPageCandidate): 3 | Complexity adjustment (moderate, x1.25): 1.25"",
+  "work-item:6b4892de,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/Policies.aspx,classic-page,Policies,AutoConvert,simple,CLS-DISP-AUTO,Wiki text only; converts automatically.,,classic-page:cfbc77d1,1.75,315.00,AUD,true,Base page effort (WikiPage): 1.5 | Disposition effort (AutoConvert): 0.25",
+  "work-item:d695fe06,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/Dashboard.aspx,classic-page,Team dashboard,RebuildSPFx,complex,CLS-DISP-SPFX,"A script calls an external service, which HTML pages block; it needs an SPFx web part.",,classic-page:daa3d71d,38.5,6930.00,AUD,true,"Base page effort (WebPartPage): 2 | Disposition effort (RebuildSPFx): 4 | Script rebuild: Medium script (up to 10,000 characters): 16 | Complexity adjustment (complex, x1.75): 16.5"",
+  "work-item:6bfed706,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/Team-Links.aspx,classic-page,Team links,ManualReview,moderate,CLS-DISP-REVIEW,A custom web part has no modern equivalent.,,classic-page:ed7bc134,3.75,675.00,AUD,true,"Base page effort (WebPartPage): 2 | Disposition effort (ManualReview): 1 | Complexity adjustment (moderate, x1.25): 0.75"",
+  "work-item:aa282406,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/blog/Lists/Posts/Post.aspx?ID=7,classic-page,Office move 2019,Retire,simple,CLS-DISP-RETIRE,Not edited for over five years; can stay as a read-only page.,,classic-page:50c86f90,0.25,45.00,AUD,true,Disposition effort (Retire): 0.25",
+  "work-item:ac15056b,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/Legacy-Form.aspx,classic-page,Leave request (legacy),RebuildSPFx,complex,CLS-DISP-SPFX,The page writes to SharePoint through REST; it needs an SPFx solution.,,classic-page:ecbfc7c9,84,15120.00,AUD,true,"Base page effort (AspxPage): 4 | Disposition effort (RebuildSPFx): 4 | Script rebuild: Large script (over 10,000 characters): 40 | Complexity adjustment (complex, x1.75): 36"",
+  "work-item:b0615228,https://contoso.sharepoint.com/sites/news,https://contoso.sharepoint.com/sites/news/Pages/Welcome.aspx,classic-page,News home,AssistedConvert,moderate,CLS-DISP-ASSISTED,Summary Links and Content Query need manual adjustment after conversion.,,classic-page:ca1242b6,5.75,1035.00,AUD,true,"Base page effort (PublishingPage): 3 | Disposition effort (AssistedConvert): 1.5 | Complexity adjustment (moderate, x1.25): 1.25"",
+  "work-item:dc8b8ca6,https://contoso.sharepoint.com/sites/news,https://contoso.sharepoint.com/sites/news/Pages/Quarterly-Results.aspx,classic-page,Quarterly results,HtmlPageCandidate,moderate,CLS-DISP-HTML,The script reads one SharePoint list only.,Reads the Results list in this site (lists only).,classic-page:2dcbbefa,7.5,1350.00,AUD,true,"Base page effort (PublishingPage): 3 | Disposition effort (HtmlPageCandidate): 3 | Complexity adjustment (moderate, x1.25): 1.5"",
+  "work-item:2ff97455,https://contoso.sharepoint.com/sites/intranet,,script-customisation,JS Link on Tasks view,RebuildSPFx,moderate,CLS-DISP-SPFX,View formatting through JS Link and jQuery needs to be rebuilt.,,script-customisation:c04eacdf,25,4500.00,AUD,true,"Disposition effort (RebuildSPFx): 4 | Script rebuild: Medium script (up to 10,000 characters): 16 | Complexity adjustment (moderate, x1.25): 5"",
+  "work-item:5936bfa4,https://contoso.sharepoint.com/sites/news,,script-customisation,Custom action script (news),ManualReview,simple,CLS-DISP-REVIEW,"The script could not be read, so it needs a manual review.",,script-customisation:0738c059,1,180.00,AUD,true,Disposition effort (ManualReview): 1",
+  "work-item:b52cf5d5,https://contoso.sharepoint.com/sites/news,,publishing-site,Contoso News publishing site,AssistedConvert,complex,PUB-DISP,Publishing layouts and a custom master page need mapping to modern pages.,,publishing-site:ede1647c,16.75,3015.00,AUD,true,"Publishing site layout mapping and review: 8 | Disposition effort (AssistedConvert): 1.5 | Complexity adjustment (complex, x1.75): 7.25"",
+  "work-item:9612752f,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/sales-chart.html,html-page,sales-chart.html,HtmlPageCandidate,simple,HTML-DISP-KEEP,Already compatible with HTML pages; light review.,Reads the Sales list (lists only).,html-page:e5768be7,3.5,630.00,AUD,true,HTML page review (low risk): 0.5 | Disposition effort (HtmlPageCandidate): 3",
+  "work-item:e4862aad,https://contoso.sharepoint.com/sites/news,https://contoso.sharepoint.com/sites/news/SitePages/kpi-board.html,html-page,kpi-board.html,ManualReview,simple,HTML-DISP-ALLOW,Needs an allow-list entry for one external link.,,html-page:b756ca49,2.5,450.00,AUD,true,HTML page review (medium risk): 1.5 | Disposition effort (ManualReview): 1",
+  "work-item:9709b119,https://contoso.sharepoint.com/sites/intranet,https://contoso.sharepoint.com/sites/intranet/SitePages/legacy-widget.html,html-page,legacy-widget.html,ManualReview,moderate,HTML-DISP-BLOCKED,Uses blocked libraries and services; needs rework.,,html-page:33a42e76,6.25,1125.00,AUD,true,"HTML page review (high risk): 4 | Disposition effort (ManualReview): 1 | Complexity adjustment (moderate, x1.25): 1.25"",
+  "",
+]
+`;
+
+exports[`HTML report matches the snapshot 1`] = `
+"<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classic pages and HTML pages assessment</title>
+<style>body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:#1b1b1b;background:#fff;margin:0;line-height:1.5}
+header,main,footer{max-width:1200px;margin:0 auto;padding:0 1rem}
+h1,h2,h3{color:#0b3a6e;line-height:1.25}
+h2{border-bottom:2px solid #0b3a6e;padding-bottom:.25rem;margin-top:2rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem;font-size:.9rem}
+th,td{border:1px solid #6b6b6b;padding:.25rem .4rem;text-align:left;vertical-align:top}
+thead th{background:#e8eef6}
+tbody th{font-weight:600}
+caption{text-align:left;font-weight:600;padding:.25rem 0;color:#1b1b1b}
+.num{text-align:right;white-space:nowrap}
+.url{overflow-wrap:anywhere;word-break:break-word;font-family:Consolas,"Courier New",monospace;font-size:.85em}
+.notice{border:2px solid #8a4b00;background:#fff4e5;padding:.5rem 1rem;margin:1rem 0}
+.notice.incomplete{border-color:#a4262c;background:#fde7e9}
+.notice.personal{border-color:#0b3a6e;background:#eef3fa}
+ul.reasons{margin:0;padding-left:1.1rem}
+.skip{position:absolute;left:-10000px}
+.skip:focus{position:static}
+@media (forced-colors:active){.notice,th,td{border-color:CanvasText}thead th{background:Canvas}}
+@media print{.skip{display:none}body{font-size:10pt}thead{display:table-header-group}tr{break-inside:avoid}h2{break-after:avoid}.notice{background:#fff}}</style>
+</head>
+<body>
+<a class="skip" href="#coverage">Skip to the coverage statement</a>
+<header><h1>Classic pages and HTML pages assessment</h1>
+<p>Generated 2026-12-04T10:30:00Z. Run run-20261204-0001, contracts version 1.0.0.</p>
+</header>
+<main>
+<section id="coverage" aria-labelledby="coverage-h"><h2 id="coverage-h">Coverage statement</h2><p>Sites in scope: 3. Scanned: 1. Partial: 1. Skipped: 0. Access denied: 1. Error: 0. Cancelled: 0. Not reached: 0.</p><p class="notice incomplete"><strong>This scan is incomplete. The findings, counts and costs in this report cover only the content that was read; they are not a complete picture of the sites in scope.</strong></p><p>Run status: Completed. Started 2026-12-04T10:00:00Z; finished 2026-12-04T10:28:41Z. Pages inspected: 13.</p><p>Scope: the configured sites only.</p><p>The scan ran as Patti Fernandez, with that account’s permissions.</p><table><caption>Coverage by site</caption><thead><tr><th scope="col">Site</th><th scope="col">Title</th><th scope="col">Status</th><th scope="col">Discovered by</th><th scope="col" class="num">Pages inspected</th><th scope="col" class="num">Findings</th><th scope="col">Reasons</th></tr></thead><tbody><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/intranet</span></th><td>Contoso Intranet</td><td>Scanned</td><td>configured</td><td class="num">9</td><td class="num">13</td><td><ul class="reasons"><li>All lists and libraries in scope were read.</li><li>Inferred from the scanning account’s permissions.</li></ul></td></tr><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/news</span></th><td>Contoso News</td><td>Partial</td><td>configured</td><td class="num">4</td><td class="num">6</td><td><ul class="reasons"><li>One subsite could not be read (access denied); its pages are not included.</li><li>The scanning account is not a site owner, so the custom script setting could not be read.</li></ul></td></tr><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/finance</span></th><td></td><td>Access denied</td><td>configured</td><td class="num">0</td><td class="num">0</td><td><ul class="reasons"><li>The scanning account has no access to this site (HTTP 403). Nothing was read.</li></ul></td></tr></tbody></table><h3>Limitations of this run</h3><ul><li>The scan runs as the signed-in user; sites and content that user cannot read are recorded as access denied, not scanned.</li><li>Script Editor content may be only partly exposed through REST; script analysis is best effort.</li><li>The scan reads SharePoint with the permissions of the signed-in account. Content that account cannot read is not included.</li></ul></section>
+<section id="personal-data" aria-labelledby="personal-data-h"><h2 id="personal-data-h">Personal data</h2><p class="notice personal"><strong>Contains author and editor names (personal data). Keep this report within your Microsoft 365 tenant.</strong></p></section>
+<section id="summary" aria-labelledby="summary-h"><h2 id="summary-h">Fixed-price assessment summary</h2><p class="notice"><strong>Provisional: the rate card “Default rate card (AUD) - CALIBRATE placeholder values” still holds CALIBRATE placeholder values. These figures are indicative only and are not a quote.</strong></p><p class="notice incomplete">Because the scan is incomplete, the conversion estimate covers only the content that was read.</p><table><caption>Assessment fee and estimated conversion effort</caption><thead><tr><th scope="col">Item</th><th scope="col" class="num">Value</th></tr></thead><tbody><tr><th scope="row">Assessment fee (fixed price, 3 sites in scope)</th><td class="num">AUD 2,950.00</td></tr><tr><th scope="row">Work items</th><td class="num">14</td></tr><tr><th scope="row">Estimated conversion hours</th><td class="num">202.25</td></tr><tr><th scope="row">Conversion subtotal</th><td class="num">AUD 36,405.00</td></tr><tr><th scope="row">Contingency (10%)</th><td class="num">AUD 3,640.50</td></tr><tr><th scope="row">Conversion total including contingency</th><td class="num"><strong>AUD 40,045.50</strong></td></tr></tbody></table><p>Rate card: Default rate card (AUD) - CALIBRATE placeholder values (default-aud), AUD 180.00 per hour.</p><table><caption>Estimate by disposition</caption><thead><tr><th scope="col">Disposition</th><th scope="col" class="num">Items</th><th scope="col" class="num">Hours</th><th scope="col" class="num">Amount</th></tr></thead><tbody><tr><th scope="row">Automatic conversion</th><td class="num">1</td><td class="num">1.75</td><td class="num">AUD 315.00</td></tr><tr><th scope="row">Assisted conversion</th><td class="num">2</td><td class="num">22.5</td><td class="num">AUD 4,050.00</td></tr><tr><th scope="row">Rebuild as SPFx web part</th><td class="num">3</td><td class="num">147.5</td><td class="num">AUD 26,550.00</td></tr><tr><th scope="row">HTML page candidate</th><td class="num">3</td><td class="num">16.75</td><td class="num">AUD 3,015.00</td></tr><tr><th scope="row">Retire</th><td class="num">1</td><td class="num">0.25</td><td class="num">AUD 45.00</td></tr><tr><th scope="row">Manual review</th><td class="num">4</td><td class="num">13.5</td><td class="num">AUD 2,430.00</td></tr></tbody></table></section>
+<section id="per-site" aria-labelledby="per-site-h"><h2 id="per-site-h">Per-site conversion quote</h2><table><caption>Estimated conversion effort by site</caption><thead><tr><th scope="col">Site</th><th scope="col">Title</th><th scope="col" class="num">Items</th><th scope="col" class="num">Hours</th><th scope="col" class="num">Amount</th></tr></thead><tbody><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/intranet</span></th><td>Contoso Intranet</td><td class="num">9</td><td class="num">168.75</td><td class="num">AUD 30,375.00</td></tr><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/news</span></th><td>Contoso News</td><td class="num">5</td><td class="num">33.5</td><td class="num">AUD 6,030.00</td></tr></tbody></table></section>
+<section id="work-list" aria-labelledby="work-list-h"><h2 id="work-list-h">Itemised work list</h2><table><caption>Work items with disposition, reasons and estimate</caption><thead><tr><th scope="col">Title</th><th scope="col">Page</th><th scope="col">Subject</th><th scope="col">Disposition</th><th scope="col">Complexity</th><th scope="col">Reasons</th><th scope="col" class="num">Hours</th><th scope="col" class="num">Amount</th></tr></thead><tbody><tr><th scope="row">Home</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx</span></td><td>classic-page</td><td>HTML page candidate</td><td>moderate</td><td><ul class="reasons"><li>The only script is presentational, so it can move to an HTML page.</li></ul></td><td class="num">5.75</td><td class="num">AUD 1,035.00</td></tr><tr><th scope="row">Policies</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Policies.aspx</span></td><td>classic-page</td><td>Automatic conversion</td><td>simple</td><td><ul class="reasons"><li>Wiki text only; converts automatically.</li></ul></td><td class="num">1.75</td><td class="num">AUD 315.00</td></tr><tr><th scope="row">Team dashboard</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Dashboard.aspx</span></td><td>classic-page</td><td>Rebuild as SPFx web part</td><td>complex</td><td><ul class="reasons"><li>A script calls an external service, which HTML pages block; it needs an SPFx web part.</li></ul></td><td class="num">38.5</td><td class="num">AUD 6,930.00</td></tr><tr><th scope="row">Team links</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Team-Links.aspx</span></td><td>classic-page</td><td>Manual review</td><td>moderate</td><td><ul class="reasons"><li>A custom web part has no modern equivalent.</li></ul></td><td class="num">3.75</td><td class="num">AUD 675.00</td></tr><tr><th scope="row">Office move 2019</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/blog/Lists/Posts/Post.aspx?ID=7</span></td><td>classic-page</td><td>Retire</td><td>simple</td><td><ul class="reasons"><li>Not edited for over five years; can stay as a read-only page.</li></ul></td><td class="num">0.25</td><td class="num">AUD 45.00</td></tr><tr><th scope="row">Leave request (legacy)</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Legacy-Form.aspx</span></td><td>classic-page</td><td>Rebuild as SPFx web part</td><td>complex</td><td><ul class="reasons"><li>The page writes to SharePoint through REST; it needs an SPFx solution.</li></ul></td><td class="num">84</td><td class="num">AUD 15,120.00</td></tr><tr><th scope="row">News home</th><td><span class="url">https://contoso.sharepoint.com/sites/news/Pages/Welcome.aspx</span></td><td>classic-page</td><td>Assisted conversion</td><td>moderate</td><td><ul class="reasons"><li>Summary Links and Content Query need manual adjustment after conversion.</li></ul></td><td class="num">5.75</td><td class="num">AUD 1,035.00</td></tr><tr><th scope="row">Quarterly results</th><td><span class="url">https://contoso.sharepoint.com/sites/news/Pages/Quarterly-Results.aspx</span></td><td>classic-page</td><td>HTML page candidate</td><td>moderate</td><td><ul class="reasons"><li>The script reads one SharePoint list only.</li><li>Reads the Results list in this site (lists only).</li></ul></td><td class="num">7.5</td><td class="num">AUD 1,350.00</td></tr><tr><th scope="row">JS Link on Tasks view</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet</span></td><td>script-customisation</td><td>Rebuild as SPFx web part</td><td>moderate</td><td><ul class="reasons"><li>View formatting through JS Link and jQuery needs to be rebuilt.</li></ul></td><td class="num">25</td><td class="num">AUD 4,500.00</td></tr><tr><th scope="row">Custom action script (news)</th><td><span class="url">https://contoso.sharepoint.com/sites/news</span></td><td>script-customisation</td><td>Manual review</td><td>simple</td><td><ul class="reasons"><li>The script could not be read, so it needs a manual review.</li></ul></td><td class="num">1</td><td class="num">AUD 180.00</td></tr><tr><th scope="row">Contoso News publishing site</th><td><span class="url">https://contoso.sharepoint.com/sites/news</span></td><td>publishing-site</td><td>Assisted conversion</td><td>complex</td><td><ul class="reasons"><li>Publishing layouts and a custom master page need mapping to modern pages.</li></ul></td><td class="num">16.75</td><td class="num">AUD 3,015.00</td></tr><tr><th scope="row">sales-chart.html</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/sales-chart.html</span></td><td>html-page</td><td>HTML page candidate</td><td>simple</td><td><ul class="reasons"><li>Already compatible with HTML pages; light review.</li><li>Reads the Sales list (lists only).</li></ul></td><td class="num">3.5</td><td class="num">AUD 630.00</td></tr><tr><th scope="row">kpi-board.html</th><td><span class="url">https://contoso.sharepoint.com/sites/news/SitePages/kpi-board.html</span></td><td>html-page</td><td>Manual review</td><td>simple</td><td><ul class="reasons"><li>Needs an allow-list entry for one external link.</li></ul></td><td class="num">2.5</td><td class="num">AUD 450.00</td></tr><tr><th scope="row">legacy-widget.html</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/legacy-widget.html</span></td><td>html-page</td><td>Manual review</td><td>moderate</td><td><ul class="reasons"><li>Uses blocked libraries and services; needs rework.</li></ul></td><td class="num">6.25</td><td class="num">AUD 1,125.00</td></tr></tbody></table></section>
+<section id="classic" aria-labelledby="classic-h"><h2 id="classic-h">Classic findings and script customisations</h2><table><caption>Classic pages</caption><thead><tr><th scope="col">Title</th><th scope="col">Page</th><th scope="col">Page type</th><th scope="col">Layout</th><th scope="col" class="num">Web parts</th><th scope="col" class="num">Scripts</th><th scope="col">Author</th><th scope="col">Editor</th><th scope="col">Modified</th></tr></thead><tbody><tr><th scope="row">Home</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx</span></td><td>WikiPage</td><td>TwoColumnsHeader</td><td class="num">3</td><td class="num">1</td><td>Megan Bowen</td><td>Alex Wilber</td><td>2024-08-02T05:40:00Z</td></tr><tr><th scope="row">Policies</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Policies.aspx</span></td><td>WikiPage</td><td>OneColumnSideBar</td><td class="num">0</td><td class="num">0</td><td>Megan Bowen</td><td>Alex Wilber</td><td>2024-08-02T05:40:00Z</td></tr><tr><th scope="row">Team dashboard</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Dashboard.aspx</span></td><td>WebPartPage</td><td>spstd2</td><td class="num">4</td><td class="num">1</td><td>Megan Bowen</td><td>Alex Wilber</td><td>2024-08-02T05:40:00Z</td></tr><tr><th scope="row">Team links</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Team-Links.aspx</span></td><td>WebPartPage</td><td></td><td class="num">3</td><td class="num">0</td><td>Megan Bowen</td><td>Alex Wilber</td><td>2024-08-02T05:40:00Z</td></tr><tr><th scope="row">Office move 2019</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/blog/Lists/Posts/Post.aspx?ID=7</span></td><td>BlogPage</td><td></td><td class="num">0</td><td class="num">0</td><td>Megan Bowen</td><td>Alex Wilber</td><td>2019-11-20T00:00:00Z</td></tr><tr><th scope="row">Leave request (legacy)</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Legacy-Form.aspx</span></td><td>AspxPage</td><td></td><td class="num">0</td><td class="num">1</td><td>Megan Bowen</td><td>Alex Wilber</td><td>2024-08-02T05:40:00Z</td></tr><tr><th scope="row">News home</th><td><span class="url">https://contoso.sharepoint.com/sites/news/Pages/Welcome.aspx</span></td><td>PublishingPage</td><td>WelcomeLinks</td><td class="num">2</td><td class="num">0</td><td>Megan Bowen</td><td>Alex Wilber</td><td>2024-08-02T05:40:00Z</td></tr><tr><th scope="row">Quarterly results</th><td><span class="url">https://contoso.sharepoint.com/sites/news/Pages/Quarterly-Results.aspx</span></td><td>PublishingPage</td><td>ArticleLeft</td><td class="num">1</td><td class="num">1</td><td>Megan Bowen</td><td>Alex Wilber</td><td>2024-08-02T05:40:00Z</td></tr></tbody></table><table><caption>Script customisations</caption><thead><tr><th scope="col">Page</th><th scope="col">Carrier</th><th scope="col">Web part</th><th scope="col">Profile</th><th scope="col" class="num">Length (characters)</th><th scope="col">Libraries</th><th scope="col">External hosts</th><th scope="col">Signals</th></tr></thead><tbody><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx</span></th><td>ScriptEditorWebPart</td><td>Countdown banner</td><td>static-presentational</td><td class="num">820</td><td></td><td></td><td><ul class="reasons"><li>The script only changes how content on the page looks; it reads no data.</li></ul></td></tr><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Dashboard.aspx</span></th><td>ScriptEditorWebPart</td><td>Exchange rates</td><td>external-service</td><td class="num">6400</td><td></td><td>api.fabrikam.example</td><td><ul class="reasons"><li>The script calls an external web service, which HTML pages block.</li></ul></td></tr><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/news/Pages/Quarterly-Results.aspx</span></th><td>ContentEditorContentLink</td><td>Results table</td><td>sharepoint-data</td><td class="num">1500</td><td></td><td></td><td><ul class="reasons"><li>The script reads a SharePoint list only, which HTML pages support.</li></ul></td></tr><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Legacy-Form.aspx</span></th><td>PageInlineScript</td><td></td><td>sharepoint-data</td><td class="num">14800</td><td></td><td></td><td><ul class="reasons"><li>The script writes to SharePoint through the REST API, beyond reading lists.</li></ul></td></tr><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/intranet/SiteAssets/js/tasks-colours.js</span></th><td>JSLink</td><td></td><td>third-party-library</td><td class="num">3100</td><td>jquery@1.12</td><td>code.jquery.com</td><td><ul class="reasons"><li>The script loads jQuery 1.12 from a public CDN.</li></ul></td></tr><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/news/Style Library/analytics.js</span></th><td>UserCustomAction</td><td></td><td>unknown</td><td class="num">0</td><td></td><td></td><td><ul class="reasons"><li>The linked script file could not be read, so its behaviour is unknown.</li></ul></td></tr></tbody></table><table><caption>Publishing sites</caption><thead><tr><th scope="col">Site</th><th scope="col">Template</th><th scope="col">In retirement list</th><th scope="col" class="num">Publishing pages</th><th scope="col">Layouts in use</th><th scope="col">Reasons</th></tr></thead><tbody><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/news</span></th><td>CMSPUBLISHING#0</td><td>Yes</td><td class="num">2</td><td>WelcomeLinks, ArticleLeft</td><td><ul class="reasons"><li>The site uses a publishing template that can no longer be created from 1 March 2027.</li></ul></td></tr></tbody></table></section>
+<section id="html" aria-labelledby="html-h"><h2 id="html-h">HTML page inventory</h2><table><caption>HTML pages with dependencies and risk</caption><thead><tr><th scope="col">File name</th><th scope="col">Page</th><th scope="col">Risk</th><th scope="col" class="num">Dependencies</th><th scope="col" class="num">Blocked in sandbox</th><th scope="col" class="num">Needs allow list</th><th scope="col">Reasons</th><th scope="col">Author</th><th scope="col">Modified</th></tr></thead><tbody><tr><th scope="row">sales-chart.html (Sales chart)</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/sales-chart.html</span></td><td>Low</td><td class="num">2</td><td class="num">0</td><td class="num">0</td><td><ul class="reasons"><li>Uses only supported libraries and SharePoint list data.</li></ul></td><td>Diego Siciliani</td><td>2026-11-28T03:15:00Z</td></tr><tr><th scope="row">kpi-board.html (KPI board)</th><td><span class="url">https://contoso.sharepoint.com/sites/news/SitePages/kpi-board.html</span></td><td>Medium</td><td class="num">2</td><td class="num">0</td><td class="num">1</td><td><ul class="reasons"><li>One link needs an allow-list entry before it works.</li></ul></td><td>Diego Siciliani</td><td>2026-11-28T03:15:00Z</td></tr><tr><th scope="row">legacy-widget.html</th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/legacy-widget.html</span></td><td>High</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td><ul class="reasons"><li>Loads a library from an unsupported CDN and calls an external service; both are blocked.</li><li>Relies on local storage, which is not available in the sandbox.</li></ul></td><td>Diego Siciliani</td><td>2026-11-28T03:15:00Z</td></tr></tbody></table><table><caption>HTML page dependencies</caption><thead><tr><th scope="col">File name</th><th scope="col">Kind</th><th scope="col">Reference</th><th scope="col">Origin</th><th scope="col">Blocked in sandbox</th><th scope="col">Reason</th></tr></thead><tbody><tr><th scope="row">sales-chart.html</th><td>script</td><td><span class="url">https://res.cdn.office.net/chartjs/4.4.0/chart.umd.js</span></td><td>microsoft-cdn-supported</td><td>No</td><td>Chart.js from the Microsoft-managed CDN is supported.</td></tr><tr><th scope="row">sales-chart.html</th><td>fetch</td><td><span class="url">https://contoso.sharepoint.com/sites/intranet/_api/web/lists/getbytitle(&#39;Sales&#39;)/items</span></td><td>same-tenant</td><td>No</td><td>Reads a SharePoint list in this tenant, which HTML pages support.</td></tr><tr><th scope="row">kpi-board.html</th><td>link</td><td><span class="url">https://www.fabrikam.example/reports</span></td><td>allow-list-required</td><td>No</td><td>Links to another domain need an HTML Field Security allow-list entry.</td></tr><tr><th scope="row">kpi-board.html</th><td>image</td><td><span class="url">https://contoso.sharepoint.com/sites/news/SiteAssets/logo.png</span></td><td>same-tenant</td><td>No</td><td>Image in this tenant.</td></tr><tr><th scope="row">legacy-widget.html</th><td>script</td><td><span class="url">https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js</span></td><td>blocked-other</td><td>Yes</td><td>Libraries from other CDNs are not supported in HTML pages.</td></tr><tr><th scope="row">legacy-widget.html</th><td>fetch</td><td><span class="url">https://api.fabrikam.example/v1/stock</span></td><td>blocked-other</td><td>Yes</td><td>Outbound calls to other services are blocked in HTML pages.</td></tr></tbody></table></section>
+<section id="retirement" aria-labelledby="retirement-h"><h2 id="retirement-h">Retirement context</h2><p>From 1 March 2027, creating new classic publishing sites and activating the publishing feature is disabled in all tenants.</p><p>From 1 October 2028, classic user-created pages (wiki, web part, blog, publishing and custom ASPX pages) become read-only, and adding or updating custom scripts is disabled.</p><p><strong>Existing content is not deleted. Classic pages stay viewable as read-only pages; the change affects editing and script, not the content itself.</strong></p><p>Source: Microsoft Learn, classic user-created page deprecation (see FINDINGS F-01).</p></section>
+</main>
+<footer><p>Read-only assessment. Nothing in SharePoint was changed to produce this report.</p></footer>
+</body>
+</html>
+"
+`;
+
+exports[`JSON report matches the snapshot 1`] = `
+"{
+  "schema": "classic-to-html-pages/assessment",
+  "contractsVersion": "1.0.0",
+  "generatedAt": "2026-12-04T10:30:00Z",
+  "run": {
+    "runId": "run-20261204-0001",
+    "contractsVersion": "1.0.0",
+    "engineVersion": "0.0.1",
+    "startedAt": "2026-12-04T10:00:00Z",
+    "finishedAt": "2026-12-04T10:28:41Z",
+    "status": "completed",
+    "runAs": {
+      "displayName": "Patti Fernandez",
+      "login": "pattif@contoso.example"
+    },
+    "settings": {
+      "scope": {
+        "mode": "sites",
+        "siteUrls": [
+          "https://contoso.sharepoint.com/sites/intranet",
+          "https://contoso.sharepoint.com/sites/news",
+          "https://contoso.sharepoint.com/sites/finance"
+        ],
+        "includeSubwebs": true
+      },
+      "concurrency": 4,
+      "maxRetries": 5,
+      "baseBackoffMs": 500,
+      "maxContentBytes": 2097152,
+      "modules": {
+        "classic": true,
+        "html": true
+      },
+      "rateCardId": "default-aud"
+    },
+    "sites": [
+      {
+        "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "status": "scanned",
+        "discoveredBy": "configured",
+        "startedAt": "2026-12-04T10:00:02Z",
+        "finishedAt": "2026-12-04T10:14:10Z",
+        "webs": [
+          {
+            "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+            "webTemplate": "STS#0",
+            "htmlPagesSettings": {
+              "htmlPagesFeature": "active",
+              "allowHtmlFiles": "enabled"
+            },
+            "status": "scanned",
+            "listsInspected": 4,
+            "pagesInspected": 9,
+            "reasons": []
+          }
+        ],
+        "pagesInspected": 9,
+        "findingsCount": 13,
+        "throttledRequests": 2,
+        "customScript": {
+          "state": "allowed",
+          "source": "effective-permissions",
+          "detail": "Inferred from the scanning account’s permissions."
+        },
+        "title": "Contoso Intranet",
+        "webTemplate": "STS#0",
+        "reasons": [
+          {
+            "ruleId": "COV-SCANNED",
+            "text": "All lists and libraries in scope were read."
+          }
+        ]
+      },
+      {
+        "siteUrl": "https://contoso.sharepoint.com/sites/news",
+        "status": "partial",
+        "discoveredBy": "configured",
+        "startedAt": "2026-12-04T10:14:11Z",
+        "finishedAt": "2026-12-04T10:28:40Z",
+        "webs": [
+          {
+            "webUrl": "https://contoso.sharepoint.com/sites/news",
+            "webTemplate": "CMSPUBLISHING#0",
+            "htmlPagesSettings": {
+              "htmlPagesFeature": "active",
+              "allowHtmlFiles": "enabled"
+            },
+            "status": "scanned",
+            "listsInspected": 3,
+            "pagesInspected": 4,
+            "reasons": []
+          },
+          {
+            "webUrl": "https://contoso.sharepoint.com/sites/news/archive",
+            "webTemplate": "CMSPUBLISHING#0",
+            "status": "access-denied",
+            "listsInspected": 0,
+            "pagesInspected": 0,
+            "reasons": [
+              {
+                "ruleId": "COV-WEB-DENIED",
+                "text": "The scanning account cannot read the archive subsite."
+              }
+            ]
+          }
+        ],
+        "pagesInspected": 4,
+        "findingsCount": 6,
+        "throttledRequests": 0,
+        "customScript": {
+          "state": "unknown",
+          "source": "none",
+          "detail": "The scanning account is not a site owner, so the custom script setting could not be read."
+        },
+        "title": "Contoso News",
+        "webTemplate": "CMSPUBLISHING#0",
+        "reasons": [
+          {
+            "ruleId": "COV-PARTIAL",
+            "text": "One subsite could not be read (access denied); its pages are not included."
+          }
+        ]
+      },
+      {
+        "siteUrl": "https://contoso.sharepoint.com/sites/finance",
+        "status": "access-denied",
+        "discoveredBy": "configured",
+        "startedAt": "2026-12-04T10:00:02Z",
+        "finishedAt": "2026-12-04T10:00:03Z",
+        "webs": [],
+        "pagesInspected": 0,
+        "findingsCount": 0,
+        "throttledRequests": 0,
+        "reasons": [
+          {
+            "ruleId": "COV-DENIED",
+            "text": "The scanning account has no access to this site (HTTP 403). Nothing was read."
+          }
+        ]
+      }
+    ],
+    "totals": {
+      "sitesInScope": 3,
+      "sitesScanned": 1,
+      "sitesPartial": 1,
+      "sitesSkipped": 0,
+      "sitesAccessDenied": 1,
+      "sitesError": 0,
+      "pagesInspected": 13
+    },
+    "limitations": [
+      {
+        "id": "LIM-DELEGATED",
+        "text": "The scan runs as the signed-in user; sites and content that user cannot read are recorded as access denied, not scanned."
+      },
+      {
+        "id": "LIM-SCRIPT-CONTENT",
+        "text": "Script Editor content may be only partly exposed through REST; script analysis is best effort."
+      }
+    ],
+    "resumeCount": 0
+  },
+  "classicPages": [
+    {
+      "kind": "classic-page",
+      "id": "classic-page:bfefebf2",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx",
+        "serverRelativeUrl": "/sites/intranet/SitePages/Home.aspx",
+        "listTitle": "Site Pages",
+        "itemId": 1
+      },
+      "webParts": [
+        {
+          "id": "a1b2c3d4-0001-4000-8000-000000000001",
+          "title": "Banner",
+          "typeName": "Microsoft.SharePoint.WebPartPages.ImageWebPart",
+          "zoneId": "wiki",
+          "zoneIndex": 0
+        },
+        {
+          "id": "a1b2c3d4-0001-4000-8000-000000000002",
+          "title": "Announcements",
+          "typeName": "Microsoft.SharePoint.WebPartPages.XsltListViewWebPart",
+          "zoneId": "wiki",
+          "zoneIndex": 1
+        },
+        {
+          "id": "a1b2c3d4-0001-4000-8000-000000000003",
+          "title": "Countdown banner",
+          "typeName": "Microsoft.SharePoint.WebPartPages.ScriptEditorWebPart",
+          "zoneId": "wiki",
+          "zoneIndex": 2
+        }
+      ],
+      "scriptFindingIds": [
+        "script-customisation:35b6d7f1"
+      ],
+      "notes": [],
+      "author": {
+        "displayName": "Megan Bowen",
+        "login": "meganb@contoso.example"
+      },
+      "editor": {
+        "displayName": "Alex Wilber",
+        "login": "alexw@contoso.example"
+      },
+      "created": "2019-03-14T02:11:00Z",
+      "modified": "2024-08-02T05:40:00Z",
+      "pageType": "WikiPage",
+      "title": "Home",
+      "layoutHint": "TwoColumnsHeader",
+      "textLength": 1840,
+      "imageCount": 2,
+      "linkCount": 14
+    },
+    {
+      "kind": "classic-page",
+      "id": "classic-page:cfbc77d1",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Policies.aspx",
+        "serverRelativeUrl": "/sites/intranet/SitePages/Policies.aspx",
+        "listTitle": "Site Pages",
+        "itemId": 2
+      },
+      "webParts": [],
+      "scriptFindingIds": [],
+      "notes": [],
+      "author": {
+        "displayName": "Megan Bowen",
+        "login": "meganb@contoso.example"
+      },
+      "editor": {
+        "displayName": "Alex Wilber",
+        "login": "alexw@contoso.example"
+      },
+      "created": "2019-03-14T02:11:00Z",
+      "modified": "2024-08-02T05:40:00Z",
+      "pageType": "WikiPage",
+      "title": "Policies",
+      "layoutHint": "OneColumnSideBar",
+      "textLength": 5210,
+      "linkCount": 22
+    },
+    {
+      "kind": "classic-page",
+      "id": "classic-page:daa3d71d",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Dashboard.aspx",
+        "serverRelativeUrl": "/sites/intranet/SitePages/Dashboard.aspx",
+        "listTitle": "Site Pages",
+        "itemId": 3
+      },
+      "webParts": [
+        {
+          "id": "b1b2c3d4-0001-4000-8000-000000000001",
+          "title": "Welcome note",
+          "typeName": "Microsoft.SharePoint.WebPartPages.ContentEditorWebPart",
+          "zoneId": "Header",
+          "zoneIndex": 0
+        },
+        {
+          "id": "b1b2c3d4-0001-4000-8000-000000000002",
+          "title": "Tasks",
+          "typeName": "Microsoft.SharePoint.WebPartPages.XsltListViewWebPart",
+          "zoneId": "LeftColumn",
+          "zoneIndex": 0
+        },
+        {
+          "id": "b1b2c3d4-0001-4000-8000-000000000003",
+          "title": "Exchange rates",
+          "typeName": "Microsoft.SharePoint.WebPartPages.ScriptEditorWebPart",
+          "zoneId": "RightColumn",
+          "zoneIndex": 0
+        },
+        {
+          "id": "b1b2c3d4-0001-4000-8000-000000000004",
+          "title": "Status board",
+          "typeName": "Microsoft.SharePoint.WebPartPages.PageViewerWebPart",
+          "zoneId": "Footer",
+          "zoneIndex": 0
+        }
+      ],
+      "scriptFindingIds": [
+        "script-customisation:95ad0b7e"
+      ],
+      "notes": [],
+      "author": {
+        "displayName": "Megan Bowen",
+        "login": "meganb@contoso.example"
+      },
+      "editor": {
+        "displayName": "Alex Wilber",
+        "login": "alexw@contoso.example"
+      },
+      "created": "2019-03-14T02:11:00Z",
+      "modified": "2024-08-02T05:40:00Z",
+      "pageType": "WebPartPage",
+      "title": "Team dashboard",
+      "layoutHint": "spstd2"
+    },
+    {
+      "kind": "classic-page",
+      "id": "classic-page:ed7bc134",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Team-Links.aspx",
+        "serverRelativeUrl": "/sites/intranet/SitePages/Team-Links.aspx",
+        "listTitle": "Site Pages",
+        "itemId": 4
+      },
+      "webParts": [
+        {
+          "id": "c1b2c3d4-0001-4000-8000-000000000001",
+          "title": "Useful links",
+          "typeName": "Microsoft.SharePoint.Publishing.WebControls.SummaryLinkWebPart",
+          "zoneId": "LeftColumn",
+          "zoneIndex": 0
+        },
+        {
+          "id": "c1b2c3d4-0001-4000-8000-000000000002",
+          "title": "Recent documents",
+          "typeName": "Microsoft.SharePoint.Publishing.WebControls.ContentByQueryWebPart",
+          "zoneId": "MiddleColumn",
+          "zoneIndex": 0
+        },
+        {
+          "id": "c1b2c3d4-0001-4000-8000-000000000003",
+          "title": "Weather",
+          "typeName": "Contoso.Intranet.WebParts.WeatherWebPart, Contoso.Intranet",
+          "zoneId": "RightColumn",
+          "zoneIndex": 0
+        }
+      ],
+      "scriptFindingIds": [],
+      "notes": [],
+      "author": {
+        "displayName": "Megan Bowen",
+        "login": "meganb@contoso.example"
+      },
+      "editor": {
+        "displayName": "Alex Wilber",
+        "login": "alexw@contoso.example"
+      },
+      "created": "2019-03-14T02:11:00Z",
+      "modified": "2024-08-02T05:40:00Z",
+      "pageType": "WebPartPage",
+      "title": "Team links"
+    },
+    {
+      "kind": "classic-page",
+      "id": "classic-page:50c86f90",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "pageUrl": "https://contoso.sharepoint.com/sites/intranet/blog/Lists/Posts/Post.aspx?ID=7",
+        "serverRelativeUrl": "/sites/intranet/blog/Lists/Posts/Post.aspx?ID=7",
+        "listTitle": "Posts",
+        "itemId": 7
+      },
+      "webParts": [],
+      "scriptFindingIds": [],
+      "notes": [],
+      "author": {
+        "displayName": "Megan Bowen",
+        "login": "meganb@contoso.example"
+      },
+      "editor": {
+        "displayName": "Alex Wilber",
+        "login": "alexw@contoso.example"
+      },
+      "created": "2019-03-14T02:11:00Z",
+      "modified": "2019-11-20T00:00:00Z",
+      "pageType": "BlogPage",
+      "title": "Office move 2019",
+      "textLength": 940
+    },
+    {
+      "kind": "classic-page",
+      "id": "classic-page:ecbfc7c9",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Legacy-Form.aspx",
+        "serverRelativeUrl": "/sites/intranet/SitePages/Legacy-Form.aspx",
+        "listTitle": "Site Pages",
+        "itemId": 5
+      },
+      "webParts": [],
+      "scriptFindingIds": [
+        "script-customisation:7deefe86"
+      ],
+      "notes": [],
+      "author": {
+        "displayName": "Megan Bowen",
+        "login": "meganb@contoso.example"
+      },
+      "editor": {
+        "displayName": "Alex Wilber",
+        "login": "alexw@contoso.example"
+      },
+      "created": "2019-03-14T02:11:00Z",
+      "modified": "2024-08-02T05:40:00Z",
+      "pageType": "AspxPage",
+      "title": "Leave request (legacy)",
+      "sizeBytes": 48211
+    },
+    {
+      "kind": "classic-page",
+      "id": "classic-page:ca1242b6",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/news",
+        "webUrl": "https://contoso.sharepoint.com/sites/news",
+        "pageUrl": "https://contoso.sharepoint.com/sites/news/Pages/Welcome.aspx",
+        "serverRelativeUrl": "/sites/news/Pages/Welcome.aspx",
+        "listTitle": "Pages",
+        "itemId": 1
+      },
+      "webParts": [
+        {
+          "id": "d1b2c3d4-0001-4000-8000-000000000001",
+          "title": "Quick links",
+          "typeName": "SummaryLinkWebPart",
+          "zoneId": "TopLeftZone",
+          "zoneIndex": 0
+        },
+        {
+          "id": "d1b2c3d4-0001-4000-8000-000000000002",
+          "title": "Latest news",
+          "typeName": "ContentByQueryWebPart",
+          "zoneId": "RightColumnZone",
+          "zoneIndex": 0
+        }
+      ],
+      "scriptFindingIds": [],
+      "notes": [],
+      "author": {
+        "displayName": "Megan Bowen",
+        "login": "meganb@contoso.example"
+      },
+      "editor": {
+        "displayName": "Alex Wilber",
+        "login": "alexw@contoso.example"
+      },
+      "created": "2019-03-14T02:11:00Z",
+      "modified": "2024-08-02T05:40:00Z",
+      "pageType": "PublishingPage",
+      "title": "News home",
+      "pageLayout": {
+        "url": "https://contoso.sharepoint.com/sites/news/_catalogs/masterpage/WelcomeLinks.aspx",
+        "name": "WelcomeLinks"
+      },
+      "textLength": 620
+    },
+    {
+      "kind": "classic-page",
+      "id": "classic-page:2dcbbefa",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/news",
+        "webUrl": "https://contoso.sharepoint.com/sites/news",
+        "pageUrl": "https://contoso.sharepoint.com/sites/news/Pages/Quarterly-Results.aspx",
+        "serverRelativeUrl": "/sites/news/Pages/Quarterly-Results.aspx",
+        "listTitle": "Pages",
+        "itemId": 2
+      },
+      "webParts": [
+        {
+          "id": "e1b2c3d4-0001-4000-8000-000000000001",
+          "title": "Results table",
+          "typeName": "Microsoft.SharePoint.WebPartPages.ContentEditorWebPart",
+          "zoneId": "CenterColumn",
+          "zoneIndex": 0
+        }
+      ],
+      "scriptFindingIds": [
+        "script-customisation:f001d508"
+      ],
+      "notes": [],
+      "author": {
+        "displayName": "Megan Bowen",
+        "login": "meganb@contoso.example"
+      },
+      "editor": {
+        "displayName": "Alex Wilber",
+        "login": "alexw@contoso.example"
+      },
+      "created": "2019-03-14T02:11:00Z",
+      "modified": "2024-08-02T05:40:00Z",
+      "pageType": "PublishingPage",
+      "title": "Quarterly results",
+      "pageLayout": {
+        "url": "https://contoso.sharepoint.com/sites/news/_catalogs/masterpage/ArticleLeft.aspx",
+        "name": "ArticleLeft"
+      },
+      "textLength": 3120,
+      "imageCount": 1
+    }
+  ],
+  "publishingSites": [
+    {
+      "kind": "publishing-site",
+      "id": "publishing-site:ede1647c",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/news",
+        "webUrl": "https://contoso.sharepoint.com/sites/news"
+      },
+      "webTemplate": "CMSPUBLISHING#0",
+      "templateInRetirementList": true,
+      "publishingSiteFeatureActive": true,
+      "publishingWebFeatureActive": true,
+      "publishingPageCount": 2,
+      "pageLayoutsInUse": [
+        "WelcomeLinks",
+        "ArticleLeft"
+      ],
+      "customMasterPage": "/sites/news/_catalogs/masterpage/contoso-news.master",
+      "notes": [
+        {
+          "ruleId": "PUB-TEMPLATE",
+          "text": "The site uses a publishing template that can no longer be created from 1 March 2027."
+        }
+      ]
+    }
+  ],
+  "scriptCustomisations": [
+    {
+      "kind": "script-customisation",
+      "id": "script-customisation:35b6d7f1",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx",
+        "serverRelativeUrl": "/sites/intranet/SitePages/Home.aspx",
+        "listTitle": "Site Pages",
+        "itemId": 1
+      },
+      "pageFindingId": "classic-page:bfefebf2",
+      "dependencies": [],
+      "notes": [],
+      "carrier": "ScriptEditorWebPart",
+      "webPartId": "a1b2c3d4-0001-4000-8000-000000000003",
+      "webPartTitle": "Countdown banner",
+      "scriptLength": 820,
+      "scriptHash": "5be0c1a2",
+      "profile": {
+        "kind": "static-presentational",
+        "signals": [
+          {
+            "ruleId": "CLS-SCRIPT-STATIC",
+            "text": "The script only changes how content on the page looks; it reads no data."
+          }
+        ],
+        "sharePointDataScope": "none",
+        "thirdPartyLibraries": [],
+        "externalHosts": []
+      }
+    },
+    {
+      "kind": "script-customisation",
+      "id": "script-customisation:95ad0b7e",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Dashboard.aspx",
+        "serverRelativeUrl": "/sites/intranet/SitePages/Dashboard.aspx",
+        "listTitle": "Site Pages",
+        "itemId": 3
+      },
+      "pageFindingId": "classic-page:daa3d71d",
+      "dependencies": [
+        {
+          "kind": "fetch",
+          "reference": "https://api.fabrikam.example/rates",
+          "resolvedUrl": "https://api.fabrikam.example/rates",
+          "host": "api.fabrikam.example",
+          "originClass": "blocked-other",
+          "sandboxIncompatible": true,
+          "needsAllowList": false,
+          "reason": {
+            "ruleId": "HTML-DEP-FETCH",
+            "text": "Outbound calls to other services are blocked in HTML pages."
+          }
+        }
+      ],
+      "notes": [],
+      "carrier": "ScriptEditorWebPart",
+      "webPartId": "b1b2c3d4-0001-4000-8000-000000000003",
+      "webPartTitle": "Exchange rates",
+      "scriptLength": 6400,
+      "scriptHash": "91c3aa07",
+      "profile": {
+        "kind": "external-service",
+        "signals": [
+          {
+            "ruleId": "CLS-SCRIPT-EXTERNAL",
+            "text": "The script calls an external web service, which HTML pages block."
+          }
+        ],
+        "sharePointDataScope": "none",
+        "thirdPartyLibraries": [],
+        "externalHosts": [
+          "api.fabrikam.example"
+        ]
+      }
+    },
+    {
+      "kind": "script-customisation",
+      "id": "script-customisation:f001d508",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/news",
+        "webUrl": "https://contoso.sharepoint.com/sites/news",
+        "pageUrl": "https://contoso.sharepoint.com/sites/news/Pages/Quarterly-Results.aspx",
+        "serverRelativeUrl": "/sites/news/Pages/Quarterly-Results.aspx",
+        "listTitle": "Pages",
+        "itemId": 2
+      },
+      "pageFindingId": "classic-page:2dcbbefa",
+      "dependencies": [],
+      "notes": [],
+      "carrier": "ContentEditorContentLink",
+      "webPartId": "e1b2c3d4-0001-4000-8000-000000000001",
+      "webPartTitle": "Results table",
+      "linkedUrl": "https://contoso.sharepoint.com/sites/news/SiteAssets/results.txt",
+      "scriptLength": 1500,
+      "scriptHash": "0d4e7731",
+      "profile": {
+        "kind": "sharepoint-data",
+        "signals": [
+          {
+            "ruleId": "CLS-SCRIPT-LISTS",
+            "text": "The script reads a SharePoint list only, which HTML pages support."
+          }
+        ],
+        "sharePointDataScope": "lists-only",
+        "usesListsOrExcelOnly": true,
+        "thirdPartyLibraries": [],
+        "externalHosts": []
+      }
+    },
+    {
+      "kind": "script-customisation",
+      "id": "script-customisation:7deefe86",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Legacy-Form.aspx",
+        "serverRelativeUrl": "/sites/intranet/SitePages/Legacy-Form.aspx",
+        "listTitle": "Site Pages",
+        "itemId": 5
+      },
+      "pageFindingId": "classic-page:ecbfc7c9",
+      "dependencies": [],
+      "notes": [],
+      "carrier": "PageInlineScript",
+      "scriptLength": 14800,
+      "scriptHash": "7f2210be",
+      "profile": {
+        "kind": "sharepoint-data",
+        "signals": [
+          {
+            "ruleId": "CLS-SCRIPT-REST",
+            "text": "The script writes to SharePoint through the REST API, beyond reading lists."
+          }
+        ],
+        "sharePointDataScope": "broader-rest",
+        "usesListsOrExcelOnly": false,
+        "thirdPartyLibraries": [],
+        "externalHosts": []
+      }
+    },
+    {
+      "kind": "script-customisation",
+      "id": "script-customisation:c04eacdf",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "webUrl": "https://contoso.sharepoint.com/sites/intranet"
+      },
+      "dependencies": [
+        {
+          "kind": "script",
+          "reference": "https://code.jquery.com/jquery-1.12.4.min.js",
+          "resolvedUrl": "https://code.jquery.com/jquery-1.12.4.min.js",
+          "host": "code.jquery.com",
+          "originClass": "blocked-other",
+          "sandboxIncompatible": true,
+          "needsAllowList": false,
+          "reason": {
+            "ruleId": "HTML-DEP-CDN",
+            "text": "Only five Microsoft-hosted libraries are supported in HTML pages."
+          },
+          "library": "jquery"
+        }
+      ],
+      "notes": [],
+      "carrier": "JSLink",
+      "linkedUrl": "https://contoso.sharepoint.com/sites/intranet/SiteAssets/js/tasks-colours.js",
+      "scriptLength": 3100,
+      "scriptHash": "c09d2e44",
+      "profile": {
+        "kind": "third-party-library",
+        "signals": [
+          {
+            "ruleId": "CLS-SCRIPT-LIB",
+            "text": "The script loads jQuery 1.12 from a public CDN."
+          }
+        ],
+        "sharePointDataScope": "none",
+        "thirdPartyLibraries": [
+          "jquery@1.12"
+        ],
+        "externalHosts": [
+          "code.jquery.com"
+        ]
+      }
+    },
+    {
+      "kind": "script-customisation",
+      "id": "script-customisation:0738c059",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/news",
+        "webUrl": "https://contoso.sharepoint.com/sites/news"
+      },
+      "dependencies": [],
+      "notes": [],
+      "carrier": "UserCustomAction",
+      "linkedUrl": "https://contoso.sharepoint.com/sites/news/Style Library/analytics.js",
+      "scriptLength": 0,
+      "profile": {
+        "kind": "unknown",
+        "signals": [
+          {
+            "ruleId": "CLS-SCRIPT-UNREAD",
+            "text": "The linked script file could not be read, so its behaviour is unknown."
+          }
+        ],
+        "thirdPartyLibraries": [],
+        "externalHosts": []
+      }
+    }
+  ],
+  "htmlPages": [
+    {
+      "kind": "html-page",
+      "id": "html-page:e5768be7",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/sales-chart.html",
+        "serverRelativeUrl": "/sites/intranet/SitePages/sales-chart.html",
+        "listTitle": "Site Pages",
+        "itemId": 40
+      },
+      "fileName": "sales-chart.html",
+      "author": {
+        "displayName": "Diego Siciliani",
+        "login": "diegos@contoso.example"
+      },
+      "editor": {
+        "displayName": "Diego Siciliani",
+        "login": "diegos@contoso.example"
+      },
+      "created": "2026-11-25T01:00:00Z",
+      "modified": "2026-11-28T03:15:00Z",
+      "allowHtmlFiles": "enabled",
+      "contentAnalysed": true,
+      "notes": [],
+      "title": "Sales chart",
+      "sizeBytes": 18400,
+      "overSizeCap": false,
+      "dependencies": [
+        {
+          "kind": "script",
+          "reference": "https://res.cdn.office.net/chartjs/4.4.0/chart.umd.js",
+          "resolvedUrl": "https://res.cdn.office.net/chartjs/4.4.0/chart.umd.js",
+          "host": "res.cdn.office.net",
+          "originClass": "microsoft-cdn-supported",
+          "sandboxIncompatible": false,
+          "needsAllowList": false,
+          "reason": {
+            "ruleId": "HTML-DEP-MSCDN",
+            "text": "Chart.js from the Microsoft-managed CDN is supported."
+          },
+          "library": "chart.js@4"
+        },
+        {
+          "kind": "fetch",
+          "reference": "https://contoso.sharepoint.com/sites/intranet/_api/web/lists/getbytitle('Sales')/items",
+          "resolvedUrl": "https://contoso.sharepoint.com/sites/intranet/_api/web/lists/getbytitle('Sales')/items",
+          "host": "contoso.sharepoint.com",
+          "originClass": "same-tenant",
+          "sandboxIncompatible": false,
+          "needsAllowList": false,
+          "reason": {
+            "ruleId": "HTML-DEP-LIST",
+            "text": "Reads a SharePoint list in this tenant, which HTML pages support."
+          }
+        }
+      ],
+      "patterns": [],
+      "risk": "low",
+      "riskReasons": [
+        {
+          "ruleId": "HTML-RISK-LOW",
+          "text": "Uses only supported libraries and SharePoint list data."
+        }
+      ]
+    },
+    {
+      "kind": "html-page",
+      "id": "html-page:b756ca49",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/news",
+        "webUrl": "https://contoso.sharepoint.com/sites/news",
+        "pageUrl": "https://contoso.sharepoint.com/sites/news/SitePages/kpi-board.html",
+        "serverRelativeUrl": "/sites/news/SitePages/kpi-board.html",
+        "listTitle": "Site Pages",
+        "itemId": 41
+      },
+      "fileName": "kpi-board.html",
+      "author": {
+        "displayName": "Diego Siciliani",
+        "login": "diegos@contoso.example"
+      },
+      "editor": {
+        "displayName": "Diego Siciliani",
+        "login": "diegos@contoso.example"
+      },
+      "created": "2026-11-25T01:00:00Z",
+      "modified": "2026-11-28T03:15:00Z",
+      "allowHtmlFiles": "enabled",
+      "contentAnalysed": true,
+      "notes": [],
+      "title": "KPI board",
+      "sizeBytes": 220000,
+      "overSizeCap": false,
+      "dependencies": [
+        {
+          "kind": "link",
+          "reference": "https://www.fabrikam.example/reports",
+          "resolvedUrl": "https://www.fabrikam.example/reports",
+          "host": "www.fabrikam.example",
+          "originClass": "allow-list-required",
+          "sandboxIncompatible": false,
+          "needsAllowList": true,
+          "reason": {
+            "ruleId": "HTML-DEP-ALLOWLIST",
+            "text": "Links to another domain need an HTML Field Security allow-list entry."
+          }
+        },
+        {
+          "kind": "image",
+          "reference": "https://contoso.sharepoint.com/sites/news/SiteAssets/logo.png",
+          "resolvedUrl": "https://contoso.sharepoint.com/sites/news/SiteAssets/logo.png",
+          "host": "contoso.sharepoint.com",
+          "originClass": "same-tenant",
+          "sandboxIncompatible": false,
+          "needsAllowList": false,
+          "reason": {
+            "ruleId": "HTML-DEP-SAME",
+            "text": "Image in this tenant."
+          }
+        }
+      ],
+      "patterns": [
+        {
+          "kind": "large-inline-data",
+          "count": 1,
+          "severity": "low",
+          "reason": {
+            "ruleId": "HTML-PAT-DATA",
+            "text": "Contains a large inline data block."
+          }
+        }
+      ],
+      "risk": "medium",
+      "riskReasons": [
+        {
+          "ruleId": "HTML-RISK-ALLOWLIST",
+          "text": "One link needs an allow-list entry before it works."
+        }
+      ]
+    },
+    {
+      "kind": "html-page",
+      "id": "html-page:33a42e76",
+      "location": {
+        "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/legacy-widget.html",
+        "serverRelativeUrl": "/sites/intranet/SitePages/legacy-widget.html",
+        "listTitle": "Site Pages",
+        "itemId": 42
+      },
+      "fileName": "legacy-widget.html",
+      "author": {
+        "displayName": "Diego Siciliani",
+        "login": "diegos@contoso.example"
+      },
+      "editor": {
+        "displayName": "Diego Siciliani",
+        "login": "diegos@contoso.example"
+      },
+      "created": "2026-11-25T01:00:00Z",
+      "modified": "2026-11-28T03:15:00Z",
+      "allowHtmlFiles": "unknown",
+      "contentAnalysed": true,
+      "notes": [],
+      "sizeBytes": 64000,
+      "overSizeCap": false,
+      "dependencies": [
+        {
+          "kind": "script",
+          "reference": "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js",
+          "resolvedUrl": "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js",
+          "host": "cdnjs.cloudflare.com",
+          "originClass": "blocked-other",
+          "sandboxIncompatible": true,
+          "needsAllowList": false,
+          "reason": {
+            "ruleId": "HTML-DEP-CDN",
+            "text": "Libraries from other CDNs are not supported in HTML pages."
+          },
+          "library": "jquery"
+        },
+        {
+          "kind": "fetch",
+          "reference": "https://api.fabrikam.example/v1/stock",
+          "resolvedUrl": "https://api.fabrikam.example/v1/stock",
+          "host": "api.fabrikam.example",
+          "originClass": "blocked-other",
+          "sandboxIncompatible": true,
+          "needsAllowList": false,
+          "reason": {
+            "ruleId": "HTML-DEP-FETCH",
+            "text": "Outbound calls to other services are blocked in HTML pages."
+          }
+        }
+      ],
+      "patterns": [
+        {
+          "kind": "local-storage",
+          "count": 3,
+          "severity": "high",
+          "reason": {
+            "ruleId": "HTML-PAT-STORAGE",
+            "text": "The page uses browser local storage, which the sandbox blocks."
+          }
+        },
+        {
+          "kind": "inline-event-handler",
+          "count": 4,
+          "severity": "low",
+          "reason": {
+            "ruleId": "HTML-PAT-HANDLER",
+            "text": "Inline event handler attributes found."
+          }
+        }
+      ],
+      "risk": "high",
+      "riskReasons": [
+        {
+          "ruleId": "HTML-RISK-BLOCKED",
+          "text": "Loads a library from an unsupported CDN and calls an external service; both are blocked."
+        },
+        {
+          "ruleId": "HTML-RISK-STORAGE",
+          "text": "Relies on local storage, which is not available in the sandbox."
+        }
+      ]
+    }
+  ],
+  "workItems": [
+    {
+      "id": "work-item:1dd52089",
+      "subject": "classic-page",
+      "findingIds": [
+        "classic-page:bfefebf2"
+      ],
+      "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx",
+      "title": "Home",
+      "disposition": "HtmlPageCandidate",
+      "reasons": [
+        {
+          "ruleId": "CLS-DISP-HTML",
+          "text": "The only script is presentational, so it can move to an HTML page."
+        }
+      ],
+      "complexity": "moderate",
+      "estimate": {
+        "hours": 5.75,
+        "amount": 1035,
+        "currency": "AUD",
+        "rateCardId": "default-aud",
+        "breakdown": [
+          {
+            "label": "Base page effort (WikiPage)",
+            "hours": 1.5
+          },
+          {
+            "label": "Disposition effort (HtmlPageCandidate)",
+            "hours": 3
+          },
+          {
+            "label": "Complexity adjustment (moderate, x1.25)",
+            "hours": 1.25
+          }
+        ],
+        "provisional": true
+      }
+    },
+    {
+      "id": "work-item:6b4892de",
+      "subject": "classic-page",
+      "findingIds": [
+        "classic-page:cfbc77d1"
+      ],
+      "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Policies.aspx",
+      "title": "Policies",
+      "disposition": "AutoConvert",
+      "reasons": [
+        {
+          "ruleId": "CLS-DISP-AUTO",
+          "text": "Wiki text only; converts automatically."
+        }
+      ],
+      "complexity": "simple",
+      "estimate": {
+        "hours": 1.75,
+        "amount": 315,
+        "currency": "AUD",
+        "rateCardId": "default-aud",
+        "breakdown": [
+          {
+            "label": "Base page effort (WikiPage)",
+            "hours": 1.5
+          },
+          {
+            "label": "Disposition effort (AutoConvert)",
+            "hours": 0.25
+          }
+        ],
+        "provisional": true
+      }
+    },
+    {
+      "id": "work-item:d695fe06",
+      "subject": "classic-page",
+      "findingIds": [
+        "classic-page:daa3d71d"
+      ],
+      "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Dashboard.aspx",
+      "title": "Team dashboard",
+      "disposition": "RebuildSPFx",
+      "reasons": [
+        {
+          "ruleId": "CLS-DISP-SPFX",
+          "text": "A script calls an external service, which HTML pages block; it needs an SPFx web part."
+        }
+      ],
+      "complexity": "complex",
+      "estimate": {
+        "hours": 38.5,
+        "amount": 6930,
+        "currency": "AUD",
+        "rateCardId": "default-aud",
+        "breakdown": [
+          {
+            "label": "Base page effort (WebPartPage)",
+            "hours": 2
+          },
+          {
+            "label": "Disposition effort (RebuildSPFx)",
+            "hours": 4
+          },
+          {
+            "label": "Script rebuild: Medium script (up to 10,000 characters)",
+            "hours": 16
+          },
+          {
+            "label": "Complexity adjustment (complex, x1.75)",
+            "hours": 16.5
+          }
+        ],
+        "provisional": true
+      }
+    },
+    {
+      "id": "work-item:6bfed706",
+      "subject": "classic-page",
+      "findingIds": [
+        "classic-page:ed7bc134"
+      ],
+      "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Team-Links.aspx",
+      "title": "Team links",
+      "disposition": "ManualReview",
+      "reasons": [
+        {
+          "ruleId": "CLS-DISP-REVIEW",
+          "text": "A custom web part has no modern equivalent."
+        }
+      ],
+      "complexity": "moderate",
+      "estimate": {
+        "hours": 3.75,
+        "amount": 675,
+        "currency": "AUD",
+        "rateCardId": "default-aud",
+        "breakdown": [
+          {
+            "label": "Base page effort (WebPartPage)",
+            "hours": 2
+          },
+          {
+            "label": "Disposition effort (ManualReview)",
+            "hours": 1
+          },
+          {
+            "label": "Complexity adjustment (moderate, x1.25)",
+            "hours": 0.75
+          }
+        ],
+        "provisional": true
+      }
+    },
+    {
+      "id": "work-item:aa282406",
+      "subject": "classic-page",
+      "findingIds": [
+        "classic-page:50c86f90"
+      ],
+      "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "pageUrl": "https://contoso.sharepoint.com/sites/intranet/blog/Lists/Posts/Post.aspx?ID=7",
+      "title": "Office move 2019",
+      "disposition": "Retire",
+      "reasons": [
+        {
+          "ruleId": "CLS-DISP-RETIRE",
+          "text": "Not edited for over five years; can stay as a read-only page."
+        }
+      ],
+      "complexity": "simple",
+      "estimate": {
+        "hours": 0.25,
+        "amount": 45,
+        "currency": "AUD",
+        "rateCardId": "default-aud",
+        "breakdown": [
+          {
+            "label": "Disposition effort (Retire)",
+            "hours": 0.25
+          }
+        ],
+        "provisional": true
+      }
+    },
+    {
+      "id": "work-item:ac15056b",
+      "subject": "classic-page",
+      "findingIds": [
+        "classic-page:ecbfc7c9"
+      ],
+      "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Legacy-Form.aspx",
+      "title": "Leave request (legacy)",
+      "disposition": "RebuildSPFx",
+      "reasons": [
+        {
+          "ruleId": "CLS-DISP-SPFX",
+          "text": "The page writes to SharePoint through REST; it needs an SPFx solution."
+        }
+      ],
+      "complexity": "complex",
+      "estimate": {
+        "hours": 84,
+        "amount": 15120,
+        "currency": "AUD",
+        "rateCardId": "default-aud",
+        "breakdown": [
+          {
+            "label": "Base page effort (AspxPage)",
+            "hours": 4
+          },
+          {
+            "label": "Disposition effort (RebuildSPFx)",
+            "hours": 4
+          },
+          {
+            "label": "Script rebuild: Large script (over 10,000 characters)",
+            "hours": 40
+          },
+          {
+            "label": "Complexity adjustment (complex, x1.75)",
+            "hours": 36
+          }
+        ],
+        "provisional": true
+      }
+    },
+    {
+      "id": "work-item:b0615228",
+      "subject": "classic-page",
+      "findingIds": [
+        "classic-page:ca1242b6"
+      ],
+      "siteUrl": "https://contoso.sharepoint.com/sites/news",
+      "pageUrl": "https://contoso.sharepoint.com/sites/news/Pages/Welcome.aspx",
+      "title": "News home",
+      "disposition": "AssistedConvert",
+      "reasons": [
+        {
+          "ruleId": "CLS-DISP-ASSISTED",
+          "text": "Summary Links and Content Query need manual adjustment after conversion."
+        }
+      ],
+      "complexity": "moderate",
+      "estimate": {
+        "hours": 5.75,
+        "amount": 1035,
+        "currency": "AUD",
+        "rateCardId": "default-aud",
+        "breakdown": [
+          {
+            "label": "Base page effort (PublishingPage)",
+            "hours": 3
+          },
+          {
+            "label": "Disposition effort (AssistedConvert)",
+            "hours": 1.5
+          },
+          {
+            "label": "Complexity adjustment (moderate, x1.25)",
+            "hours": 1.25
+          }
+        ],
+        "provisional": true
+      }
+    },
+    {
+      "id": "work-item:dc8b8ca6",
+      "subject": "classic-page",
+      "findingIds": [
+        "classic-page:2dcbbefa"
+      ],
+      "siteUrl": "https://contoso.sharepoint.com/sites/news",
+      "pageUrl": "https://contoso.sharepoint.com/sites/news/Pages/Quarterly-Results.aspx",
+      "title": "Quarterly results",
+      "disposition": "HtmlPageCandidate",
+      "reasons": [
+        {
+          "ruleId": "CLS-DISP-HTML",
+          "text": "The script reads one SharePoint list only."
+        }
+      ],
+      "complexity": "moderate",
+      "dataSourceNote": "Reads the Results list in this site (lists only).",
+      "estimate": {
+        "hours": 7.5,
+        "amount": 1350,
+        "currency": "AUD",
+        "rateCardId": "default-aud",
+        "breakdown": [
+          {
+            "label": "Base page effort (PublishingPage)",
+            "hours": 3
+          },
+          {
+            "label": "Disposition effort (HtmlPageCandidate)",
+            "hours": 3
+          },
+          {
+            "label": "Complexity adjustment (moderate, x1.25)",
+            "hours": 1.5
+          }
+        ],
+        "provisional": true
+      }
+    },
+    {
+      "id": "work-item:2ff97455",
+      "subject": "script-customisation",
+      "findingIds": [
+        "script-customisation:c04eacdf"
+      ],
+      "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "title": "JS Link on Tasks view",
+      "disposition": "RebuildSPFx",
+      "reasons": [
+        {
+          "ruleId": "CLS-DISP-SPFX",
+          "text": "View formatting through JS Link and jQuery needs to be rebuilt."
+        }
+      ],
+      "complexity": "moderate",
+      "estimate": {
+        "hours": 25,
+        "amount": 4500,
+        "currency": "AUD",
+        "rateCardId": "default-aud",
+        "breakdown": [
+          {
+            "label": "Disposition effort (RebuildSPFx)",
+            "hours": 4
+          },
+          {
+            "label": "Script rebuild: Medium script (up to 10,000 characters)",
+            "hours": 16
+          },
+          {
+            "label": "Complexity adjustment (moderate, x1.25)",
+            "hours": 5
+          }
+        ],
+        "provisional": true
+      }
+    },
+    {
+      "id": "work-item:5936bfa4",
+      "subject": "script-customisation",
+      "findingIds": [
+        "script-customisation:0738c059"
+      ],
+      "siteUrl": "https://contoso.sharepoint.com/sites/news",
+      "title": "Custom action script (news)",
+      "disposition": "ManualReview",
+      "reasons": [
+        {
+          "ruleId": "CLS-DISP-REVIEW",
+          "text": "The script could not be read, so it needs a manual review."
+        }
+      ],
+      "complexity": "simple",
+      "estimate": {
+        "hours": 1,
+        "amount": 180,
+        "currency": "AUD",
+        "rateCardId": "default-aud",
+        "breakdown": [
+          {
+            "label": "Disposition effort (ManualReview)",
+            "hours": 1
+          }
+        ],
+        "provisional": true
+      }
+    },
+    {
+      "id": "work-item:b52cf5d5",
+      "subject": "publishing-site",
+      "findingIds": [
+        "publishing-site:ede1647c"
+      ],
+      "siteUrl": "https://contoso.sharepoint.com/sites/news",
+      "title": "Contoso News publishing site",
+      "disposition": "AssistedConvert",
+      "reasons": [
+        {
+          "ruleId": "PUB-DISP",
+          "text": "Publishing layouts and a custom master page need mapping to modern pages."
+        }
+      ],
+      "complexity": "complex",
+      "estimate": {
+        "hours": 16.75,
+        "amount": 3015,
+        "currency": "AUD",
+        "rateCardId": "default-aud",
+        "breakdown": [
+          {
+            "label": "Publishing site layout mapping and review",
+            "hours": 8
+          },
+          {
+            "label": "Disposition effort (AssistedConvert)",
+            "hours": 1.5
+          },
+          {
+            "label": "Complexity adjustment (complex, x1.75)",
+            "hours": 7.25
+          }
+        ],
+        "provisional": true
+      }
+    },
+    {
+      "id": "work-item:9612752f",
+      "subject": "html-page",
+      "findingIds": [
+        "html-page:e5768be7"
+      ],
+      "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/sales-chart.html",
+      "title": "sales-chart.html",
+      "disposition": "HtmlPageCandidate",
+      "reasons": [
+        {
+          "ruleId": "HTML-DISP-KEEP",
+          "text": "Already compatible with HTML pages; light review."
+        }
+      ],
+      "complexity": "simple",
+      "dataSourceNote": "Reads the Sales list (lists only).",
+      "estimate": {
+        "hours": 3.5,
+        "amount": 630,
+        "currency": "AUD",
+        "rateCardId": "default-aud",
+        "breakdown": [
+          {
+            "label": "HTML page review (low risk)",
+            "hours": 0.5
+          },
+          {
+            "label": "Disposition effort (HtmlPageCandidate)",
+            "hours": 3
+          }
+        ],
+        "provisional": true
+      }
+    },
+    {
+      "id": "work-item:e4862aad",
+      "subject": "html-page",
+      "findingIds": [
+        "html-page:b756ca49"
+      ],
+      "siteUrl": "https://contoso.sharepoint.com/sites/news",
+      "pageUrl": "https://contoso.sharepoint.com/sites/news/SitePages/kpi-board.html",
+      "title": "kpi-board.html",
+      "disposition": "ManualReview",
+      "reasons": [
+        {
+          "ruleId": "HTML-DISP-ALLOW",
+          "text": "Needs an allow-list entry for one external link."
+        }
+      ],
+      "complexity": "simple",
+      "estimate": {
+        "hours": 2.5,
+        "amount": 450,
+        "currency": "AUD",
+        "rateCardId": "default-aud",
+        "breakdown": [
+          {
+            "label": "HTML page review (medium risk)",
+            "hours": 1.5
+          },
+          {
+            "label": "Disposition effort (ManualReview)",
+            "hours": 1
+          }
+        ],
+        "provisional": true
+      }
+    },
+    {
+      "id": "work-item:9709b119",
+      "subject": "html-page",
+      "findingIds": [
+        "html-page:33a42e76"
+      ],
+      "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/legacy-widget.html",
+      "title": "legacy-widget.html",
+      "disposition": "ManualReview",
+      "reasons": [
+        {
+          "ruleId": "HTML-DISP-BLOCKED",
+          "text": "Uses blocked libraries and services; needs rework."
+        }
+      ],
+      "complexity": "moderate",
+      "estimate": {
+        "hours": 6.25,
+        "amount": 1125,
+        "currency": "AUD",
+        "rateCardId": "default-aud",
+        "breakdown": [
+          {
+            "label": "HTML page review (high risk)",
+            "hours": 4
+          },
+          {
+            "label": "Disposition effort (ManualReview)",
+            "hours": 1
+          },
+          {
+            "label": "Complexity adjustment (moderate, x1.25)",
+            "hours": 1.25
+          }
+        ],
+        "provisional": true
+      }
+    }
+  ],
+  "conversionPlans": [
+    {
+      "id": "plan:1dd52089",
+      "pageFindingId": "classic-page:bfefebf2",
+      "sourcePageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx",
+      "proposedTargetName": "Home-modern.aspx",
+      "disposition": "HtmlPageCandidate",
+      "sections": [
+        {
+          "layout": "OneColumn",
+          "columns": [
+            {
+              "webParts": []
+            }
+          ]
+        },
+        {
+          "layout": "TwoColumn",
+          "columns": [
+            {
+              "webParts": [
+                {
+                  "target": "Text",
+                  "source": "wiki-text",
+                  "fidelity": "exact",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-WIKITEXT",
+                      "text": "Authored wiki text moves to a Text web part."
+                    }
+                  ]
+                },
+                {
+                  "target": "Image",
+                  "source": "Microsoft.SharePoint.WebPartPages.ImageWebPart",
+                  "sourceWebPartId": "a1b2c3d4-0001-4000-8000-000000000001",
+                  "fidelity": "close",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-IMAGE",
+                      "text": "Image web part maps to the modern Image web part; sizing and alignment may differ."
+                    }
+                  ]
+                },
+                {
+                  "target": "List",
+                  "source": "Microsoft.SharePoint.WebPartPages.XsltListViewWebPart",
+                  "sourceWebPartId": "a1b2c3d4-0001-4000-8000-000000000002",
+                  "fidelity": "close",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-LISTVIEW",
+                      "text": "List view maps to the modern List web part; custom XSL rendering is not carried over."
+                    }
+                  ]
+                },
+                {
+                  "target": "HtmlPageLink",
+                  "source": "Microsoft.SharePoint.WebPartPages.ScriptEditorWebPart",
+                  "sourceWebPartId": "a1b2c3d4-0001-4000-8000-000000000003",
+                  "fidelity": "partial",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-SCRIPT-HTMLPAGE",
+                      "text": "The script moves to a separate HTML page in Site Pages; the modern page links to it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "webParts": []
+            }
+          ]
+        }
+      ],
+      "unmapped": [],
+      "fidelityNotes": [
+        {
+          "ruleId": "PLAN-WIKI-PLACEMENT",
+          "text": "Wiki pages mix text and web parts inside the same columns; the plan places them in the main column, so check their position during conversion."
+        }
+      ],
+      "metadataNotes": [
+        {
+          "ruleId": "PLAN-META-AUTHOR",
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+        },
+        {
+          "ruleId": "PLAN-META-VERSIONS",
+          "text": "Version history stays with the original classic page, which is kept and becomes read-only."
+        }
+      ],
+      "dryRun": true
+    },
+    {
+      "id": "plan:6b4892de",
+      "pageFindingId": "classic-page:cfbc77d1",
+      "sourcePageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Policies.aspx",
+      "proposedTargetName": "Policies-modern.aspx",
+      "disposition": "AutoConvert",
+      "sections": [
+        {
+          "layout": "TwoColumnLeft",
+          "columns": [
+            {
+              "webParts": [
+                {
+                  "target": "Text",
+                  "source": "wiki-text",
+                  "fidelity": "exact",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-WIKITEXT",
+                      "text": "Authored wiki text moves to a Text web part."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "webParts": []
+            }
+          ]
+        }
+      ],
+      "unmapped": [],
+      "fidelityNotes": [],
+      "metadataNotes": [
+        {
+          "ruleId": "PLAN-META-AUTHOR",
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+        },
+        {
+          "ruleId": "PLAN-META-VERSIONS",
+          "text": "Version history stays with the original classic page, which is kept and becomes read-only."
+        }
+      ],
+      "dryRun": true
+    },
+    {
+      "id": "plan:d695fe06",
+      "pageFindingId": "classic-page:daa3d71d",
+      "sourcePageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Dashboard.aspx",
+      "proposedTargetName": "Dashboard-modern.aspx",
+      "disposition": "RebuildSPFx",
+      "sections": [
+        {
+          "layout": "OneColumn",
+          "columns": [
+            {
+              "webParts": [
+                {
+                  "target": "Text",
+                  "source": "Microsoft.SharePoint.WebPartPages.ContentEditorWebPart",
+                  "sourceWebPartId": "b1b2c3d4-0001-4000-8000-000000000001",
+                  "fidelity": "partial",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-CEWP",
+                      "text": "Content Editor without script maps to a Text web part; custom HTML and styles are simplified."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "layout": "TwoColumn",
+          "columns": [
+            {
+              "webParts": [
+                {
+                  "target": "List",
+                  "source": "Microsoft.SharePoint.WebPartPages.XsltListViewWebPart",
+                  "sourceWebPartId": "b1b2c3d4-0001-4000-8000-000000000002",
+                  "fidelity": "close",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-LISTVIEW",
+                      "text": "List view maps to the modern List web part; custom XSL rendering is not carried over."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "webParts": [
+                {
+                  "target": "SPFxCustom",
+                  "source": "Microsoft.SharePoint.WebPartPages.ScriptEditorWebPart",
+                  "sourceWebPartId": "b1b2c3d4-0001-4000-8000-000000000003",
+                  "fidelity": "none",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-SCRIPT-SPFX",
+                      "text": "The script needs to be rebuilt as a custom SharePoint Framework web part; no automatic mapping exists."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "layout": "OneColumn",
+          "columns": [
+            {
+              "webParts": [
+                {
+                  "target": "Embed",
+                  "source": "Microsoft.SharePoint.WebPartPages.PageViewerWebPart",
+                  "sourceWebPartId": "b1b2c3d4-0001-4000-8000-000000000004",
+                  "fidelity": "partial",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-PAGEVIEWER",
+                      "text": "Page Viewer maps to Embed; the target site must allow embedding."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "unmapped": [
+        {
+          "source": "Microsoft.SharePoint.WebPartPages.ScriptEditorWebPart",
+          "reason": {
+            "ruleId": "PLAN-WP-SCRIPT-SPFX",
+            "text": "The script needs to be rebuilt as a custom SharePoint Framework web part; no automatic mapping exists."
+          }
+        }
+      ],
+      "fidelityNotes": [],
+      "metadataNotes": [
+        {
+          "ruleId": "PLAN-META-AUTHOR",
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+        },
+        {
+          "ruleId": "PLAN-META-VERSIONS",
+          "text": "Version history stays with the original classic page, which is kept and becomes read-only."
+        }
+      ],
+      "dryRun": true
+    },
+    {
+      "id": "plan:6bfed706",
+      "pageFindingId": "classic-page:ed7bc134",
+      "sourcePageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Team-Links.aspx",
+      "proposedTargetName": "Team-Links-modern.aspx",
+      "disposition": "ManualReview",
+      "sections": [
+        {
+          "layout": "TwoColumn",
+          "columns": [
+            {
+              "webParts": [
+                {
+                  "target": "QuickLinks",
+                  "source": "Microsoft.SharePoint.Publishing.WebControls.SummaryLinkWebPart",
+                  "sourceWebPartId": "c1b2c3d4-0001-4000-8000-000000000001",
+                  "fidelity": "partial",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-SUMMARYLINKS",
+                      "text": "Summary Links maps to Quick links; groups and custom styles need review."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "webParts": [
+                {
+                  "target": "HighlightedContent",
+                  "source": "Microsoft.SharePoint.Publishing.WebControls.ContentByQueryWebPart",
+                  "sourceWebPartId": "c1b2c3d4-0001-4000-8000-000000000002",
+                  "fidelity": "partial",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-CBQ",
+                      "text": "Content Query maps to Highlighted content; query rules and item styles need to be recreated."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "unmapped": [
+        {
+          "source": "Contoso.Intranet.WebParts.WeatherWebPart, Contoso.Intranet",
+          "reason": {
+            "ruleId": "PLAN-WP-UNKNOWN",
+            "text": "There is no automatic mapping for this web part type; it needs to be reviewed and rebuilt or replaced by hand."
+          }
+        }
+      ],
+      "fidelityNotes": [],
+      "metadataNotes": [
+        {
+          "ruleId": "PLAN-META-AUTHOR",
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+        },
+        {
+          "ruleId": "PLAN-META-VERSIONS",
+          "text": "Version history stays with the original classic page, which is kept and becomes read-only."
+        }
+      ],
+      "dryRun": true
+    },
+    {
+      "id": "plan:aa282406",
+      "pageFindingId": "classic-page:50c86f90",
+      "sourcePageUrl": "https://contoso.sharepoint.com/sites/intranet/blog/Lists/Posts/Post.aspx?ID=7",
+      "proposedTargetName": "Post-modern.aspx",
+      "disposition": "Retire",
+      "sections": [
+        {
+          "layout": "OneColumn",
+          "columns": [
+            {
+              "webParts": [
+                {
+                  "target": "Text",
+                  "source": "blog-body",
+                  "fidelity": "close",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-BLOGBODY",
+                      "text": "The blog post body moves to a Text web part."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "unmapped": [],
+      "fidelityNotes": [
+        {
+          "ruleId": "PLAN-RETIRE",
+          "text": "The work item marks this page for retirement; the plan is shown for reference only."
+        }
+      ],
+      "metadataNotes": [
+        {
+          "ruleId": "PLAN-META-AUTHOR",
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+        },
+        {
+          "ruleId": "PLAN-META-VERSIONS",
+          "text": "Version history stays with the original classic page, which is kept and becomes read-only."
+        },
+        {
+          "ruleId": "PLAN-META-BLOG",
+          "text": "Blog comments, likes and categories are not carried over to a modern news post automatically; export them separately if they are needed."
+        }
+      ],
+      "dryRun": true
+    },
+    {
+      "id": "plan:ac15056b",
+      "pageFindingId": "classic-page:ecbfc7c9",
+      "sourcePageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Legacy-Form.aspx",
+      "proposedTargetName": "Legacy-Form-modern.aspx",
+      "disposition": "RebuildSPFx",
+      "sections": [
+        {
+          "layout": "OneColumn",
+          "columns": [
+            {
+              "webParts": [
+                {
+                  "target": "SPFxCustom",
+                  "source": "PageInlineScript",
+                  "fidelity": "none",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-SCRIPT-SPFX",
+                      "text": "The script needs to be rebuilt as a custom SharePoint Framework web part; no automatic mapping exists."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "unmapped": [
+        {
+          "source": "PageInlineScript",
+          "reason": {
+            "ruleId": "PLAN-WP-SCRIPT-SPFX",
+            "text": "The script needs to be rebuilt as a custom SharePoint Framework web part; no automatic mapping exists."
+          }
+        }
+      ],
+      "fidelityNotes": [
+        {
+          "ruleId": "PLAN-ASPX-CUSTOM",
+          "text": "Custom ASPX pages can contain markup and controls that are not web parts; review the page by hand."
+        }
+      ],
+      "metadataNotes": [
+        {
+          "ruleId": "PLAN-META-AUTHOR",
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+        },
+        {
+          "ruleId": "PLAN-META-VERSIONS",
+          "text": "Version history stays with the original classic page, which is kept and becomes read-only."
+        }
+      ],
+      "dryRun": true
+    },
+    {
+      "id": "plan:b0615228",
+      "pageFindingId": "classic-page:ca1242b6",
+      "sourcePageUrl": "https://contoso.sharepoint.com/sites/news/Pages/Welcome.aspx",
+      "proposedTargetName": "Welcome-modern.aspx",
+      "disposition": "AssistedConvert",
+      "sections": [
+        {
+          "layout": "OneColumn",
+          "columns": [
+            {
+              "webParts": []
+            }
+          ]
+        },
+        {
+          "layout": "TwoColumn",
+          "columns": [
+            {
+              "webParts": [
+                {
+                  "target": "Text",
+                  "source": "publishing-content",
+                  "fidelity": "close",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-PUBCONTENT",
+                      "text": "The publishing page content field moves to a Text web part; custom styles from the page layout are not kept."
+                    }
+                  ]
+                },
+                {
+                  "target": "QuickLinks",
+                  "source": "SummaryLinkWebPart",
+                  "sourceWebPartId": "d1b2c3d4-0001-4000-8000-000000000001",
+                  "fidelity": "partial",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-SUMMARYLINKS",
+                      "text": "Summary Links maps to Quick links; groups and custom styles need review."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "webParts": [
+                {
+                  "target": "HighlightedContent",
+                  "source": "ContentByQueryWebPart",
+                  "sourceWebPartId": "d1b2c3d4-0001-4000-8000-000000000002",
+                  "fidelity": "partial",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-CBQ",
+                      "text": "Content Query maps to Highlighted content; query rules and item styles need to be recreated."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "unmapped": [],
+      "fidelityNotes": [],
+      "metadataNotes": [
+        {
+          "ruleId": "PLAN-META-AUTHOR",
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+        },
+        {
+          "ruleId": "PLAN-META-VERSIONS",
+          "text": "Version history stays with the original classic page, which is kept and becomes read-only."
+        },
+        {
+          "ruleId": "PLAN-META-PUBLISHING",
+          "text": "Publishing fields (page image, byline, scheduling dates, audiences and custom layout fields) need a field mapping to modern page properties."
+        }
+      ],
+      "dryRun": true
+    },
+    {
+      "id": "plan:dc8b8ca6",
+      "pageFindingId": "classic-page:2dcbbefa",
+      "sourcePageUrl": "https://contoso.sharepoint.com/sites/news/Pages/Quarterly-Results.aspx",
+      "proposedTargetName": "Quarterly-Results-modern.aspx",
+      "disposition": "HtmlPageCandidate",
+      "sections": [
+        {
+          "layout": "OneThirdLeftColumn",
+          "columns": [
+            {
+              "webParts": []
+            },
+            {
+              "webParts": [
+                {
+                  "target": "Text",
+                  "source": "publishing-content",
+                  "fidelity": "close",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-PUBCONTENT",
+                      "text": "The publishing page content field moves to a Text web part; custom styles from the page layout are not kept."
+                    }
+                  ]
+                },
+                {
+                  "target": "HtmlPageLink",
+                  "source": "Microsoft.SharePoint.WebPartPages.ContentEditorWebPart",
+                  "sourceWebPartId": "e1b2c3d4-0001-4000-8000-000000000001",
+                  "fidelity": "partial",
+                  "notes": [
+                    {
+                      "ruleId": "PLAN-WP-SCRIPT-HTMLPAGE",
+                      "text": "The script moves to a separate HTML page in Site Pages; the modern page links to it."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "unmapped": [],
+      "fidelityNotes": [],
+      "metadataNotes": [
+        {
+          "ruleId": "PLAN-META-AUTHOR",
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+        },
+        {
+          "ruleId": "PLAN-META-VERSIONS",
+          "text": "Version history stays with the original classic page, which is kept and becomes read-only."
+        },
+        {
+          "ruleId": "PLAN-META-PUBLISHING",
+          "text": "Publishing fields (page image, byline, scheduling dates, audiences and custom layout fields) need a field mapping to modern page properties."
+        }
+      ],
+      "dryRun": true
+    }
+  ],
+  "rateCard": {
+    "id": "default-aud",
+    "name": "Default rate card (AUD) - CALIBRATE placeholder values",
+    "currency": "AUD",
+    "hourlyRate": 180,
+    "calibrate": true,
+    "basePageHours": {
+      "WikiPage": 1.5,
+      "WebPartPage": 2,
+      "PublishingPage": 3,
+      "BlogPage": 1,
+      "AspxPage": 4,
+      "DelveBlogPage": 0.5
+    },
+    "dispositionHours": {
+      "AutoConvert": 0.25,
+      "AssistedConvert": 1.5,
+      "RebuildSPFx": 4,
+      "HtmlPageCandidate": 3,
+      "Retire": 0.25,
+      "ManualReview": 1
+    },
+    "complexityMultiplier": {
+      "simple": 1,
+      "moderate": 1.25,
+      "complex": 1.75
+    },
+    "scriptRebuildTiers": [
+      {
+        "maxScriptLength": 2000,
+        "hours": 6,
+        "label": "Small script (up to 2,000 characters)"
+      },
+      {
+        "maxScriptLength": 10000,
+        "hours": 16,
+        "label": "Medium script (up to 10,000 characters)"
+      },
+      {
+        "maxScriptLength": 1000000,
+        "hours": 40,
+        "label": "Large script (over 10,000 characters)"
+      }
+    ],
+    "publishingSiteHours": 8,
+    "htmlPageReviewHours": {
+      "low": 0.5,
+      "medium": 1.5,
+      "high": 4
+    },
+    "assessment": {
+      "baseFee": 2500,
+      "perSiteFee": 150
+    },
+    "contingencyPercent": 10,
+    "notes": "CALIBRATE: every value in this rate card is a placeholder. Set real rates and effort before quoting; totals are provisional until calibrate is false."
+  },
+  "costSummary": {
+    "currency": "AUD",
+    "rateCardId": "default-aud",
+    "provisional": true,
+    "totalHours": 202.25,
+    "totalAmount": 40045.5,
+    "contingencyAmount": 3640.5,
+    "assessmentFee": 2950,
+    "bySite": [
+      {
+        "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+        "hours": 168.75,
+        "amount": 30375,
+        "itemCount": 9
+      },
+      {
+        "siteUrl": "https://contoso.sharepoint.com/sites/news",
+        "hours": 33.5,
+        "amount": 6030,
+        "itemCount": 5
+      }
+    ],
+    "byDisposition": [
+      {
+        "disposition": "AutoConvert",
+        "hours": 1.75,
+        "amount": 315,
+        "itemCount": 1
+      },
+      {
+        "disposition": "AssistedConvert",
+        "hours": 22.5,
+        "amount": 4050,
+        "itemCount": 2
+      },
+      {
+        "disposition": "RebuildSPFx",
+        "hours": 147.5,
+        "amount": 26550,
+        "itemCount": 3
+      },
+      {
+        "disposition": "HtmlPageCandidate",
+        "hours": 16.75,
+        "amount": 3015,
+        "itemCount": 3
+      },
+      {
+        "disposition": "Retire",
+        "hours": 0.25,
+        "amount": 45,
+        "itemCount": 1
+      },
+      {
+        "disposition": "ManualReview",
+        "hours": 13.5,
+        "amount": 2430,
+        "itemCount": 4
+      }
+    ]
+  }
+}"
+`;
