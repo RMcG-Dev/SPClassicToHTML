@@ -1,0 +1,206 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IRateCard",
+  "definitions": {
+    "IRateCard": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "hourlyRate": {
+          "type": "number",
+          "description": "Hourly rate applied to all estimated hours."
+        },
+        "calibrate": {
+          "type": "boolean",
+          "description": "True while any value is a placeholder; reports then label totals as provisional."
+        },
+        "basePageHours": {
+          "type": "object",
+          "properties": {
+            "WikiPage": {
+              "type": "number"
+            },
+            "WebPartPage": {
+              "type": "number"
+            },
+            "PublishingPage": {
+              "type": "number"
+            },
+            "BlogPage": {
+              "type": "number"
+            },
+            "AspxPage": {
+              "type": "number"
+            },
+            "DelveBlogPage": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "WikiPage",
+            "WebPartPage",
+            "PublishingPage",
+            "BlogPage",
+            "AspxPage",
+            "DelveBlogPage"
+          ],
+          "additionalProperties": false,
+          "description": "Base effort in hours per classic page type."
+        },
+        "dispositionHours": {
+          "type": "object",
+          "properties": {
+            "AutoConvert": {
+              "type": "number"
+            },
+            "AssistedConvert": {
+              "type": "number"
+            },
+            "RebuildSPFx": {
+              "type": "number"
+            },
+            "HtmlPageCandidate": {
+              "type": "number"
+            },
+            "Retire": {
+              "type": "number"
+            },
+            "ManualReview": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "AutoConvert",
+            "AssistedConvert",
+            "RebuildSPFx",
+            "HtmlPageCandidate",
+            "Retire",
+            "ManualReview"
+          ],
+          "additionalProperties": false,
+          "description": "Base effort in hours per disposition (applied in addition to page base effort)."
+        },
+        "complexityMultiplier": {
+          "type": "object",
+          "properties": {
+            "simple": {
+              "type": "number"
+            },
+            "moderate": {
+              "type": "number"
+            },
+            "complex": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "simple",
+            "moderate",
+            "complex"
+          ],
+          "additionalProperties": false,
+          "description": "Multipliers by complexity."
+        },
+        "scriptRebuildTiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "maxScriptLength": {
+                "type": "number"
+              },
+              "hours": {
+                "type": "number"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "maxScriptLength",
+              "hours",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Script rebuild tiers (hours) by script profile size."
+        },
+        "publishingSiteHours": {
+          "type": "number",
+          "description": "Fixed hours per publishing site (layout mapping and review)."
+        },
+        "htmlPageReviewHours": {
+          "type": "object",
+          "properties": {
+            "low": {
+              "type": "number"
+            },
+            "medium": {
+              "type": "number"
+            },
+            "high": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "additionalProperties": false,
+          "description": "Fixed hours per HTML page review by risk."
+        },
+        "assessment": {
+          "type": "object",
+          "properties": {
+            "baseFee": {
+              "type": "number"
+            },
+            "perSiteFee": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "baseFee",
+            "perSiteFee"
+          ],
+          "additionalProperties": false,
+          "description": "Fixed assessment fee components."
+        },
+        "contingencyPercent": {
+          "type": "number",
+          "description": "Optional contingency percentage applied to the total, for example 10."
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "currency",
+        "hourlyRate",
+        "calibrate",
+        "basePageHours",
+        "dispositionHours",
+        "complexityMultiplier",
+        "scriptRebuildTiers",
+        "publishingSiteHours",
+        "htmlPageReviewHours",
+        "assessment",
+        "contingencyPercent"
+      ],
+      "additionalProperties": false,
+      "description": "Configurable rate card (WS-D). Seed values are placeholders marked CALIBRATE; the owner sets real rates. Currency defaults to AUD."
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/RateCard.schema.json"
+}

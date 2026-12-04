@@ -1,0 +1,287 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IScriptCustomisationFinding",
+  "definitions": {
+    "IScriptCustomisationFinding": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "script-customisation"
+        },
+        "id": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "location": {
+          "$ref": "#/definitions/IFindingLocation"
+        },
+        "carrier": {
+          "$ref": "#/definitions/ScriptCarrier"
+        },
+        "pageFindingId": {
+          "$ref": "#/definitions/FindingId",
+          "description": "Owning classic page finding, when the script lives on a page."
+        },
+        "webPartId": {
+          "type": "string"
+        },
+        "webPartTitle": {
+          "type": "string"
+        },
+        "linkedUrl": {
+          "type": "string",
+          "description": "Linked script/content URL (Content Editor ContentLink, JSLink)."
+        },
+        "scriptLength": {
+          "type": "number",
+          "description": "Size of the script text inspected, in characters."
+        },
+        "scriptHash": {
+          "type": "string",
+          "description": "Short hash of the normalised script text for de-duplication across pages."
+        },
+        "profile": {
+          "$ref": "#/definitions/IScriptProfile"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IExternalDependency"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "location",
+        "carrier",
+        "scriptLength",
+        "profile",
+        "dependencies",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "FindingId": {
+      "type": "string",
+      "description": "Stable identifier for a finding, derived deterministically from its location (see makeFindingId)."
+    },
+    "IFindingLocation": {
+      "type": "object",
+      "properties": {
+        "siteUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "webUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "pageUrl": {
+          "$ref": "#/definitions/AbsoluteUrl",
+          "description": "Absolute URL of the page or file, when the finding is page-level."
+        },
+        "serverRelativeUrl": {
+          "$ref": "#/definitions/ServerRelativeUrl"
+        },
+        "listTitle": {
+          "type": "string"
+        },
+        "listId": {
+          "type": "string"
+        },
+        "itemId": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "siteUrl",
+        "webUrl"
+      ],
+      "additionalProperties": false,
+      "description": "Location shared by all findings."
+    },
+    "AbsoluteUrl": {
+      "type": "string",
+      "description": "Absolute URL string (https://...)."
+    },
+    "ServerRelativeUrl": {
+      "type": "string",
+      "description": "Server-relative URL string (/sites/x/SitePages/a.aspx)."
+    },
+    "ScriptCarrier": {
+      "type": "string",
+      "enum": [
+        "ScriptEditorWebPart",
+        "ContentEditorInline",
+        "ContentEditorContentLink",
+        "WikiInlineScript",
+        "PageInlineScript",
+        "JSLink",
+        "UserCustomAction",
+        "CustomMasterPage",
+        "XsltListViewCustomXsl",
+        "Other"
+      ],
+      "description": "How a script customisation is attached."
+    },
+    "IScriptProfile": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/ScriptProfileKind"
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          },
+          "description": "Signals that drove the profile, for example 'uses _api/web/lists', 'loads jquery from cdnjs'."
+        },
+        "sharePointDataScope": {
+          "type": "string",
+          "enum": [
+            "lists-only",
+            "broader-rest",
+            "csom",
+            "none"
+          ],
+          "description": "SharePoint data endpoints referenced (lists only, or broader REST/CSOM)."
+        },
+        "usesListsOrExcelOnly": {
+          "type": "boolean"
+        },
+        "thirdPartyLibraries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "externalHosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "signals",
+        "thirdPartyLibraries",
+        "externalHosts"
+      ],
+      "additionalProperties": false
+    },
+    "ScriptProfileKind": {
+      "type": "string",
+      "enum": [
+        "static-presentational",
+        "sharepoint-data",
+        "external-service",
+        "third-party-library",
+        "unknown"
+      ],
+      "description": "How a script-bearing customisation behaves, which drives its disposition."
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    },
+    "IExternalDependency": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/DependencyKind"
+        },
+        "reference": {
+          "type": "string",
+          "description": "Reference exactly as found (untrusted; escape on output). Data URIs are truncated."
+        },
+        "resolvedUrl": {
+          "type": "string",
+          "description": "Resolved absolute URL when resolvable."
+        },
+        "host": {
+          "type": "string"
+        },
+        "originClass": {
+          "$ref": "#/definitions/OriginClass"
+        },
+        "sandboxIncompatible": {
+          "type": "boolean",
+          "description": "True when this would not work inside the HTML page sandbox."
+        },
+        "needsAllowList": {
+          "type": "boolean",
+          "description": "True when navigation needs an HTML Field Security allow-list entry."
+        },
+        "library": {
+          "type": "string",
+          "description": "Recognised library, for example chart.js@4 or jquery."
+        },
+        "reason": {
+          "$ref": "#/definitions/IReason"
+        }
+      },
+      "required": [
+        "kind",
+        "reference",
+        "originClass",
+        "sandboxIncompatible",
+        "needsAllowList",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "DependencyKind": {
+      "type": "string",
+      "enum": [
+        "script",
+        "stylesheet",
+        "image",
+        "iframe",
+        "form-action",
+        "css-import",
+        "css-url",
+        "fetch",
+        "xhr",
+        "websocket",
+        "link",
+        "media",
+        "font",
+        "data-uri",
+        "other"
+      ]
+    },
+    "OriginClass": {
+      "type": "string",
+      "enum": [
+        "same-tenant",
+        "microsoft-cdn-supported",
+        "allow-list-required",
+        "blocked-other"
+      ],
+      "description": "Where a referenced resource lives, relative to the HTML page sandbox rules (FINDINGS F-02)."
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/ScriptCustomisationFinding.schema.json"
+}

@@ -1,0 +1,208 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IConversionPlan",
+  "definitions": {
+    "IConversionPlan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "pageFindingId": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "sourcePageUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "proposedTargetName": {
+          "type": "string",
+          "description": "Proposed name for the new modern page created next to the original in Round 2."
+        },
+        "disposition": {
+          "$ref": "#/definitions/Disposition"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IPlannedSection"
+          }
+        },
+        "unmapped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/definitions/IReason"
+              }
+            },
+            "required": [
+              "source",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Items that have no automatic mapping and go to the work list."
+        },
+        "fidelityNotes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        },
+        "metadataNotes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          },
+          "description": "Metadata that cannot be carried over automatically (for example author and created date)."
+        },
+        "dryRun": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "id",
+        "pageFindingId",
+        "sourcePageUrl",
+        "proposedTargetName",
+        "disposition",
+        "sections",
+        "unmapped",
+        "fidelityNotes",
+        "metadataNotes",
+        "dryRun"
+      ],
+      "additionalProperties": false,
+      "description": "Dry-run conversion plan for one classic page (Round 1: plan only, no writes). Round 2 creates the new page side by side and never overwrites the original."
+    },
+    "FindingId": {
+      "type": "string",
+      "description": "Stable identifier for a finding, derived deterministically from its location (see makeFindingId)."
+    },
+    "AbsoluteUrl": {
+      "type": "string",
+      "description": "Absolute URL string (https://...)."
+    },
+    "Disposition": {
+      "type": "string",
+      "enum": [
+        "AutoConvert",
+        "AssistedConvert",
+        "RebuildSPFx",
+        "HtmlPageCandidate",
+        "Retire",
+        "ManualReview"
+      ],
+      "description": "Work-list disposition for an item (the key commercial output)."
+    },
+    "IPlannedSection": {
+      "type": "object",
+      "properties": {
+        "layout": {
+          "$ref": "#/definitions/ModernSectionLayout"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "webParts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/IPlannedWebPart"
+                }
+              }
+            },
+            "required": [
+              "webParts"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "layout",
+        "columns"
+      ],
+      "additionalProperties": false
+    },
+    "ModernSectionLayout": {
+      "type": "string",
+      "enum": [
+        "OneColumn",
+        "TwoColumn",
+        "ThreeColumn",
+        "TwoColumnLeft",
+        "TwoColumnRight",
+        "OneThirdLeftColumn",
+        "OneThirdRightColumn",
+        "FullWidth",
+        "Vertical"
+      ],
+      "description": "Modern page section layouts available on modern pages."
+    },
+    "IPlannedWebPart": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Target modern web part, for example Text, Image, List, QuickLinks, HtmlPageLink, SPFxCustom."
+        },
+        "source": {
+          "type": "string",
+          "description": "Source classic web part type or 'wiki-text'."
+        },
+        "sourceWebPartId": {
+          "type": "string"
+        },
+        "fidelity": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "close",
+            "partial",
+            "none"
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        }
+      },
+      "required": [
+        "target",
+        "source",
+        "fidelity",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/ConversionPlan.schema.json"
+}

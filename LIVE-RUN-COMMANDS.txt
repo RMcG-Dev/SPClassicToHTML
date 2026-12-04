@@ -1,0 +1,18 @@
+CLASSIC TO HTML PAGES - LIVE RUN COMMANDS (Round 1)
+====================================================
+Commands for the owner to run on Windows PowerShell 7+. Nothing here was run by the build agent.
+Every step is labelled READ-ONLY or WRITE. (Skeleton: completed by WS-F and Phase 2.)
+
+L-0  Get the code onto the development machine (LOCAL ONLY, no tenant access)
+----------------------------------------------------------------------------
+# PowerShell
+if (Test-Path 'C:\Projects\SPClassicToHTML\.git') {
+    Set-Location 'C:\Projects\SPClassicToHTML'
+    git fetch origin --tags
+    git checkout main
+    git pull --ff-only origin main
+} else {
+    New-Item -ItemType Directory -Force -Path 'C:\Projects' | Out-Null
+    git clone https://github.com/RMcG-Dev/SPClassicToHTML.git 'C:\Projects\SPClassicToHTML'
+    Set-Location 'C:\Projects\SPClassicToHTML'
+}

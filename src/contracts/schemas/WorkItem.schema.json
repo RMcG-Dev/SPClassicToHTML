@@ -1,0 +1,169 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IWorkItem",
+  "definitions": {
+    "IWorkItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "subject": {
+          "$ref": "#/definitions/WorkItemSubject"
+        },
+        "findingIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FindingId"
+          },
+          "description": "Finding ids this work item covers."
+        },
+        "siteUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "pageUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "title": {
+          "type": "string"
+        },
+        "disposition": {
+          "$ref": "#/definitions/Disposition"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          },
+          "description": "Every disposition carries at least one plain-language reason."
+        },
+        "complexity": {
+          "type": "string",
+          "enum": [
+            "simple",
+            "moderate",
+            "complex"
+          ]
+        },
+        "dataSourceNote": {
+          "type": "string",
+          "description": "Data-source note for HtmlPageCandidate (lists or Excel only)."
+        },
+        "estimate": {
+          "$ref": "#/definitions/IWorkItemEstimate"
+        }
+      },
+      "required": [
+        "id",
+        "subject",
+        "findingIds",
+        "siteUrl",
+        "title",
+        "disposition",
+        "reasons",
+        "complexity"
+      ],
+      "additionalProperties": false
+    },
+    "WorkItemSubject": {
+      "type": "string",
+      "enum": [
+        "classic-page",
+        "publishing-site",
+        "script-customisation",
+        "html-page"
+      ]
+    },
+    "FindingId": {
+      "type": "string",
+      "description": "Stable identifier for a finding, derived deterministically from its location (see makeFindingId)."
+    },
+    "AbsoluteUrl": {
+      "type": "string",
+      "description": "Absolute URL string (https://...)."
+    },
+    "Disposition": {
+      "type": "string",
+      "enum": [
+        "AutoConvert",
+        "AssistedConvert",
+        "RebuildSPFx",
+        "HtmlPageCandidate",
+        "Retire",
+        "ManualReview"
+      ],
+      "description": "Work-list disposition for an item (the key commercial output)."
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    },
+    "IWorkItemEstimate": {
+      "type": "object",
+      "properties": {
+        "hours": {
+          "type": "number"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "rateCardId": {
+          "type": "string"
+        },
+        "breakdown": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "hours": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "label",
+              "hours"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Breakdown lines, plain language, for the itemised quote."
+        },
+        "provisional": {
+          "type": "boolean",
+          "description": "True while the rate card still holds CALIBRATE placeholder values."
+        }
+      },
+      "required": [
+        "hours",
+        "amount",
+        "currency",
+        "rateCardId",
+        "breakdown",
+        "provisional"
+      ],
+      "additionalProperties": false,
+      "description": "Costed estimate attached to a work item by the costing module (WS-D)."
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/WorkItem.schema.json"
+}

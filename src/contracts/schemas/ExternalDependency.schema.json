@@ -1,0 +1,102 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IExternalDependency",
+  "definitions": {
+    "IExternalDependency": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/DependencyKind"
+        },
+        "reference": {
+          "type": "string",
+          "description": "Reference exactly as found (untrusted; escape on output). Data URIs are truncated."
+        },
+        "resolvedUrl": {
+          "type": "string",
+          "description": "Resolved absolute URL when resolvable."
+        },
+        "host": {
+          "type": "string"
+        },
+        "originClass": {
+          "$ref": "#/definitions/OriginClass"
+        },
+        "sandboxIncompatible": {
+          "type": "boolean",
+          "description": "True when this would not work inside the HTML page sandbox."
+        },
+        "needsAllowList": {
+          "type": "boolean",
+          "description": "True when navigation needs an HTML Field Security allow-list entry."
+        },
+        "library": {
+          "type": "string",
+          "description": "Recognised library, for example chart.js@4 or jquery."
+        },
+        "reason": {
+          "$ref": "#/definitions/IReason"
+        }
+      },
+      "required": [
+        "kind",
+        "reference",
+        "originClass",
+        "sandboxIncompatible",
+        "needsAllowList",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "DependencyKind": {
+      "type": "string",
+      "enum": [
+        "script",
+        "stylesheet",
+        "image",
+        "iframe",
+        "form-action",
+        "css-import",
+        "css-url",
+        "fetch",
+        "xhr",
+        "websocket",
+        "link",
+        "media",
+        "font",
+        "data-uri",
+        "other"
+      ]
+    },
+    "OriginClass": {
+      "type": "string",
+      "enum": [
+        "same-tenant",
+        "microsoft-cdn-supported",
+        "allow-list-required",
+        "blocked-other"
+      ],
+      "description": "Where a referenced resource lives, relative to the HTML page sandbox rules (FINDINGS F-02)."
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/ExternalDependency.schema.json"
+}

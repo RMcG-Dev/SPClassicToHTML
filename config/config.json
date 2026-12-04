@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "classic-to-html-pages-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/classicToHtmlPages/ClassicToHtmlPagesWebPart.js",
+          "manifest": "./src/webparts/classicToHtmlPages/ClassicToHtmlPagesWebPart.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {},
+  "localizedResources": {
+    "ClassicToHtmlPagesWebPartStrings": "lib/webparts/classicToHtmlPages/loc/{locale}.js"
+  }
+}

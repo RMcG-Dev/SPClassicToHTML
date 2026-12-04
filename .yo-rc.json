@@ -1,0 +1,22 @@
+{
+  "@microsoft/generator-sharepoint": {
+    "whichFolder": "subdir",
+    "solutionName": "classic-to-html-pages",
+    "solutionShortDescription": "Classic to HTML Pages assessment control centre",
+    "environment": "spo",
+    "packageManager": "npm",
+    "skipFeatureDeployment": true,
+    "useGulp": false,
+    "componentType": "webpart",
+    "template": "react",
+    "componentName": "ClassicToHtmlPages",
+    "componentDescription": "Assess classic SharePoint content and HTML pages",
+    "plusBeta": false,
+    "isCreatingSolution": true,
+    "nodeVersion": "22.23.5",
+    "sdksVersions": {},
+    "version": "1.24.2",
+    "libraryName": "classic-to-html-pages",
+    "libraryId": "ceabb129-43d8-4e26-aa56-45cfd4badb9d"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "_comment": "Copy to config/local.json (git-ignored). Used only for local workbench serving and docs. Never commit real tenant values.",
+  "tenantDomain": "contoso.sharepoint.com",
+  "testSiteUrl": "https://contoso.sharepoint.com/sites/YourTestSite"
+}

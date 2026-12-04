@@ -1,0 +1,246 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IClassicPageFinding",
+  "definitions": {
+    "IClassicPageFinding": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "classic-page"
+        },
+        "id": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "location": {
+          "$ref": "#/definitions/IFindingLocation"
+        },
+        "pageType": {
+          "$ref": "#/definitions/ClassicPageType"
+        },
+        "title": {
+          "type": "string"
+        },
+        "contentTypeId": {
+          "type": "string"
+        },
+        "contentTypeName": {
+          "type": "string"
+        },
+        "pageLayout": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Publishing pages only: layout file name and description."
+        },
+        "layoutHint": {
+          "type": "string",
+          "description": "Wiki layout or web part page template when detectable."
+        },
+        "webParts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IWebPartInstance"
+          }
+        },
+        "textLength": {
+          "type": "number",
+          "description": "Approximate length in characters of authored text content (wiki/body/publishing fields)."
+        },
+        "imageCount": {
+          "type": "number"
+        },
+        "linkCount": {
+          "type": "number"
+        },
+        "sizeBytes": {
+          "type": "number"
+        },
+        "author": {
+          "$ref": "#/definitions/IPersonRef"
+        },
+        "editor": {
+          "$ref": "#/definitions/IPersonRef"
+        },
+        "created": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "modified": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "scriptFindingIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FindingId"
+          },
+          "description": "Ids of ScriptCustomisationFindings found on this page."
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          },
+          "description": "Detection notes and parse problems, plain language."
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "location",
+        "pageType",
+        "webParts",
+        "scriptFindingIds",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "FindingId": {
+      "type": "string",
+      "description": "Stable identifier for a finding, derived deterministically from its location (see makeFindingId)."
+    },
+    "IFindingLocation": {
+      "type": "object",
+      "properties": {
+        "siteUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "webUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "pageUrl": {
+          "$ref": "#/definitions/AbsoluteUrl",
+          "description": "Absolute URL of the page or file, when the finding is page-level."
+        },
+        "serverRelativeUrl": {
+          "$ref": "#/definitions/ServerRelativeUrl"
+        },
+        "listTitle": {
+          "type": "string"
+        },
+        "listId": {
+          "type": "string"
+        },
+        "itemId": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "siteUrl",
+        "webUrl"
+      ],
+      "additionalProperties": false,
+      "description": "Location shared by all findings."
+    },
+    "AbsoluteUrl": {
+      "type": "string",
+      "description": "Absolute URL string (https://...)."
+    },
+    "ServerRelativeUrl": {
+      "type": "string",
+      "description": "Server-relative URL string (/sites/x/SitePages/a.aspx)."
+    },
+    "ClassicPageType": {
+      "type": "string",
+      "enum": [
+        "WikiPage",
+        "WebPartPage",
+        "PublishingPage",
+        "BlogPage",
+        "AspxPage",
+        "DelveBlogPage"
+      ],
+      "description": "Classic user-created page types in scope of the retirement (FINDINGS F-01)."
+    },
+    "IWebPartInstance": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Web part id (GUID) when known."
+        },
+        "title": {
+          "type": "string"
+        },
+        "typeName": {
+          "type": "string",
+          "description": "Full type name or a normalised short name, for example ScriptEditorWebPart."
+        },
+        "zoneId": {
+          "type": "string",
+          "description": "Zone id (web part pages, publishing) or 'wiki' for wiki in-content web parts."
+        },
+        "zoneIndex": {
+          "type": "number"
+        },
+        "isClosed": {
+          "type": "boolean"
+        },
+        "isHidden": {
+          "type": "boolean"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Selected scalar properties, untrusted strings. Never rendered as HTML."
+        }
+      },
+      "required": [
+        "typeName"
+      ],
+      "additionalProperties": false,
+      "description": "A web part instance found on a classic page."
+    },
+    "IPersonRef": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string"
+        },
+        "login": {
+          "type": "string",
+          "description": "Login or email, when the API returns one."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Person reference. Personal data (A10): keep reports in-tenant."
+    },
+    "IsoDateTime": {
+      "type": "string",
+      "description": "ISO 8601 date-time string, for example 2026-12-04T23:12:26Z."
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/ClassicPageFinding.schema.json"
+}

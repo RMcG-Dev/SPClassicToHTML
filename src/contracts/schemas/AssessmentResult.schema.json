@@ -1,0 +1,1668 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IAssessmentResult",
+  "definitions": {
+    "IAssessmentResult": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "classic-to-html-pages/assessment"
+        },
+        "contractsVersion": {
+          "type": "string"
+        },
+        "generatedAt": {
+          "type": "string"
+        },
+        "run": {
+          "$ref": "#/definitions/IScanRun",
+          "description": "Always present: reports open with this (A5) and carry the personal-data label (A10)."
+        },
+        "classicPages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IClassicPageFinding"
+          }
+        },
+        "publishingSites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IPublishingSiteFinding"
+          }
+        },
+        "scriptCustomisations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IScriptCustomisationFinding"
+          }
+        },
+        "htmlPages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IHtmlPageFinding"
+          }
+        },
+        "workItems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IWorkItem"
+          }
+        },
+        "conversionPlans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IConversionPlan"
+          }
+        },
+        "rateCard": {
+          "$ref": "#/definitions/IRateCard"
+        },
+        "costSummary": {
+          "$ref": "#/definitions/ICostSummary"
+        }
+      },
+      "required": [
+        "schema",
+        "contractsVersion",
+        "generatedAt",
+        "run",
+        "classicPages",
+        "publishingSites",
+        "scriptCustomisations",
+        "htmlPages",
+        "workItems",
+        "conversionPlans"
+      ],
+      "additionalProperties": false,
+      "description": "Canonical JSON output of an assessment (A9). CSV and HTML reports derive from this."
+    },
+    "IScanRun": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "type": "string"
+        },
+        "contractsVersion": {
+          "type": "string"
+        },
+        "engineVersion": {
+          "type": "string"
+        },
+        "startedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "finishedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "status": {
+          "$ref": "#/definitions/ScanRunStatus"
+        },
+        "runAs": {
+          "type": "object",
+          "properties": {
+            "displayName": {
+              "type": "string"
+            },
+            "login": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Who ran the scan (personal data, A10)."
+        },
+        "settings": {
+          "$ref": "#/definitions/IScanSettings"
+        },
+        "sites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ISiteCoverage"
+          }
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "sitesInScope": {
+              "type": "number"
+            },
+            "sitesScanned": {
+              "type": "number"
+            },
+            "sitesPartial": {
+              "type": "number"
+            },
+            "sitesSkipped": {
+              "type": "number"
+            },
+            "sitesAccessDenied": {
+              "type": "number"
+            },
+            "sitesError": {
+              "type": "number"
+            },
+            "pagesInspected": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "sitesInScope",
+            "sitesScanned",
+            "sitesPartial",
+            "sitesSkipped",
+            "sitesAccessDenied",
+            "sitesError",
+            "pagesInspected"
+          ],
+          "additionalProperties": false
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ICoverageLimitation"
+          }
+        },
+        "resumeCount": {
+          "type": "number",
+          "description": "Resumed from a checkpoint, and how many times."
+        }
+      },
+      "required": [
+        "runId",
+        "contractsVersion",
+        "engineVersion",
+        "startedAt",
+        "status",
+        "settings",
+        "sites",
+        "totals",
+        "limitations",
+        "resumeCount"
+      ],
+      "additionalProperties": false
+    },
+    "IsoDateTime": {
+      "type": "string",
+      "description": "ISO 8601 date-time string, for example 2026-12-04T23:12:26Z."
+    },
+    "ScanRunStatus": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "running",
+        "paused",
+        "completed",
+        "cancelled",
+        "failed"
+      ]
+    },
+    "IScanSettings": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "$ref": "#/definitions/IScanScope"
+        },
+        "concurrency": {
+          "type": "number",
+          "description": "Max concurrent requests (default 4, range 1 to 16)."
+        },
+        "maxRetries": {
+          "type": "number",
+          "description": "Max retries for a throttled or transient request."
+        },
+        "baseBackoffMs": {
+          "type": "number",
+          "description": "Base backoff when no Retry-After is supplied, in milliseconds."
+        },
+        "maxContentBytes": {
+          "type": "number",
+          "description": "Maximum file size read for content analysis, in bytes."
+        },
+        "modules": {
+          "type": "object",
+          "properties": {
+            "classic": {
+              "type": "boolean"
+            },
+            "html": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "classic",
+            "html"
+          ],
+          "additionalProperties": false,
+          "description": "Which modules run."
+        },
+        "rateCardId": {
+          "type": "string",
+          "description": "Rate card id used for costing."
+        }
+      },
+      "required": [
+        "scope",
+        "concurrency",
+        "maxRetries",
+        "baseBackoffMs",
+        "maxContentBytes",
+        "modules",
+        "rateCardId"
+      ],
+      "additionalProperties": false
+    },
+    "IScanScope": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "sites",
+            "tenant"
+          ]
+        },
+        "siteUrls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AbsoluteUrl"
+          },
+          "description": "Site collection URLs allowed in 'sites' mode. Never hard-coded in source."
+        },
+        "allowedHosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "In 'tenant' mode, optional extra guard: only hosts in this list are scanned."
+        },
+        "includeSubwebs": {
+          "type": "boolean"
+        },
+        "maxSites": {
+          "type": "number",
+          "description": "Upper bound on site collections in tenant mode (safety valve)."
+        }
+      },
+      "required": [
+        "mode",
+        "siteUrls",
+        "includeSubwebs"
+      ],
+      "additionalProperties": false,
+      "description": "Scan scope. Default is a single site (A4 / Section 2). Tenant-wide is an explicit, clearly labelled switch that is off by default."
+    },
+    "AbsoluteUrl": {
+      "type": "string",
+      "description": "Absolute URL string (https://...)."
+    },
+    "ISiteCoverage": {
+      "type": "object",
+      "properties": {
+        "siteUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "status": {
+          "$ref": "#/definitions/SiteCoverageStatus"
+        },
+        "discoveredBy": {
+          "type": "string",
+          "enum": [
+            "configured",
+            "search",
+            "configured+search"
+          ],
+          "description": "How the site entered the run: configured list, search discovery, or both."
+        },
+        "startedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "finishedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "webs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IWebCoverage"
+          }
+        },
+        "pagesInspected": {
+          "type": "number"
+        },
+        "findingsCount": {
+          "type": "number"
+        },
+        "throttledRequests": {
+          "type": "number",
+          "description": "Requests that were throttled (429/503) and retried."
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        }
+      },
+      "required": [
+        "siteUrl",
+        "status",
+        "discoveredBy",
+        "webs",
+        "pagesInspected",
+        "findingsCount",
+        "throttledRequests",
+        "reasons"
+      ],
+      "additionalProperties": false,
+      "description": "Per-site coverage record (A5). Every site considered by a run has one."
+    },
+    "SiteCoverageStatus": {
+      "type": "string",
+      "enum": [
+        "scanned",
+        "partial",
+        "skipped",
+        "access-denied",
+        "error",
+        "cancelled"
+      ]
+    },
+    "IWebCoverage": {
+      "type": "object",
+      "properties": {
+        "webUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "status": {
+          "$ref": "#/definitions/SiteCoverageStatus"
+        },
+        "listsInspected": {
+          "type": "number"
+        },
+        "pagesInspected": {
+          "type": "number"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        }
+      },
+      "required": [
+        "webUrl",
+        "status",
+        "listsInspected",
+        "pagesInspected",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    },
+    "ICoverageLimitation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Known blind spots of the discovery method, recorded so reports never overstate completeness."
+    },
+    "IClassicPageFinding": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "classic-page"
+        },
+        "id": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "location": {
+          "$ref": "#/definitions/IFindingLocation"
+        },
+        "pageType": {
+          "$ref": "#/definitions/ClassicPageType"
+        },
+        "title": {
+          "type": "string"
+        },
+        "contentTypeId": {
+          "type": "string"
+        },
+        "contentTypeName": {
+          "type": "string"
+        },
+        "pageLayout": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Publishing pages only: layout file name and description."
+        },
+        "layoutHint": {
+          "type": "string",
+          "description": "Wiki layout or web part page template when detectable."
+        },
+        "webParts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IWebPartInstance"
+          }
+        },
+        "textLength": {
+          "type": "number",
+          "description": "Approximate length in characters of authored text content (wiki/body/publishing fields)."
+        },
+        "imageCount": {
+          "type": "number"
+        },
+        "linkCount": {
+          "type": "number"
+        },
+        "sizeBytes": {
+          "type": "number"
+        },
+        "author": {
+          "$ref": "#/definitions/IPersonRef"
+        },
+        "editor": {
+          "$ref": "#/definitions/IPersonRef"
+        },
+        "created": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "modified": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "scriptFindingIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FindingId"
+          },
+          "description": "Ids of ScriptCustomisationFindings found on this page."
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          },
+          "description": "Detection notes and parse problems, plain language."
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "location",
+        "pageType",
+        "webParts",
+        "scriptFindingIds",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "FindingId": {
+      "type": "string",
+      "description": "Stable identifier for a finding, derived deterministically from its location (see makeFindingId)."
+    },
+    "IFindingLocation": {
+      "type": "object",
+      "properties": {
+        "siteUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "webUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "pageUrl": {
+          "$ref": "#/definitions/AbsoluteUrl",
+          "description": "Absolute URL of the page or file, when the finding is page-level."
+        },
+        "serverRelativeUrl": {
+          "$ref": "#/definitions/ServerRelativeUrl"
+        },
+        "listTitle": {
+          "type": "string"
+        },
+        "listId": {
+          "type": "string"
+        },
+        "itemId": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "siteUrl",
+        "webUrl"
+      ],
+      "additionalProperties": false,
+      "description": "Location shared by all findings."
+    },
+    "ServerRelativeUrl": {
+      "type": "string",
+      "description": "Server-relative URL string (/sites/x/SitePages/a.aspx)."
+    },
+    "ClassicPageType": {
+      "type": "string",
+      "enum": [
+        "WikiPage",
+        "WebPartPage",
+        "PublishingPage",
+        "BlogPage",
+        "AspxPage",
+        "DelveBlogPage"
+      ],
+      "description": "Classic user-created page types in scope of the retirement (FINDINGS F-01)."
+    },
+    "IWebPartInstance": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Web part id (GUID) when known."
+        },
+        "title": {
+          "type": "string"
+        },
+        "typeName": {
+          "type": "string",
+          "description": "Full type name or a normalised short name, for example ScriptEditorWebPart."
+        },
+        "zoneId": {
+          "type": "string",
+          "description": "Zone id (web part pages, publishing) or 'wiki' for wiki in-content web parts."
+        },
+        "zoneIndex": {
+          "type": "number"
+        },
+        "isClosed": {
+          "type": "boolean"
+        },
+        "isHidden": {
+          "type": "boolean"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Selected scalar properties, untrusted strings. Never rendered as HTML."
+        }
+      },
+      "required": [
+        "typeName"
+      ],
+      "additionalProperties": false,
+      "description": "A web part instance found on a classic page."
+    },
+    "IPersonRef": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string"
+        },
+        "login": {
+          "type": "string",
+          "description": "Login or email, when the API returns one."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Person reference. Personal data (A10): keep reports in-tenant."
+    },
+    "IPublishingSiteFinding": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "publishing-site"
+        },
+        "id": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "location": {
+          "$ref": "#/definitions/IFindingLocation"
+        },
+        "webTemplate": {
+          "type": "string",
+          "description": "WebTemplate#Configuration, for example CMSPUBLISHING#0."
+        },
+        "templateInRetirementList": {
+          "type": "boolean",
+          "description": "True when the template is in the Microsoft list blocked from 1 March 2027 (F-01)."
+        },
+        "publishingSiteFeatureActive": {
+          "type": "boolean"
+        },
+        "publishingWebFeatureActive": {
+          "type": "boolean"
+        },
+        "publishingPageCount": {
+          "type": "number"
+        },
+        "pageLayoutsInUse": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "customMasterPage": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "location",
+        "templateInRetirementList",
+        "publishingSiteFeatureActive",
+        "publishingWebFeatureActive",
+        "pageLayoutsInUse",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "IScriptCustomisationFinding": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "script-customisation"
+        },
+        "id": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "location": {
+          "$ref": "#/definitions/IFindingLocation"
+        },
+        "carrier": {
+          "$ref": "#/definitions/ScriptCarrier"
+        },
+        "pageFindingId": {
+          "$ref": "#/definitions/FindingId",
+          "description": "Owning classic page finding, when the script lives on a page."
+        },
+        "webPartId": {
+          "type": "string"
+        },
+        "webPartTitle": {
+          "type": "string"
+        },
+        "linkedUrl": {
+          "type": "string",
+          "description": "Linked script/content URL (Content Editor ContentLink, JSLink)."
+        },
+        "scriptLength": {
+          "type": "number",
+          "description": "Size of the script text inspected, in characters."
+        },
+        "scriptHash": {
+          "type": "string",
+          "description": "Short hash of the normalised script text for de-duplication across pages."
+        },
+        "profile": {
+          "$ref": "#/definitions/IScriptProfile"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IExternalDependency"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "location",
+        "carrier",
+        "scriptLength",
+        "profile",
+        "dependencies",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "ScriptCarrier": {
+      "type": "string",
+      "enum": [
+        "ScriptEditorWebPart",
+        "ContentEditorInline",
+        "ContentEditorContentLink",
+        "WikiInlineScript",
+        "PageInlineScript",
+        "JSLink",
+        "UserCustomAction",
+        "CustomMasterPage",
+        "XsltListViewCustomXsl",
+        "Other"
+      ],
+      "description": "How a script customisation is attached."
+    },
+    "IScriptProfile": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/ScriptProfileKind"
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          },
+          "description": "Signals that drove the profile, for example 'uses _api/web/lists', 'loads jquery from cdnjs'."
+        },
+        "sharePointDataScope": {
+          "type": "string",
+          "enum": [
+            "lists-only",
+            "broader-rest",
+            "csom",
+            "none"
+          ],
+          "description": "SharePoint data endpoints referenced (lists only, or broader REST/CSOM)."
+        },
+        "usesListsOrExcelOnly": {
+          "type": "boolean"
+        },
+        "thirdPartyLibraries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "externalHosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "signals",
+        "thirdPartyLibraries",
+        "externalHosts"
+      ],
+      "additionalProperties": false
+    },
+    "ScriptProfileKind": {
+      "type": "string",
+      "enum": [
+        "static-presentational",
+        "sharepoint-data",
+        "external-service",
+        "third-party-library",
+        "unknown"
+      ],
+      "description": "How a script-bearing customisation behaves, which drives its disposition."
+    },
+    "IExternalDependency": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/DependencyKind"
+        },
+        "reference": {
+          "type": "string",
+          "description": "Reference exactly as found (untrusted; escape on output). Data URIs are truncated."
+        },
+        "resolvedUrl": {
+          "type": "string",
+          "description": "Resolved absolute URL when resolvable."
+        },
+        "host": {
+          "type": "string"
+        },
+        "originClass": {
+          "$ref": "#/definitions/OriginClass"
+        },
+        "sandboxIncompatible": {
+          "type": "boolean",
+          "description": "True when this would not work inside the HTML page sandbox."
+        },
+        "needsAllowList": {
+          "type": "boolean",
+          "description": "True when navigation needs an HTML Field Security allow-list entry."
+        },
+        "library": {
+          "type": "string",
+          "description": "Recognised library, for example chart.js@4 or jquery."
+        },
+        "reason": {
+          "$ref": "#/definitions/IReason"
+        }
+      },
+      "required": [
+        "kind",
+        "reference",
+        "originClass",
+        "sandboxIncompatible",
+        "needsAllowList",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "DependencyKind": {
+      "type": "string",
+      "enum": [
+        "script",
+        "stylesheet",
+        "image",
+        "iframe",
+        "form-action",
+        "css-import",
+        "css-url",
+        "fetch",
+        "xhr",
+        "websocket",
+        "link",
+        "media",
+        "font",
+        "data-uri",
+        "other"
+      ]
+    },
+    "OriginClass": {
+      "type": "string",
+      "enum": [
+        "same-tenant",
+        "microsoft-cdn-supported",
+        "allow-list-required",
+        "blocked-other"
+      ],
+      "description": "Where a referenced resource lives, relative to the HTML page sandbox rules (FINDINGS F-02)."
+    },
+    "IHtmlPageFinding": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "html-page"
+        },
+        "id": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "location": {
+          "$ref": "#/definitions/IFindingLocation"
+        },
+        "title": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string"
+        },
+        "sizeBytes": {
+          "type": "number"
+        },
+        "overSizeCap": {
+          "type": "boolean",
+          "description": "True when sizeBytes exceeds the 10 MB HTML page cap (F-02)."
+        },
+        "author": {
+          "$ref": "#/definitions/IPersonRef"
+        },
+        "editor": {
+          "$ref": "#/definitions/IPersonRef"
+        },
+        "created": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "modified": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "allowHtmlFiles": {
+          "type": "string",
+          "enum": [
+            "enabled",
+            "disabled",
+            "unknown"
+          ],
+          "description": "Per-site 'Allow HTML files' state where readable."
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IExternalDependency"
+          }
+        },
+        "patterns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ICodePattern"
+          }
+        },
+        "risk": {
+          "$ref": "#/definitions/RiskRating"
+        },
+        "riskReasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        },
+        "contentAnalysed": {
+          "type": "boolean",
+          "description": "False when content could not be read (size, permissions); risk is then provisional."
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "location",
+        "fileName",
+        "dependencies",
+        "patterns",
+        "risk",
+        "riskReasons",
+        "contentAnalysed",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "ICodePattern": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/CodePatternKind"
+        },
+        "count": {
+          "type": "number"
+        },
+        "severity": {
+          "$ref": "#/definitions/Severity"
+        },
+        "reason": {
+          "$ref": "#/definitions/IReason"
+        }
+      },
+      "required": [
+        "kind",
+        "count",
+        "severity",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "CodePatternKind": {
+      "type": "string",
+      "enum": [
+        "inline-event-handler",
+        "eval",
+        "new-function",
+        "document-write",
+        "local-storage",
+        "session-storage",
+        "indexed-db",
+        "cookie-access",
+        "fetch",
+        "xhr",
+        "websocket",
+        "large-inline-data",
+        "javascript-url",
+        "meta-refresh",
+        "embedded-instructions"
+      ],
+      "description": "Code patterns flagged in an HTML page or script."
+    },
+    "Severity": {
+      "type": "string",
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "RiskRating": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "IWorkItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "subject": {
+          "$ref": "#/definitions/WorkItemSubject"
+        },
+        "findingIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FindingId"
+          },
+          "description": "Finding ids this work item covers."
+        },
+        "siteUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "pageUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "title": {
+          "type": "string"
+        },
+        "disposition": {
+          "$ref": "#/definitions/Disposition"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          },
+          "description": "Every disposition carries at least one plain-language reason."
+        },
+        "complexity": {
+          "type": "string",
+          "enum": [
+            "simple",
+            "moderate",
+            "complex"
+          ]
+        },
+        "dataSourceNote": {
+          "type": "string",
+          "description": "Data-source note for HtmlPageCandidate (lists or Excel only)."
+        },
+        "estimate": {
+          "$ref": "#/definitions/IWorkItemEstimate"
+        }
+      },
+      "required": [
+        "id",
+        "subject",
+        "findingIds",
+        "siteUrl",
+        "title",
+        "disposition",
+        "reasons",
+        "complexity"
+      ],
+      "additionalProperties": false
+    },
+    "WorkItemSubject": {
+      "type": "string",
+      "enum": [
+        "classic-page",
+        "publishing-site",
+        "script-customisation",
+        "html-page"
+      ]
+    },
+    "Disposition": {
+      "type": "string",
+      "enum": [
+        "AutoConvert",
+        "AssistedConvert",
+        "RebuildSPFx",
+        "HtmlPageCandidate",
+        "Retire",
+        "ManualReview"
+      ],
+      "description": "Work-list disposition for an item (the key commercial output)."
+    },
+    "IWorkItemEstimate": {
+      "type": "object",
+      "properties": {
+        "hours": {
+          "type": "number"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "rateCardId": {
+          "type": "string"
+        },
+        "breakdown": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "hours": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "label",
+              "hours"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Breakdown lines, plain language, for the itemised quote."
+        },
+        "provisional": {
+          "type": "boolean",
+          "description": "True while the rate card still holds CALIBRATE placeholder values."
+        }
+      },
+      "required": [
+        "hours",
+        "amount",
+        "currency",
+        "rateCardId",
+        "breakdown",
+        "provisional"
+      ],
+      "additionalProperties": false,
+      "description": "Costed estimate attached to a work item by the costing module (WS-D)."
+    },
+    "IConversionPlan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "pageFindingId": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "sourcePageUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "proposedTargetName": {
+          "type": "string",
+          "description": "Proposed name for the new modern page created next to the original in Round 2."
+        },
+        "disposition": {
+          "$ref": "#/definitions/Disposition"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IPlannedSection"
+          }
+        },
+        "unmapped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/definitions/IReason"
+              }
+            },
+            "required": [
+              "source",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Items that have no automatic mapping and go to the work list."
+        },
+        "fidelityNotes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        },
+        "metadataNotes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          },
+          "description": "Metadata that cannot be carried over automatically (for example author and created date)."
+        },
+        "dryRun": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "id",
+        "pageFindingId",
+        "sourcePageUrl",
+        "proposedTargetName",
+        "disposition",
+        "sections",
+        "unmapped",
+        "fidelityNotes",
+        "metadataNotes",
+        "dryRun"
+      ],
+      "additionalProperties": false,
+      "description": "Dry-run conversion plan for one classic page (Round 1: plan only, no writes). Round 2 creates the new page side by side and never overwrites the original."
+    },
+    "IPlannedSection": {
+      "type": "object",
+      "properties": {
+        "layout": {
+          "$ref": "#/definitions/ModernSectionLayout"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "webParts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/IPlannedWebPart"
+                }
+              }
+            },
+            "required": [
+              "webParts"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "layout",
+        "columns"
+      ],
+      "additionalProperties": false
+    },
+    "ModernSectionLayout": {
+      "type": "string",
+      "enum": [
+        "OneColumn",
+        "TwoColumn",
+        "ThreeColumn",
+        "TwoColumnLeft",
+        "TwoColumnRight",
+        "OneThirdLeftColumn",
+        "OneThirdRightColumn",
+        "FullWidth",
+        "Vertical"
+      ],
+      "description": "Modern page section layouts available on modern pages."
+    },
+    "IPlannedWebPart": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Target modern web part, for example Text, Image, List, QuickLinks, HtmlPageLink, SPFxCustom."
+        },
+        "source": {
+          "type": "string",
+          "description": "Source classic web part type or 'wiki-text'."
+        },
+        "sourceWebPartId": {
+          "type": "string"
+        },
+        "fidelity": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "close",
+            "partial",
+            "none"
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        }
+      },
+      "required": [
+        "target",
+        "source",
+        "fidelity",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "IRateCard": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "hourlyRate": {
+          "type": "number",
+          "description": "Hourly rate applied to all estimated hours."
+        },
+        "calibrate": {
+          "type": "boolean",
+          "description": "True while any value is a placeholder; reports then label totals as provisional."
+        },
+        "basePageHours": {
+          "type": "object",
+          "properties": {
+            "WikiPage": {
+              "type": "number"
+            },
+            "WebPartPage": {
+              "type": "number"
+            },
+            "PublishingPage": {
+              "type": "number"
+            },
+            "BlogPage": {
+              "type": "number"
+            },
+            "AspxPage": {
+              "type": "number"
+            },
+            "DelveBlogPage": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "WikiPage",
+            "WebPartPage",
+            "PublishingPage",
+            "BlogPage",
+            "AspxPage",
+            "DelveBlogPage"
+          ],
+          "additionalProperties": false,
+          "description": "Base effort in hours per classic page type."
+        },
+        "dispositionHours": {
+          "type": "object",
+          "properties": {
+            "AutoConvert": {
+              "type": "number"
+            },
+            "AssistedConvert": {
+              "type": "number"
+            },
+            "RebuildSPFx": {
+              "type": "number"
+            },
+            "HtmlPageCandidate": {
+              "type": "number"
+            },
+            "Retire": {
+              "type": "number"
+            },
+            "ManualReview": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "AutoConvert",
+            "AssistedConvert",
+            "RebuildSPFx",
+            "HtmlPageCandidate",
+            "Retire",
+            "ManualReview"
+          ],
+          "additionalProperties": false,
+          "description": "Base effort in hours per disposition (applied in addition to page base effort)."
+        },
+        "complexityMultiplier": {
+          "type": "object",
+          "properties": {
+            "simple": {
+              "type": "number"
+            },
+            "moderate": {
+              "type": "number"
+            },
+            "complex": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "simple",
+            "moderate",
+            "complex"
+          ],
+          "additionalProperties": false,
+          "description": "Multipliers by complexity."
+        },
+        "scriptRebuildTiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "maxScriptLength": {
+                "type": "number"
+              },
+              "hours": {
+                "type": "number"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "maxScriptLength",
+              "hours",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Script rebuild tiers (hours) by script profile size."
+        },
+        "publishingSiteHours": {
+          "type": "number",
+          "description": "Fixed hours per publishing site (layout mapping and review)."
+        },
+        "htmlPageReviewHours": {
+          "type": "object",
+          "properties": {
+            "low": {
+              "type": "number"
+            },
+            "medium": {
+              "type": "number"
+            },
+            "high": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "additionalProperties": false,
+          "description": "Fixed hours per HTML page review by risk."
+        },
+        "assessment": {
+          "type": "object",
+          "properties": {
+            "baseFee": {
+              "type": "number"
+            },
+            "perSiteFee": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "baseFee",
+            "perSiteFee"
+          ],
+          "additionalProperties": false,
+          "description": "Fixed assessment fee components."
+        },
+        "contingencyPercent": {
+          "type": "number",
+          "description": "Optional contingency percentage applied to the total, for example 10."
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "currency",
+        "hourlyRate",
+        "calibrate",
+        "basePageHours",
+        "dispositionHours",
+        "complexityMultiplier",
+        "scriptRebuildTiers",
+        "publishingSiteHours",
+        "htmlPageReviewHours",
+        "assessment",
+        "contingencyPercent"
+      ],
+      "additionalProperties": false,
+      "description": "Configurable rate card (WS-D). Seed values are placeholders marked CALIBRATE; the owner sets real rates. Currency defaults to AUD."
+    },
+    "ICostSummary": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string"
+        },
+        "rateCardId": {
+          "type": "string"
+        },
+        "provisional": {
+          "type": "boolean"
+        },
+        "totalHours": {
+          "type": "number"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "contingencyAmount": {
+          "type": "number"
+        },
+        "assessmentFee": {
+          "type": "number"
+        },
+        "bySite": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "siteUrl": {
+                "type": "string"
+              },
+              "hours": {
+                "type": "number"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "itemCount": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "siteUrl",
+              "hours",
+              "amount",
+              "itemCount"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "byDisposition": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "disposition": {
+                "type": "string"
+              },
+              "hours": {
+                "type": "number"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "itemCount": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "disposition",
+              "hours",
+              "amount",
+              "itemCount"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "currency",
+        "rateCardId",
+        "provisional",
+        "totalHours",
+        "totalAmount",
+        "contingencyAmount",
+        "assessmentFee",
+        "bySite",
+        "byDisposition"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/AssessmentResult.schema.json"
+}

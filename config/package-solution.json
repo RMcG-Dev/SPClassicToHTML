@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "classic-to-html-pages-client-side-solution",
+    "id": "ceabb129-43d8-4e26-aa56-45cfd4badb9d",
+    "version": "1.0.0.0",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "developer": {
+      "name": "",
+      "websiteUrl": "",
+      "privacyUrl": "",
+      "termsOfUseUrl": "",
+      "mpnId": "Undefined-1.24.2"
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "Classic to HTML Pages assessment control centre"
+      },
+      "longDescription": {
+        "default": "Classic to HTML Pages assessment control centre"
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "classic-to-html-pages Feature",
+        "description": "The feature that activates elements of the classic-to-html-pages solution.",
+        "id": "a7bfc37e-2fcf-4530-9ddb-f5f9c0fce170",
+        "version": "1.0.0.0"
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/classic-to-html-pages.sppkg"
+  }
+}

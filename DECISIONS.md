@@ -1,0 +1,20 @@
+# DECISIONS
+
+Decisions taken where the brief left a choice open. Format: ID, options, choice, reason. Items marked **CONFIRM** are ones the owner should confirm.
+
+| ID | Topic | Options | Choice | Reason |
+|---|---|---|---|---|
+| D-001 **CONFIRM** | Where the build runs | (a) Owner's Windows machine at C:\Projects\SPClassicToHTML; (b) cloud clone of the same repository, owner pulls the result | (b) | The build agent runs in a cloud container with the repository cloned, not on the owner's machine. All work is pushed to origin (main, tag contracts-v1, workstream branches); LIVE-RUN-COMMANDS.txt step L-0 clones or pulls into C:\Projects\SPClassicToHTML. |
+| D-002 | SPFx version | 1.24.1 (Learn "recommended for new projects"), 1.24.2 (latest GA, 2026-11-20) | 1.24.2 | Maintenance release fixing React 18 dependency conflicts in 1.24.1; same platform requirements (F-03). |
+| D-003 | Fluent UI | v8 (`@fluentui/react`), v9 (`@fluentui/react-components`) | v8 | Scaffolded by the 1.24.2 generator and theme-integrated with SPFx; v9 would add bundle size and a theme bridge. |
+| D-004 | Test runner | Heft's built-in Jest over compiled `lib-commonjs`; ts-jest over `tests/` | ts-jest over `tests/` (`npm test`); Heft test kept in `npm run build` | Keeps tests out of the shipped bundle, allows `tests/contract` outside `src`, and runs directly on TypeScript. Both use Jest 30 and jsdom. |
+| D-005 | TypeScript lib | SPFx default (ES5 plus some ES2015) or ES2017 typings | ES2017 typings, target unchanged | SharePoint Online supports only evergreen browsers; ES2017 built-ins (Object.entries, includes) are native there. |
+| D-006 | JSON schemas | Hand-written; generated from TypeScript | Generated (`npm run schemas`, ts-json-schema-generator), committed, checked by a test | One source of truth; no drift between types and schemas. |
+| D-007 | Retry placement | Inside each provider; in a runner-level wrapper | Runner wraps the provider (throttling, concurrency, scope, cancellation) | Both providers stay simple and pass identical contract tests; behaviour is tested once. |
+| D-008 | Tenant-wide discovery | Graph getAllSites; SharePoint admin Tenant API; SharePoint Search | Search (`contentclass:STS_Site` / `STS_Web`) then REST per site | getAllSites is application-only (F-04) and unavailable to SPFx; admin API needs the admin host and role (deferred, B-07). Search is security-trimmed: reported as a coverage limit. |
+| D-009 **CONFIRM** | API permissions | Request Graph Sites.Read.All; request nothing | Request nothing in Round 1 | SPHttpClient calls SharePoint as the signed-in user without any Entra grant. Graph adds no capability we need (F-04). Least privilege (A7). |
+| D-010 | User-Agent decoration | Set a custom User-Agent; rely on the browser | Browser default; add `X-ClientService-ClientTag` is not used either | Browsers forbid setting User-Agent from script; no telemetry or identifying headers are added. |
+| D-011 | Parallel workstreams | One agent per workstream in git worktrees | As briefed: branches `ws-a-engine-core`, `ws-b-classic-scanner`, `ws-c-html-analyser`, `ws-d-plan-costing-reports`, `ws-e-dashboard`, `ws-f-seeding-docs`, all from `contracts-v1` | Matches the brief; merged to main in order A, B, C, D, E, then F. |
+| D-012 | `-WhatIf` in SEED-TEST-SITE.ps1 | Rely on cmdlets; wrap writes | `[CmdletBinding(SupportsShouldProcess)]` and `$PSCmdlet.ShouldProcess` around every write | PnP cmdlets do not implement `-WhatIf` (F-06). |
+| D-013 | Where the test site URL lives | Source; property pane; local config | Property pane (runtime) and git-ignored `config/local.json` (docs/serve). Serve uses SPFx `{tenantDomain}` placeholder | Brief: never hard-code the tenant. |
+| D-014 | Branches pushed | Brief: push main, tag and workstream branches. Session default branch `claude/project-thread-nn7fmk` | Push all of them; the session branch points at the same commit as main | The owner's brief explicitly asks for main; the session branch is kept for traceability. |

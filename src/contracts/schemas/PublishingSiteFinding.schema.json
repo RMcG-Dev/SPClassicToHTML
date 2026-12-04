@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IPublishingSiteFinding",
+  "definitions": {
+    "IPublishingSiteFinding": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "publishing-site"
+        },
+        "id": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "location": {
+          "$ref": "#/definitions/IFindingLocation"
+        },
+        "webTemplate": {
+          "type": "string",
+          "description": "WebTemplate#Configuration, for example CMSPUBLISHING#0."
+        },
+        "templateInRetirementList": {
+          "type": "boolean",
+          "description": "True when the template is in the Microsoft list blocked from 1 March 2027 (F-01)."
+        },
+        "publishingSiteFeatureActive": {
+          "type": "boolean"
+        },
+        "publishingWebFeatureActive": {
+          "type": "boolean"
+        },
+        "publishingPageCount": {
+          "type": "number"
+        },
+        "pageLayoutsInUse": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "customMasterPage": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "location",
+        "templateInRetirementList",
+        "publishingSiteFeatureActive",
+        "publishingWebFeatureActive",
+        "pageLayoutsInUse",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "FindingId": {
+      "type": "string",
+      "description": "Stable identifier for a finding, derived deterministically from its location (see makeFindingId)."
+    },
+    "IFindingLocation": {
+      "type": "object",
+      "properties": {
+        "siteUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "webUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "pageUrl": {
+          "$ref": "#/definitions/AbsoluteUrl",
+          "description": "Absolute URL of the page or file, when the finding is page-level."
+        },
+        "serverRelativeUrl": {
+          "$ref": "#/definitions/ServerRelativeUrl"
+        },
+        "listTitle": {
+          "type": "string"
+        },
+        "listId": {
+          "type": "string"
+        },
+        "itemId": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "siteUrl",
+        "webUrl"
+      ],
+      "additionalProperties": false,
+      "description": "Location shared by all findings."
+    },
+    "AbsoluteUrl": {
+      "type": "string",
+      "description": "Absolute URL string (https://...)."
+    },
+    "ServerRelativeUrl": {
+      "type": "string",
+      "description": "Server-relative URL string (/sites/x/SitePages/a.aspx)."
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/PublishingSiteFinding.schema.json"
+}

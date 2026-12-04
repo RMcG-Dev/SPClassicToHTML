@@ -1,0 +1,12 @@
+node_modules
+lib
+lib-commonjs
+lib-dts
+dist
+temp
+release
+sharepoint/solution
+jest-output
+coverage
+fixtures/**/*.html
+fixtures/**/*.aspx

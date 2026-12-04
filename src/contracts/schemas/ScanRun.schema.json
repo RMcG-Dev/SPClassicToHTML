@@ -1,0 +1,363 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IScanRun",
+  "definitions": {
+    "IScanRun": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "type": "string"
+        },
+        "contractsVersion": {
+          "type": "string"
+        },
+        "engineVersion": {
+          "type": "string"
+        },
+        "startedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "finishedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "status": {
+          "$ref": "#/definitions/ScanRunStatus"
+        },
+        "runAs": {
+          "type": "object",
+          "properties": {
+            "displayName": {
+              "type": "string"
+            },
+            "login": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Who ran the scan (personal data, A10)."
+        },
+        "settings": {
+          "$ref": "#/definitions/IScanSettings"
+        },
+        "sites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ISiteCoverage"
+          }
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "sitesInScope": {
+              "type": "number"
+            },
+            "sitesScanned": {
+              "type": "number"
+            },
+            "sitesPartial": {
+              "type": "number"
+            },
+            "sitesSkipped": {
+              "type": "number"
+            },
+            "sitesAccessDenied": {
+              "type": "number"
+            },
+            "sitesError": {
+              "type": "number"
+            },
+            "pagesInspected": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "sitesInScope",
+            "sitesScanned",
+            "sitesPartial",
+            "sitesSkipped",
+            "sitesAccessDenied",
+            "sitesError",
+            "pagesInspected"
+          ],
+          "additionalProperties": false
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ICoverageLimitation"
+          }
+        },
+        "resumeCount": {
+          "type": "number",
+          "description": "Resumed from a checkpoint, and how many times."
+        }
+      },
+      "required": [
+        "runId",
+        "contractsVersion",
+        "engineVersion",
+        "startedAt",
+        "status",
+        "settings",
+        "sites",
+        "totals",
+        "limitations",
+        "resumeCount"
+      ],
+      "additionalProperties": false
+    },
+    "IsoDateTime": {
+      "type": "string",
+      "description": "ISO 8601 date-time string, for example 2026-12-04T23:12:26Z."
+    },
+    "ScanRunStatus": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "running",
+        "paused",
+        "completed",
+        "cancelled",
+        "failed"
+      ]
+    },
+    "IScanSettings": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "$ref": "#/definitions/IScanScope"
+        },
+        "concurrency": {
+          "type": "number",
+          "description": "Max concurrent requests (default 4, range 1 to 16)."
+        },
+        "maxRetries": {
+          "type": "number",
+          "description": "Max retries for a throttled or transient request."
+        },
+        "baseBackoffMs": {
+          "type": "number",
+          "description": "Base backoff when no Retry-After is supplied, in milliseconds."
+        },
+        "maxContentBytes": {
+          "type": "number",
+          "description": "Maximum file size read for content analysis, in bytes."
+        },
+        "modules": {
+          "type": "object",
+          "properties": {
+            "classic": {
+              "type": "boolean"
+            },
+            "html": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "classic",
+            "html"
+          ],
+          "additionalProperties": false,
+          "description": "Which modules run."
+        },
+        "rateCardId": {
+          "type": "string",
+          "description": "Rate card id used for costing."
+        }
+      },
+      "required": [
+        "scope",
+        "concurrency",
+        "maxRetries",
+        "baseBackoffMs",
+        "maxContentBytes",
+        "modules",
+        "rateCardId"
+      ],
+      "additionalProperties": false
+    },
+    "IScanScope": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "sites",
+            "tenant"
+          ]
+        },
+        "siteUrls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AbsoluteUrl"
+          },
+          "description": "Site collection URLs allowed in 'sites' mode. Never hard-coded in source."
+        },
+        "allowedHosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "In 'tenant' mode, optional extra guard: only hosts in this list are scanned."
+        },
+        "includeSubwebs": {
+          "type": "boolean"
+        },
+        "maxSites": {
+          "type": "number",
+          "description": "Upper bound on site collections in tenant mode (safety valve)."
+        }
+      },
+      "required": [
+        "mode",
+        "siteUrls",
+        "includeSubwebs"
+      ],
+      "additionalProperties": false,
+      "description": "Scan scope. Default is a single site (A4 / Section 2). Tenant-wide is an explicit, clearly labelled switch that is off by default."
+    },
+    "AbsoluteUrl": {
+      "type": "string",
+      "description": "Absolute URL string (https://...)."
+    },
+    "ISiteCoverage": {
+      "type": "object",
+      "properties": {
+        "siteUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "status": {
+          "$ref": "#/definitions/SiteCoverageStatus"
+        },
+        "discoveredBy": {
+          "type": "string",
+          "enum": [
+            "configured",
+            "search",
+            "configured+search"
+          ],
+          "description": "How the site entered the run: configured list, search discovery, or both."
+        },
+        "startedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "finishedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "webs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IWebCoverage"
+          }
+        },
+        "pagesInspected": {
+          "type": "number"
+        },
+        "findingsCount": {
+          "type": "number"
+        },
+        "throttledRequests": {
+          "type": "number",
+          "description": "Requests that were throttled (429/503) and retried."
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        }
+      },
+      "required": [
+        "siteUrl",
+        "status",
+        "discoveredBy",
+        "webs",
+        "pagesInspected",
+        "findingsCount",
+        "throttledRequests",
+        "reasons"
+      ],
+      "additionalProperties": false,
+      "description": "Per-site coverage record (A5). Every site considered by a run has one."
+    },
+    "SiteCoverageStatus": {
+      "type": "string",
+      "enum": [
+        "scanned",
+        "partial",
+        "skipped",
+        "access-denied",
+        "error",
+        "cancelled"
+      ]
+    },
+    "IWebCoverage": {
+      "type": "object",
+      "properties": {
+        "webUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "status": {
+          "$ref": "#/definitions/SiteCoverageStatus"
+        },
+        "listsInspected": {
+          "type": "number"
+        },
+        "pagesInspected": {
+          "type": "number"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        }
+      },
+      "required": [
+        "webUrl",
+        "status",
+        "listsInspected",
+        "pagesInspected",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    },
+    "ICoverageLimitation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Known blind spots of the discovery method, recorded so reports never overstate completeness."
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/ScanRun.schema.json"
+}

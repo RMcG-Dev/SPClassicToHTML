@@ -1,0 +1,321 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IHtmlPageFinding",
+  "definitions": {
+    "IHtmlPageFinding": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "html-page"
+        },
+        "id": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "location": {
+          "$ref": "#/definitions/IFindingLocation"
+        },
+        "title": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string"
+        },
+        "sizeBytes": {
+          "type": "number"
+        },
+        "overSizeCap": {
+          "type": "boolean",
+          "description": "True when sizeBytes exceeds the 10 MB HTML page cap (F-02)."
+        },
+        "author": {
+          "$ref": "#/definitions/IPersonRef"
+        },
+        "editor": {
+          "$ref": "#/definitions/IPersonRef"
+        },
+        "created": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "modified": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "allowHtmlFiles": {
+          "type": "string",
+          "enum": [
+            "enabled",
+            "disabled",
+            "unknown"
+          ],
+          "description": "Per-site 'Allow HTML files' state where readable."
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IExternalDependency"
+          }
+        },
+        "patterns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ICodePattern"
+          }
+        },
+        "risk": {
+          "$ref": "#/definitions/RiskRating"
+        },
+        "riskReasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        },
+        "contentAnalysed": {
+          "type": "boolean",
+          "description": "False when content could not be read (size, permissions); risk is then provisional."
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "location",
+        "fileName",
+        "dependencies",
+        "patterns",
+        "risk",
+        "riskReasons",
+        "contentAnalysed",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "FindingId": {
+      "type": "string",
+      "description": "Stable identifier for a finding, derived deterministically from its location (see makeFindingId)."
+    },
+    "IFindingLocation": {
+      "type": "object",
+      "properties": {
+        "siteUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "webUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "pageUrl": {
+          "$ref": "#/definitions/AbsoluteUrl",
+          "description": "Absolute URL of the page or file, when the finding is page-level."
+        },
+        "serverRelativeUrl": {
+          "$ref": "#/definitions/ServerRelativeUrl"
+        },
+        "listTitle": {
+          "type": "string"
+        },
+        "listId": {
+          "type": "string"
+        },
+        "itemId": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "siteUrl",
+        "webUrl"
+      ],
+      "additionalProperties": false,
+      "description": "Location shared by all findings."
+    },
+    "AbsoluteUrl": {
+      "type": "string",
+      "description": "Absolute URL string (https://...)."
+    },
+    "ServerRelativeUrl": {
+      "type": "string",
+      "description": "Server-relative URL string (/sites/x/SitePages/a.aspx)."
+    },
+    "IPersonRef": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string"
+        },
+        "login": {
+          "type": "string",
+          "description": "Login or email, when the API returns one."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Person reference. Personal data (A10): keep reports in-tenant."
+    },
+    "IsoDateTime": {
+      "type": "string",
+      "description": "ISO 8601 date-time string, for example 2026-12-04T23:12:26Z."
+    },
+    "IExternalDependency": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/DependencyKind"
+        },
+        "reference": {
+          "type": "string",
+          "description": "Reference exactly as found (untrusted; escape on output). Data URIs are truncated."
+        },
+        "resolvedUrl": {
+          "type": "string",
+          "description": "Resolved absolute URL when resolvable."
+        },
+        "host": {
+          "type": "string"
+        },
+        "originClass": {
+          "$ref": "#/definitions/OriginClass"
+        },
+        "sandboxIncompatible": {
+          "type": "boolean",
+          "description": "True when this would not work inside the HTML page sandbox."
+        },
+        "needsAllowList": {
+          "type": "boolean",
+          "description": "True when navigation needs an HTML Field Security allow-list entry."
+        },
+        "library": {
+          "type": "string",
+          "description": "Recognised library, for example chart.js@4 or jquery."
+        },
+        "reason": {
+          "$ref": "#/definitions/IReason"
+        }
+      },
+      "required": [
+        "kind",
+        "reference",
+        "originClass",
+        "sandboxIncompatible",
+        "needsAllowList",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "DependencyKind": {
+      "type": "string",
+      "enum": [
+        "script",
+        "stylesheet",
+        "image",
+        "iframe",
+        "form-action",
+        "css-import",
+        "css-url",
+        "fetch",
+        "xhr",
+        "websocket",
+        "link",
+        "media",
+        "font",
+        "data-uri",
+        "other"
+      ]
+    },
+    "OriginClass": {
+      "type": "string",
+      "enum": [
+        "same-tenant",
+        "microsoft-cdn-supported",
+        "allow-list-required",
+        "blocked-other"
+      ],
+      "description": "Where a referenced resource lives, relative to the HTML page sandbox rules (FINDINGS F-02)."
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    },
+    "ICodePattern": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/CodePatternKind"
+        },
+        "count": {
+          "type": "number"
+        },
+        "severity": {
+          "$ref": "#/definitions/Severity"
+        },
+        "reason": {
+          "$ref": "#/definitions/IReason"
+        }
+      },
+      "required": [
+        "kind",
+        "count",
+        "severity",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "CodePatternKind": {
+      "type": "string",
+      "enum": [
+        "inline-event-handler",
+        "eval",
+        "new-function",
+        "document-write",
+        "local-storage",
+        "session-storage",
+        "indexed-db",
+        "cookie-access",
+        "fetch",
+        "xhr",
+        "websocket",
+        "large-inline-data",
+        "javascript-url",
+        "meta-refresh",
+        "embedded-instructions"
+      ],
+      "description": "Code patterns flagged in an HTML page or script."
+    },
+    "Severity": {
+      "type": "string",
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "RiskRating": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/HtmlPageFinding.schema.json"
+}
