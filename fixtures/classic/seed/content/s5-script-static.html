@@ -1,0 +1,23 @@
+<style>
+  .seed-acc h3 { cursor: pointer; margin: 4px 0; }
+  .seed-acc div { display: none; padding: 4px 8px; }
+  .seed-acc div.open { display: block; }
+</style>
+<p id="seed-greeting">Hello</p>
+<div class="seed-acc">
+  <h3>Section one</h3><div>First section text.</div>
+  <h3>Section two</h3><div>Second section text.</div>
+</div>
+<script type="text/javascript">
+  (function () {
+    var hour = new Date().getHours();
+    var g = document.getElementById('seed-greeting');
+    if (g) { g.textContent = hour < 12 ? 'Good morning' : 'Good afternoon'; }
+    var heads = document.querySelectorAll('.seed-acc h3');
+    for (var i = 0; i < heads.length; i++) {
+      heads[i].addEventListener('click', function () {
+        this.nextElementSibling.classList.toggle('open');
+      });
+    }
+  })();
+</script>

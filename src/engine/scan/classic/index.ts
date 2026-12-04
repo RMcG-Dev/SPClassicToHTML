@@ -1,0 +1,10 @@
+export { createClassicScanner } from './scanner';
+export type { IClassicScannerOptions } from './scanner';
+export { detectPageType } from './pageType';
+export type { DetectedPageType, IPageTypeDetection } from './pageType';
+export { profileScript, profileRank, PROFILE_PRECEDENCE, extractScriptParts, libraryForUrl } from './scriptProfile';
+export type { IScriptSource, ILinkedText, IProfileOptions, IScriptAnalysis, ScriptTextMode } from './scriptProfile';
+export { classifySharePointEndpoint, classifyDataFile } from './dataSources';
+export type { IEndpointClassification, EndpointScope } from './dataSources';
+export { analyseAuthoredContent, analyseAspxFile, isStandardInlineScript } from './markup';
+export * from './constants';

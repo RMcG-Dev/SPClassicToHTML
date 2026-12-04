@@ -1,0 +1,16 @@
+<ul id="seed-tasks"><li>Loading tasks...</li></ul>
+<script type="text/javascript">
+  fetch("/sites/ClassicSeed/_api/web/lists/getbytitle('SeedTasks')/items?$select=Title,Status", {
+    headers: { Accept: "application/json;odata=nometadata" }
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      var ul = document.getElementById("seed-tasks");
+      ul.innerHTML = "";
+      data.value.forEach(function (t) {
+        var li = document.createElement("li");
+        li.textContent = t.Title + " (" + t.Status + ")";
+        ul.appendChild(li);
+      });
+    });
+</script>

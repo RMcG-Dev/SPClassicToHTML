@@ -1,0 +1,8 @@
+<table id="budget"></table>
+<script>
+  var url = "/sites/ClassicEdge/_vti_bin/ExcelRest.aspx/Shared%20Documents/Budget.xlsx/model/Ranges('Summary')?$format=json";
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", url);
+  xhr.onload = function () { document.getElementById("budget").setAttribute("data-loaded", "1"); };
+  xhr.send();
+</script>
