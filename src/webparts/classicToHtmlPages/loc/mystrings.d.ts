@@ -1,4 +1,6 @@
 declare interface IClassicToHtmlPagesWebPartStrings {
+  // ---- WS-K Convert strings BEGIN ----
+  // ---- WS-K Convert strings END ----
   PropertyPaneDescription: string;
   ScopeGroupName: string;
   SiteUrlsFieldLabel: string;
@@ -184,6 +186,8 @@ declare interface IClassicToHtmlPagesWebPartStrings {
   'Issue_no-sites': string;
   PersonalDataHeading: string;
   PersonalDataNotice: string;
+  // ---- WS-O Toolkit strings BEGIN ----
+  // ---- WS-O Toolkit strings END ----
 }
 
 declare module 'ClassicToHtmlPagesWebPartStrings' {

@@ -7,6 +7,8 @@
   }
 })(function () {
   return {
+    // ---- WS-K Convert strings BEGIN (WS-K edits only inside this block) ----
+    // ---- WS-K Convert strings END ----
     "PropertyPaneDescription": "Configure what the assessment scans. Changes apply to the next scan. The scan only reads content; it never changes anything.",
     "ScopeGroupName": "Scan scope",
     "SiteUrlsFieldLabel": "Site URLs (one per line)",
@@ -200,5 +202,7 @@
     "Issue_no-sites": "No valid site URLs remain.",
     "PersonalDataHeading": "Personal data",
     "PersonalDataNotice": "Scan results include the names of people who created and edited pages. This is personal data: keep results and exports in-tenant, and delete them when they are no longer needed.",
+    // ---- WS-O Toolkit strings BEGIN (WS-O edits only inside this block) ----
+    // ---- WS-O Toolkit strings END ----
   };
 });
