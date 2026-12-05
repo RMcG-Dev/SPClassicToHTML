@@ -232,6 +232,35 @@ describe('html scanner end to end (fake provider)', () => {
     );
   });
 
+  it('F1: one coverage reason per web counts files not read because of their size', async () => {
+    const r = await createHtmlScanner().scanSite(ctxFor(provider, [SITE, SUB_PARTIAL]));
+    const reasons = r.webCoverage[0].reasons.filter((x) => x.ruleId === 'COV-SIZE-SKIPPED');
+    expect(reasons).toHaveLength(1);
+    expect(reasons[0].text).toMatch(/^1 HTML page file\(s\) in this web were not read/);
+    expect(reasons[0].text).toContain(String(5 * 1024 * 1024) + ' bytes');
+    expect(r.webCoverage[1].reasons.map((x) => x.ruleId)).not.toContain('COV-SIZE-SKIPPED');
+    expect(byName(r.htmlPages, 'big.html').notes.map((n) => n.ruleId)).toContain('HTML-NOTE-NOT-READ-SIZE');
+  });
+
+  it('F1: a provider answer of notDownloaded is handled like an oversized item', async () => {
+    const root = rootWeb();
+    root.items.sp[0] = item(1, 'seed-clean.html', { title: 'Clean' });
+    root.notDownloaded = { '/sites/seed/SitePages/seed-clean.html': 7 * 1024 * 1024 };
+    const p = new FakeHtmlProvider({ [SITE]: root });
+    const r = await createHtmlScanner().scanSite(ctxFor(p, [SITE]));
+    const clean = byName(r.htmlPages, 'seed-clean.html');
+    expect(clean.contentAnalysed).toBe(false);
+    expect(clean.sizeBytes).toBe(7 * 1024 * 1024);
+    expect(clean.overSizeCap).toBe(false);
+    expect(clean.notes.map((n) => n.ruleId)).toContain('HTML-NOTE-NOT-READ-SIZE');
+    expect(clean.notes.map((n) => n.ruleId)).not.toContain('HTML-NOTE-READ-FAILED');
+    expect(clean.notes.map((n) => n.ruleId)).not.toContain('HTML-NOTE-TRUNCATED');
+    expect(clean.riskReasons.map((x) => x.ruleId)).toContain('HTML-CONTENT-NOT-ANALYSED');
+    const reasons = r.webCoverage[0].reasons.filter((x) => x.ruleId === 'COV-SIZE-SKIPPED');
+    expect(reasons).toHaveLength(1);
+    expect(reasons[0].text).toMatch(/^2 HTML page file\(s\)/);
+  });
+
   it('reads with maxBytes = min(maxContentBytes, cap + 1)', async () => {
     await createHtmlScanner().scanSite(ctxFor(provider, [SITE]));
     expect(provider.calls).toContain('getFileText /sites/seed/SitePages/seed-clean.html ' + 5 * 1024 * 1024);

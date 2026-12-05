@@ -39,6 +39,11 @@ describe('LiveProvider request policy (read-only allow-list)', () => {
       HOME + '/_api/site/features',
       HOME + "/_api/web/lists(guid'aaaaaaaa-0000-4000-8000-000000000001')/items?$top=5",
       HOME + "/_api/web/GetFileByServerRelativePath(decodedurl='%2Fa%2FO''Brien.aspx')/$value",
+      HOME + "/_api/web/GetFileByServerRelativePath(decodedurl='%2Fa%2FO''Brien.aspx')?$select=Length",
+      HOME +
+        '/_api/web/navigation/QuickLaunch?$select=Title,Url,Children/Title,Children/Url&$expand=Children',
+      HOME +
+        '/_api/web/navigation/TopNavigationBar?$select=Title,Url,Children/Title,Children/Url&$expand=Children',
       HOME +
         "/_api/web/GetFileByServerRelativePath(decodedurl='%2Fa.aspx')/GetLimitedWebPartManager(scope=1)/WebParts?$expand=WebPart/Properties"
     ].forEach((u) => expect(() => assertAllowedGet(u)).not.toThrow());
@@ -53,7 +58,10 @@ describe('LiveProvider request policy (read-only allow-list)', () => {
       HOME + '/_api/contextinfo',
       HOME + "/_api/web/lists(guid'aaaaaaaa-0000-4000-8000-000000000001')/items(1)/recycle",
       HOME + "/_api/web/lists/getbytitle('Tasks')/items",
-      HOME + '/_api/web/webs/add'
+      HOME + '/_api/web/webs/add',
+      HOME + "/_api/web/GetFileByServerRelativePath(decodedurl='%2Fa.aspx')?$select=Length,ServerRelativeUrl",
+      HOME + '/_api/web/navigation/QuickLaunch/add',
+      HOME + '/_api/web/navigation/QuickLaunch?$select=Title'
     ].forEach((u) => expect(() => assertAllowedGet(u)).toThrow(ProviderError));
     expect(() => assertAllowedSearchPost(HOME + '/_api/web/lists')).toThrow(/postquery/);
     expect(() => assertAllowedSearchPost(HOME + '/_api/search/postquery?x=1')).toThrow();
@@ -107,6 +115,86 @@ describe('LiveProvider status mapping', () => {
     const tenant = createContractTenant();
     const http = new FakeSharePointRest(tenant, { networkFailure: /CustomScriptSafeDomains/ });
     expect((await live(http).getWeb(HOME)).htmlFieldSecurityDomains).toBeUndefined();
+  });
+});
+
+describe('LiveProvider file size check and navigation (F1, F3)', () => {
+  function scripted(answers: { match: RegExp; status: number; body: string }[]): {
+    http: IReadOnlyHttp;
+    urls: string[];
+  } {
+    const urls: string[] = [];
+    const get = (url: string): Promise<IHttpResponse> => {
+      urls.push(url);
+      const a = answers.filter((x) => x.match.test(url))[0] || { status: 404, body: '{}' };
+      return Promise.resolve({
+        status: a.status,
+        getHeader: () => undefined,
+        text: () => Promise.resolve(a.body)
+      });
+    };
+    return { http: { get, postSearch: () => Promise.reject(new Error('no search')) }, urls };
+  }
+
+  it('downloads and truncates as before when the size is not reported', async () => {
+    const s = scripted([
+      { match: /\?\$select=Length$/, status: 200, body: '{}' },
+      { match: /\/\$value$/, status: 200, body: 'abcdefghij' }
+    ]);
+    const f = await live(s.http).getFileText(HOME, '/sites/classic/SitePages/a.aspx', 4);
+    expect(f).toEqual({
+      serverRelativeUrl: '/sites/classic/SitePages/a.aspx',
+      text: 'abcd',
+      truncated: true,
+      sizeBytes: 10
+    });
+    expect(s.urls.length).toBe(2);
+  });
+
+  it('rethrows a failed size check and never downloads', async () => {
+    const s = scripted([{ match: /\?\$select=Length$/, status: 403, body: '{}' }]);
+    const e = await kindOf(live(s.http).getFileText(HOME, '/sites/classic/SitePages/a.aspx', 4));
+    expect(e.kind).toBe('access-denied');
+    expect(s.urls.filter((u) => /\$value$/.test(u))).toEqual([]);
+  });
+
+  it('reads Quick Launch and top navigation with children, and the welcome page of a root web', async () => {
+    const nav = (url: string): string =>
+      JSON.stringify({ value: [{ Title: 'A', Url: url, Children: [{ Title: 'B', Url: url + '/child' }] }] });
+    const s = scripted([
+      {
+        match: /\/_api\/web\?/,
+        status: 200,
+        body: JSON.stringify({
+          Url: 'https://contoso.sharepoint.com',
+          ServerRelativeUrl: '/',
+          RootFolder: { WelcomePage: 'SitePages/Home.aspx' }
+        })
+      },
+      { match: /QuickLaunch/, status: 200, body: nav('/ql') },
+      { match: /TopNavigationBar/, status: 200, body: nav('/top') }
+    ]);
+    const w = await live(s.http).getWeb('https://contoso.sharepoint.com');
+    expect(w.welcomePage).toBe('/SitePages/Home.aspx');
+    expect(w.navigationUrls).toEqual(['/ql', '/ql/child', '/top', '/top/child']);
+    expect(s.urls[0]).toContain('RootFolder/WelcomePage&$expand=RootFolder');
+  });
+
+  it('leaves navigation undefined when it is not readable, but rethrows throttling', async () => {
+    const webBody = JSON.stringify({ Url: HOME, ServerRelativeUrl: '/sites/classic' });
+    const denied = scripted([
+      { match: /\/_api\/web\?/, status: 200, body: webBody },
+      { match: /QuickLaunch/, status: 200, body: '{"value":[]}' },
+      { match: /TopNavigationBar/, status: 404, body: '{}' }
+    ]);
+    const w = await live(denied.http).getWeb(HOME);
+    expect(w.navigationUrls).toBeUndefined();
+    expect(w.welcomePage).toBeUndefined();
+    const throttled = scripted([
+      { match: /\/_api\/web\?/, status: 200, body: webBody },
+      { match: /QuickLaunch/, status: 429, body: '{}' }
+    ]);
+    expect((await kindOf(live(throttled.http).getWeb(HOME))).kind).toBe('throttled');
   });
 });
 

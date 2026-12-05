@@ -79,6 +79,7 @@ declare interface IClassicToHtmlPagesWebPartStrings {
   CoverageStatement: string;
   CoverageIncomplete: string;
   CoverageRunNotCompleted: string;
+  CoverageNoSitesScanned: string;
   LimitationsHeading: string;
   Status_scanned: string;
   Status_partial: string;

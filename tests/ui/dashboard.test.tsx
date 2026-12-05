@@ -238,6 +238,39 @@ describe('Coverage panel', () => {
     expect(textOf(r.container)).toContain('covers only the 4 sites');
   });
 
+  test('F2: a completed run with no site scanned shows a clear warning', () => {
+    const s = new FakeService();
+    const res = demoResult();
+    res.run.status = 'completed';
+    res.run.sites = [];
+    res.run.totals = { ...res.run.totals, sitesInScope: 0, sitesScanned: 0, sitesPartial: 0 };
+    s.result = res;
+    const r = mount(s);
+    const warning = r.container.querySelector('[data-testid="coverage-no-sites"]')!;
+    expect(warning).not.toBeNull();
+    expect(textOf(warning)).toContain('The scan completed but no sites were scanned.');
+    expect(textOf(warning)).toContain("this result says nothing about the tenant's content");
+    expect(warning.querySelector('[role="status"]')).not.toBeNull();
+  });
+
+  test('F2: sites in scope but none scanned (all access denied) also shows the warning', () => {
+    const s = new FakeService();
+    const res = demoResult();
+    res.run.status = 'completed';
+    res.run.sites.forEach((x) => (x.status = 'access-denied'));
+    res.run.totals = { ...res.run.totals, sitesScanned: 0, sitesPartial: 0 };
+    s.result = res;
+    const r = mount(s);
+    expect(r.container.querySelector('[data-testid="coverage-no-sites"]')).not.toBeNull();
+  });
+
+  test('F2: no warning when sites were scanned', () => {
+    const s = new FakeService();
+    s.result = demoResult();
+    const r = mount(s);
+    expect(r.container.querySelector('[data-testid="coverage-no-sites"]')).toBeNull();
+  });
+
   test('assessment cards show the CALIBRATE badge for provisional estimates', () => {
     const s = new FakeService();
     s.result = demoResult();

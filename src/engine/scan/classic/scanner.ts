@@ -12,6 +12,7 @@ import type {
   ICustomScriptState,
   IClassicPageFinding,
   IExternalDependency,
+  IFileText,
   IFindingLocation,
   IListInfo,
   IListItemRecord,
@@ -62,6 +63,7 @@ import {
   absoluteFromServerRelative,
   expandUrlTokens,
   isReadableInScope,
+  pageLinkKey,
   resolveRef,
   serverRelativeOf
 } from './origin';
@@ -123,6 +125,16 @@ function shortTypeName(typeName: string | undefined, props: IWebPartRecord['prop
   return 'Unknown';
 }
 
+/** F3: at most this many same-tenant link targets are kept per page (IClassicPageFinding.outboundLinks). */
+export const MAX_OUTBOUND_LINKS = 500;
+
+/** Plain-language file size, for example "12.5 MB" or "800 KB". */
+export function describeBytes(bytes: number): string {
+  if (bytes >= 1024 * 1024) return (Math.round((bytes / (1024 * 1024)) * 10) / 10).toString() + ' MB';
+  if (bytes >= 1024) return Math.round(bytes / 1024).toString() + ' KB';
+  return bytes + ' bytes';
+}
+
 function fileNameOf(url: string): string {
   const clean = url.split(/[?#]/)[0];
   const seg = clean.split('/').pop() || clean;
@@ -146,6 +158,12 @@ class ClassicSiteScan {
   private readonly tenantHosts: string[];
   private readonly siteServerRelative: string;
   private readonly result: ISiteScanResult;
+  /** F1: files not read in the current web because of the content read limit. */
+  private sizeSkipped: number = 0;
+  /** F3: navigation link keys of the current web (undefined = navigation not readable). */
+  private navKeys: { [key: string]: boolean } | undefined;
+  /** F3: link key of the current web's welcome page (undefined = not known). */
+  private welcomeKey: string | undefined;
 
   public constructor(ctx: ISiteScanContext, options: IClassicScannerOptions) {
     this.ctx = ctx;
@@ -226,7 +244,6 @@ class ClassicSiteScan {
   }
 
   private async scanWeb(webUrl: string, siteFeatureActive: boolean | undefined): Promise<void> {
-    const ctx = this.ctx;
     const cov: IWebCoverage = {
       webUrl,
       status: 'scanned',
@@ -235,6 +252,29 @@ class ClassicSiteScan {
       reasons: []
     };
     this.result.webCoverage.push(cov);
+    this.sizeSkipped = 0;
+    this.navKeys = undefined;
+    this.welcomeKey = undefined;
+    await this.scanWebInto(cov, webUrl, siteFeatureActive);
+    if (this.sizeSkipped > 0) {
+      cov.reasons.push(
+        r(
+          'COV-SIZE-SKIPPED',
+          this.sizeSkipped +
+            ' file(s) in this web were not read because they are larger than the content read limit of ' +
+            describeBytes(this.ctx.settings.maxContentBytes) +
+            '. Findings for those files are incomplete.'
+        )
+      );
+    }
+  }
+
+  private async scanWebInto(
+    cov: IWebCoverage,
+    webUrl: string,
+    siteFeatureActive: boolean | undefined
+  ): Promise<void> {
+    const ctx = this.ctx;
     const partial = (reason: IReason): void => {
       if (cov.status === 'scanned') cov.status = 'partial';
       cov.reasons.push(reason);
@@ -251,6 +291,7 @@ class ClassicSiteScan {
       return;
     }
     cov.webTemplate = web.webTemplate;
+    this.readWebPageContext(web);
 
     let webFeatureActive = false;
     try {
@@ -301,6 +342,93 @@ class ClassicSiteScan {
     if (cov.status === 'cancelled') return;
 
     await this.checkPublishingAndMaster(web, siteFeatureActive, webFeatureActive, publishingPages);
+  }
+
+  /**
+   * Read and analyse the stored page file. F1: a file whose known size is over the content read
+   * limit is not requested at all, and a provider answer of notDownloaded is treated the same way.
+   */
+  private async readPageFile(
+    web: IWebInfo,
+    rec: IListItemRecord,
+    finding: IClassicPageFinding
+  ): Promise<IAspxAnalysis | undefined> {
+    const ctx = this.ctx;
+    const consequence = 'inline script and web parts in the file were not checked.';
+    if (rec.sizeBytes !== undefined && rec.sizeBytes > ctx.settings.maxContentBytes) {
+      finding.notes.push(this.sizeNote('The page file', rec.sizeBytes, consequence));
+      return undefined;
+    }
+    let file: IFileText;
+    try {
+      file = await ctx.provider.getFileText(web.url, rec.fileRef, ctx.settings.maxContentBytes);
+    } catch (e) {
+      finding.notes.push(
+        r(
+          'CLS-NOTE-FILE',
+          'The page file could not be read (' + errorText(e) + '); inline script in the file was not checked.'
+        )
+      );
+      return undefined;
+    }
+    if (file.notDownloaded) {
+      finding.notes.push(this.sizeNote('The page file', file.sizeBytes, consequence));
+      return undefined;
+    }
+    if (file.truncated)
+      finding.notes.push(
+        r(
+          'CLS-NOTE-TRUNCATED',
+          'The page file is larger than the content read limit; only the first part was analysed.'
+        )
+      );
+    try {
+      return analyseAspxFile(file.text, ctx.parser, {
+        webServerRelative: web.serverRelativeUrl,
+        siteServerRelative: this.siteServerRelative
+      });
+    } catch (e) {
+      finding.notes.push(
+        r(
+          'CLS-NOTE-FILE',
+          'The page file could not be read (' + errorText(e) + '); inline script in the file was not checked.'
+        )
+      );
+      return undefined;
+    }
+  }
+
+  /** F3: remember the welcome page and navigation targets of the web being scanned. */
+  private readWebPageContext(web: IWebInfo): void {
+    const base = web.url.replace(/\/+$/, '') + '/';
+    this.welcomeKey = web.welcomePage
+      ? pageLinkKey(absoluteFromServerRelative(web.url, web.welcomePage))
+      : undefined;
+    if (!web.navigationUrls) {
+      this.navKeys = undefined;
+      return;
+    }
+    const keys: { [key: string]: boolean } = {};
+    web.navigationUrls.forEach((u) => {
+      const k = typeof u === 'string' ? pageLinkKey(u, base) : undefined;
+      if (k) keys[k] = true;
+    });
+    this.navKeys = keys;
+  }
+
+  /** F1: note on a finding that a file was not read because of its size. */
+  private sizeNote(what: string, sizeBytes: number | undefined, consequence: string): IReason {
+    this.sizeSkipped++;
+    return r(
+      'CLS-NOTE-NOT-READ-SIZE',
+      what +
+        ' was not read because it is ' +
+        (sizeBytes !== undefined ? describeBytes(sizeBytes) + ', ' : '') +
+        'larger than the content read limit of ' +
+        describeBytes(this.ctx.settings.maxContentBytes) +
+        '; ' +
+        consequence
+    );
   }
 
   private async scanList(
@@ -437,6 +565,13 @@ class ClassicSiteScan {
     };
     this.result.classicPages.push(finding);
 
+    // F3: is this the web's home page, and does the web's navigation link to it?
+    const pageKey = pageLinkKey(pageUrl);
+    if (this.welcomeKey !== undefined) finding.isWelcomePage = !!pageKey && pageKey === this.welcomeKey;
+    if (this.navKeys !== undefined) finding.inSiteNavigation = !!pageKey && this.navKeys[pageKey] === true;
+    const hrefs: string[] = [];
+    let linksRead = false;
+
     // Web parts through the limited web part manager.
     let records: IWebPartRecord[] | undefined;
     if (!isPost && pageType !== 'DelveBlogPage') {
@@ -457,29 +592,11 @@ class ClassicSiteScan {
     // Stored page file for web part, custom and publishing pages.
     let aspx: IAspxAnalysis | undefined;
     if (pageType === 'WebPartPage' || pageType === 'AspxPage' || pageType === 'PublishingPage') {
-      try {
-        const file = await ctx.provider.getFileText(web.url, rec.fileRef, ctx.settings.maxContentBytes);
-        if (file.truncated)
-          finding.notes.push(
-            r(
-              'CLS-NOTE-TRUNCATED',
-              'The page file is larger than the content read limit; only the first part was analysed.'
-            )
-          );
-        aspx = analyseAspxFile(file.text, ctx.parser, {
-          webServerRelative: web.serverRelativeUrl,
-          siteServerRelative: this.siteServerRelative
-        });
-        if (aspx.zoneIds.length) finding.layoutHint = 'Web part zones: ' + aspx.zoneIds.join(', ');
-      } catch (e) {
-        finding.notes.push(
-          r(
-            'CLS-NOTE-FILE',
-            'The page file could not be read (' +
-              errorText(e) +
-              '); inline script in the file was not checked.'
-          )
-        );
+      aspx = await this.readPageFile(web, rec, finding);
+      if (aspx && aspx.zoneIds.length) finding.layoutHint = 'Web part zones: ' + aspx.zoneIds.join(', ');
+      if (aspx && pageType === 'AspxPage') {
+        linksRead = true;
+        aspx.hrefs.forEach((h) => hrefs.push(h));
       }
     }
 
@@ -499,6 +616,8 @@ class ClassicSiteScan {
       finding.textLength = authored.textLength;
       finding.imageCount = authored.imageCount;
       finding.linkCount = authored.linkCount;
+      linksRead = true;
+      authored.hrefs.forEach((h) => hrefs.push(h));
       if (authored.layoutHint) finding.layoutHint = authored.layoutHint;
       if (authored.trivialJavascriptLinks > 0) {
         finding.notes.push(
@@ -576,6 +695,8 @@ class ClassicSiteScan {
           finding.textLength = (finding.textLength || 0) + a.textLength;
           finding.imageCount = (finding.imageCount || 0) + a.imageCount;
           finding.linkCount = (finding.linkCount || 0) + a.linkCount;
+          linksRead = true;
+          a.hrefs.forEach((h) => hrefs.push(h));
         }
         if (link) {
           addScript(await this.makeLinkedContentScript(finding, idx++, link, inline, m));
@@ -673,7 +794,24 @@ class ClassicSiteScan {
       this.result.scriptCustomisations.push(s);
       finding.scriptFindingIds.push(s.id);
     });
+    if (linksRead) finding.outboundLinks = this.sameTenantLinks(hrefs, pageUrl);
     return finding;
+  }
+
+  /** F3: absolute same-tenant http(s) link targets, fragment removed, de-duplicated, at most MAX_OUTBOUND_LINKS. */
+  private sameTenantLinks(hrefs: string[], pageUrl: string): string[] {
+    const out: string[] = [];
+    const seen: { [k: string]: boolean } = {};
+    for (let i = 0; i < hrefs.length && out.length < MAX_OUTBOUND_LINKS; i++) {
+      const res = resolveRef(hrefs[i], pageUrl, this.tenantHosts);
+      if (!res.sameTenant || !res.resolvedUrl || (res.scheme !== 'http' && res.scheme !== 'https')) continue;
+      const hash = res.resolvedUrl.indexOf('#');
+      const url = hash >= 0 ? res.resolvedUrl.substring(0, hash) : res.resolvedUrl;
+      if (seen[url]) continue;
+      seen[url] = true;
+      out.push(url);
+    }
+    return out;
   }
 
   private markupToMerged(w: IMarkupWebPart): IMergedWebPart {
@@ -821,6 +959,19 @@ class ClassicSiteScan {
       tenantHosts: this.tenantHosts,
       parser: this.ctx.parser
     });
+    const notes = analysis.notes;
+    const tooLarge = (source.linked || []).filter((l) => l.notReadForSize).length;
+    if (tooLarge > 0) {
+      notes.push(
+        r(
+          'CLS-NOTE-NOT-READ-SIZE',
+          tooLarge +
+            ' linked file(s) were not read because they are larger than the content read limit of ' +
+            describeBytes(this.ctx.settings.maxContentBytes) +
+            '; what they do is unknown.'
+        )
+      );
+    }
     return {
       kind: 'script-customisation',
       id: this.scriptId(page, carrier, index, wp),
@@ -834,7 +985,7 @@ class ClassicSiteScan {
       scriptHash: analysis.scriptHash,
       profile: analysis.profile,
       dependencies: (extraDeps || []).concat(analysis.dependencies),
-      notes: analysis.notes
+      notes
     };
   }
 
@@ -964,6 +1115,20 @@ class ClassicSiteScan {
         path,
         this.ctx.settings.maxContentBytes
       );
+      if (f.notDownloaded) {
+        this.sizeSkipped++;
+        return {
+          url,
+          mode,
+          notReadForSize: true,
+          error:
+            'the file is ' +
+            (f.sizeBytes !== undefined ? describeBytes(f.sizeBytes) + ', ' : '') +
+            'larger than the content read limit of ' +
+            describeBytes(this.ctx.settings.maxContentBytes) +
+            '; not read'
+        };
+      }
       return { url, mode, text: f.text, truncated: f.truncated };
     } catch (e) {
       return { url, mode, error: errorText(e) };
@@ -1053,17 +1218,7 @@ class ClassicSiteScan {
       serverRelativeUrl: serverRelativeOf(absolute)
     };
     const id = makeFindingId('script-customisation', web.url, 'CustomMasterPage', masterUrl);
-    let text: string;
-    let truncated = false;
-    try {
-      const f = await this.ctx.provider.getFileText(
-        web.url,
-        serverRelativeOf(absolute) || masterUrl,
-        this.ctx.settings.maxContentBytes
-      );
-      text = f.text;
-      truncated = f.truncated;
-    } catch (e) {
+    const unreadable = (why: string, notes: IReason[]): string => {
       this.result.scriptCustomisations.push({
         kind: 'script-customisation',
         id,
@@ -1076,11 +1231,7 @@ class ClassicSiteScan {
           signals: [
             r(
               'SCR-UNKNOWN',
-              'The custom master page ' +
-                name +
-                ' could not be read (' +
-                errorText(e) +
-                '), so any script in it is unknown.'
+              'The custom master page ' + name + ' ' + why + ', so any script in it is unknown.'
             )
           ],
           sharePointDataScope: 'none',
@@ -1089,9 +1240,27 @@ class ClassicSiteScan {
           externalHosts: []
         },
         dependencies: [],
-        notes: []
+        notes
       });
       return id;
+    };
+    let text: string;
+    let truncated = false;
+    try {
+      const f = await this.ctx.provider.getFileText(
+        web.url,
+        serverRelativeOf(absolute) || masterUrl,
+        this.ctx.settings.maxContentBytes
+      );
+      if (f.notDownloaded) {
+        return unreadable('was not read because of its size', [
+          this.sizeNote('The custom master page ' + name, f.sizeBytes, 'any script in it is unknown.')
+        ]);
+      }
+      text = f.text;
+      truncated = f.truncated;
+    } catch (e) {
+      return unreadable('could not be read (' + errorText(e) + ')', []);
     }
     const aspx = analyseAspxFile(text, this.ctx.parser, {
       webServerRelative: web.serverRelativeUrl,

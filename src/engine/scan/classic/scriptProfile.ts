@@ -26,6 +26,8 @@ export interface ILinkedText {
   /** Plain-language reason the file could not be read. */
   error?: string;
   truncated?: boolean;
+  /** F1: the file was not read because it is larger than the content read limit. */
+  notReadForSize?: boolean;
 }
 
 export interface IScriptSource {

@@ -87,6 +87,20 @@ const WEB_SELECT =
   'Id,Url,ServerRelativeUrl,Title,WebTemplate,Configuration,UIVersion,MasterUrl,CustomMasterUrl,Created,LastItemModifiedDate';
 const GUID_RE = /^\{?([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\}?$/;
 
+/**
+ * F3: RootFolder/WelcomePage is relative to the web root (for example 'SitePages/Home.aspx');
+ * convert it to a server-relative URL. Undefined when absent.
+ */
+function welcomePageOf(e: Json, webServerRelativeUrl: string): ServerRelativeUrl | undefined {
+  const folder = e.RootFolder && typeof e.RootFolder === 'object' ? (e.RootFolder as Json) : undefined;
+  const raw = folder ? str(folder.WelcomePage) : undefined;
+  if (!raw) return undefined;
+  const rel = raw.replace(/^\/+/, '');
+  if (rel === '') return undefined;
+  const root = webServerRelativeUrl.replace(/\/+$/, '');
+  return root + '/' + rel;
+}
+
 /** Strip query, fragment and trailing slashes from a web URL; the request policy validates the rest. */
 function webBase(webUrl: AbsoluteUrl): string {
   let base = webUrl.trim();
@@ -188,8 +202,15 @@ export class LiveProvider implements ISharePointProvider {
 
   public async getWeb(webUrl: AbsoluteUrl): Promise<IWebInfo> {
     const base = webBase(webUrl);
-    const web = toWebInfo(entity(await this._getJson(base + '/_api/web?$select=' + WEB_SELECT)));
+    const json = entity(
+      await this._getJson(
+        base + '/_api/web?$select=' + WEB_SELECT + ',RootFolder/WelcomePage&$expand=RootFolder'
+      )
+    );
+    const web = toWebInfo(json);
+    web.welcomePage = welcomePageOf(json, web.serverRelativeUrl);
     web.htmlFieldSecurityDomains = await this._readSafeDomains(base);
+    web.navigationUrls = await this._readNavigation(base);
     return web;
   }
 
@@ -288,12 +309,18 @@ export class LiveProvider implements ISharePointProvider {
     maxBytes: number
   ): Promise<IFileText> {
     requireServerRelative(serverRelativeUrl);
-    const url =
+    const fileApi =
       webBase(webUrl) +
       "/_api/web/GetFileByServerRelativePath(decodedurl='" +
       encodeDecodedUrlParameter(serverRelativeUrl) +
-      "')/$value";
-    const res = await this._send(url, 'text');
+      "')";
+    // F1: learn the size first; a file larger than maxBytes is not downloaded at all.
+    // Errors (not found, access denied, throttled, ...) propagate exactly as the download would.
+    const length = num(entity(await this._getJson(fileApi + '?$select=Length')).Length);
+    if (length !== undefined && length >= 0 && length > maxBytes) {
+      return { serverRelativeUrl, text: '', truncated: true, sizeBytes: length, notDownloaded: true };
+    }
+    const res = await this._send(fileApi + '/$value', 'text');
     const full = await res.text();
     const cut = truncateUtf8(full, maxBytes);
     return { serverRelativeUrl, text: cut.text, truncated: cut.truncated, sizeBytes: utf8ByteLength(full) };
@@ -334,6 +361,38 @@ export class LiveProvider implements ISharePointProvider {
       // The allow list is optional information; any failure means "not readable".
       return undefined;
     }
+  }
+
+  /**
+   * F3: link targets of the Quick Launch and top navigation (two levels), as returned (untrusted).
+   * Access denied, not found or an unexpected answer leave the result undefined ("not readable");
+   * throttled and transient failures propagate so the runner can retry.
+   */
+  private async _readNavigation(base: string): Promise<string[] | undefined> {
+    const urls: string[] = [];
+    for (const node of ['QuickLaunch', 'TopNavigationBar']) {
+      let json: unknown;
+      try {
+        json = await this._getJson(
+          base +
+            '/_api/web/navigation/' +
+            node +
+            '?$select=Title,Url,Children/Title,Children/Url&$expand=Children'
+        );
+      } catch (e) {
+        if (isProviderError(e) && (e.kind === 'throttled' || e.kind === 'transient')) throw e;
+        return undefined;
+      }
+      collection(json).forEach((n) => {
+        const u = str(n.Url);
+        if (u) urls.push(u);
+        collection({ value: n.Children }).forEach((c) => {
+          const cu = str(c.Url);
+          if (cu) urls.push(cu);
+        });
+      });
+    }
+    return urls;
   }
 
   private _listFieldNames(listApi: string): Promise<Record<string, boolean>> {

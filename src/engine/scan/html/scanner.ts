@@ -14,6 +14,7 @@ import type {
   IHtmlAnalysis,
   IHtmlPageFinding,
   IHtmlPagesSettings,
+  IFileText,
   IListInfo,
   IListItemRecord,
   IReason,
@@ -52,6 +53,28 @@ function reason(ruleId: string, text: string): IReason {
   return { ruleId, text };
 }
 
+/** HTML-NOTE-NOT-READ-SIZE: plain-language note for a file not read because of its size. */
+function notReadForSize(sizeBytes: number | undefined, maxBytes: number): IReason {
+  return reason(
+    'HTML-NOTE-NOT-READ-SIZE',
+    (sizeBytes !== undefined ? 'The file is ' + sizeBytes + ' bytes, larger' : 'The file is larger') +
+      ' than the ' +
+      maxBytes +
+      ' bytes this scan reads, so its content was not analysed.'
+  );
+}
+
+/** COV-SIZE-SKIPPED: per-web coverage reason when files were not read because of their size. */
+export function sizeSkippedReason(count: number, maxBytes: number): IReason {
+  return reason(
+    'COV-SIZE-SKIPPED',
+    count +
+      ' HTML page file(s) in this web were not read because they are larger than the ' +
+      maxBytes +
+      ' bytes this scan reads. Their content was not analysed, so findings for them are incomplete.'
+  );
+}
+
 function cancelledCoverage(webUrl: AbsoluteUrl): IWebCoverage {
   return {
     webUrl,
@@ -86,7 +109,16 @@ class HtmlScanner implements ISiteScanner {
           result.webCoverage.push(cancelledCoverage(ctx.webUrls[r]));
         break;
       }
+      const before = result.htmlPages.length;
       const cov = await this.scanWeb(ctx, webUrl, tenantHosts, result);
+      const notRead = result.htmlPages
+        .slice(before)
+        .filter((p) => p.notes.some((n) => n.ruleId === 'HTML-NOTE-NOT-READ-SIZE')).length;
+      if (notRead > 0) {
+        cov.reasons.push(
+          sizeSkippedReason(notRead, Math.min(ctx.settings.maxContentBytes, HTML_PAGE_MAX_BYTES + 1))
+        );
+      }
       result.webCoverage.push(cov);
       result.pagesInspected += cov.pagesInspected;
     }
@@ -353,33 +385,31 @@ class HtmlScanner implements ISiteScanner {
 
     if (item.sizeBytes !== undefined && item.sizeBytes > maxBytes) {
       truncated = true;
-      notes.push(
-        reason(
-          'HTML-NOTE-NOT-READ-SIZE',
-          'The file is ' +
-            item.sizeBytes +
-            ' bytes, larger than the ' +
-            maxBytes +
-            ' bytes this scan reads, so its content was not analysed.'
-        )
-      );
+      notes.push(notReadForSize(item.sizeBytes, maxBytes));
     } else {
+      let file: IFileText | undefined;
       try {
-        const file = await ctx.provider.getFileText(webUrl, item.fileRef, maxBytes);
+        file = await ctx.provider.getFileText(webUrl, item.fileRef, maxBytes);
         truncated = file.truncated;
         if (file.sizeBytes !== undefined && finding.sizeBytes === undefined) {
           finding.sizeBytes = file.sizeBytes;
           finding.overSizeCap = file.sizeBytes > HTML_PAGE_MAX_BYTES;
         }
-        const doc = ctx.parser.parse(file.text);
-        analysis = analyseHtmlDocument(doc, file.text, pageUrl, { tenantHosts, allowListDomains });
-        if (truncated) {
-          notes.push(
-            reason(
-              'HTML-NOTE-TRUNCATED',
-              'Only the first ' + maxBytes + ' bytes of the file were read; findings cover that part only.'
-            )
-          );
+        if (file.notDownloaded) {
+          // F1: the provider learned the size first and did not download the file.
+          truncated = true;
+          notes.push(notReadForSize(file.sizeBytes, maxBytes));
+        } else {
+          const doc = ctx.parser.parse(file.text);
+          analysis = analyseHtmlDocument(doc, file.text, pageUrl, { tenantHosts, allowListDomains });
+          if (truncated) {
+            notes.push(
+              reason(
+                'HTML-NOTE-TRUNCATED',
+                'Only the first ' + maxBytes + ' bytes of the file were read; findings cover that part only.'
+              )
+            );
+          }
         }
       } catch (e) {
         truncated = true;

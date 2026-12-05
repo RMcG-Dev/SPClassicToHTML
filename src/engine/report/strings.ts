@@ -19,6 +19,8 @@ export const REPORT_STRINGS = {
     'Scope: tenant-wide discovery. Discovery uses SharePoint Search, which only returns sites the scanning account can read and depends on the search index.',
   coverageIncomplete:
     'This scan is incomplete. The findings, counts and costs in this report cover only the content that was read; they are not a complete picture of the sites in scope.',
+  coverageNoSitesScanned:
+    'The scan completed but no sites were scanned. Check the scope and your access; this result says nothing about the tenant\u2019s content.',
   coverageAllScanned:
     'Every site in scope has a scanned status. This does not guarantee that every page was found; please read the limitations below.',
   coverageSitesCaption: 'Coverage by site',

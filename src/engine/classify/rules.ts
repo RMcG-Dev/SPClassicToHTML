@@ -6,7 +6,9 @@
  *   RebuildSPFx > ManualReview > HtmlPageCandidate > AssistedConvert > AutoConvert > Retire
  * So a script needing SPFx outranks an unknown script, an unknown script (ManualReview) outranks
  * a static or lists-only script (HtmlPageCandidate), and any script outranks the page-type rules.
- * Retire applies only to a page with no content, no web parts and no script.
+ * Retire applies only to a page with no content, no web parts and no script, and only when the page
+ * is not the site's home page, not in the site's navigation and not linked from another scanned
+ * classic page (F3); otherwise the empty page goes to ManualReview with one reason per cause.
  */
 import type { Disposition } from '../../contracts';
 
@@ -91,6 +93,10 @@ export const RULE = {
   PAGE_ASPX: 'CLS-PAGE-ASPX',
   PAGE_DELVE: 'CLS-PAGE-DELVE',
   PAGE_EMPTY: 'CLS-PAGE-EMPTY',
+  PAGE_EMPTY_DEFAULT: 'CLS-PAGE-EMPTY-DEFAULT',
+  PAGE_EMPTY_NAV: 'CLS-PAGE-EMPTY-NAV',
+  PAGE_EMPTY_LINKED: 'CLS-PAGE-EMPTY-LINKED',
+  PAGE_EMPTY_NAV_UNKNOWN: 'CLS-PAGE-EMPTY-NAV-UNKNOWN',
   PUB_SITE: 'CLS-PUB-SITE',
   PUB_SITE_CUSTOM_MASTER: 'CLS-PUB-SITE-CUSTOM-MASTER',
   HTML_RISK_HIGH: 'CLS-HTML-RISK-HIGH',
@@ -205,6 +211,30 @@ export const CLASSIFICATION_RULES: ReadonlyArray<IClassificationRule> = [
     appliesTo: 'classic-page',
     disposition: 'Retire',
     text: 'The page has no content, no web parts and no script. Suggest retiring it; the page owner should confirm.'
+  },
+  {
+    id: RULE.PAGE_EMPTY_DEFAULT,
+    appliesTo: 'classic-page',
+    disposition: 'ManualReview',
+    text: "The page has no content but it is the site's home page; a person should decide whether to keep it."
+  },
+  {
+    id: RULE.PAGE_EMPTY_NAV,
+    appliesTo: 'classic-page',
+    disposition: 'ManualReview',
+    text: "The page has no content but the site's navigation links to it; a person should decide whether to keep it."
+  },
+  {
+    id: RULE.PAGE_EMPTY_LINKED,
+    appliesTo: 'classic-page',
+    disposition: 'ManualReview',
+    text: 'The page has no content but other scanned classic pages link to it; a person should decide whether to keep it.'
+  },
+  {
+    id: RULE.PAGE_EMPTY_NAV_UNKNOWN,
+    appliesTo: 'classic-page',
+    disposition: 'Retire',
+    text: 'Site navigation could not be checked, so a navigation link to this page cannot be ruled out before retiring it.'
   },
   {
     id: RULE.PUB_SITE,

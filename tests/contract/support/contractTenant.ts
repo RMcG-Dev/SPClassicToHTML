@@ -66,6 +66,12 @@ export function createContractTenant(): IMockTenant {
           lastItemModified: '2026-11-01T00:00:00Z',
           features: [{ id: HTML_PAGES_FEATURE_ID, displayName: 'HtmlPages' }],
           permissions: { manageWeb: true, addAndCustomizePages: true },
+          welcomePage: 'SitePages/Home.aspx',
+          navigation: [
+            '/sites/classic/SitePages/Home.aspx',
+            T.classic + '/SitePages/WebParts.aspx',
+            '/sites/classic/team'
+          ],
           lists: [
             {
               id: T.sitePagesId,

@@ -9,12 +9,16 @@ import { isStandardScriptSrc } from './scriptProfile';
 import { expandUrlTokens } from './origin';
 
 const EXECUTABLE_TYPES = ['', 'text/javascript', 'application/javascript', 'module', 'text/ecmascript', 'application/ecmascript', 'application/x-javascript'];
+/** F3: at most this many link targets are collected from one piece of content (before resolving). */
+export const MAX_COLLECTED_HREFS = 2000;
 const TRIVIAL_JS_URL = /^javascript:\s*(void\s*\(?\s*0\s*\)?\s*;?|;?|return\s+false\s*;?)\s*$/i;
 
 export interface IAuthoredContentAnalysis {
   textLength: number;
   imageCount: number;
   linkCount: number;
+  /** F3: href values of the counted links, as found (untrusted, unresolved, at most MAX_COLLECTED_HREFS). */
+  hrefs: string[];
   /** Markup of embedded code blocks (ms-rte-embedcode / ms-rte-embedwp) with real content. */
   embeddedCodeBlocks: string[];
   /** Markup snippet (script elements, shallow copies of elements with handlers or javascript: links) outside embedded blocks. */
@@ -70,6 +74,7 @@ export function analyseAuthoredContent(html: string, parser: IHtmlParser): IAuth
     textLength: 0,
     imageCount: 0,
     linkCount: 0,
+    hrefs: [],
     embeddedCodeBlocks: [],
     inlineScriptMarkup: '',
     inlineScriptCount: 0,
@@ -111,7 +116,10 @@ export function analyseAuthoredContent(html: string, parser: IHtmlParser): IAuth
           snippets.push(shallowMarkup(el));
           result.inlineScriptCount++;
         }
-      } else if (href) result.linkCount++;
+      } else if (href) {
+        result.linkCount++;
+        if (result.hrefs.length < MAX_COLLECTED_HREFS) result.hrefs.push(href);
+      }
     }
     if (insideEmbedBlock(el)) continue;
     if (tag === 'script') {
@@ -241,6 +249,8 @@ export interface IAspxAnalysis {
   textLength: number;
   imageCount: number;
   linkCount: number;
+  /** F3: href values of links in the page body (untrusted, unresolved, at most MAX_COLLECTED_HREFS). */
+  hrefs: string[];
 }
 
 /** True when an inline script consists only of SharePoint's own page-shell statements. */
@@ -260,7 +270,7 @@ export function isStandardInlineScript(js: string): boolean {
 /** Analyse a stored .aspx page or master page file. */
 export function analyseAspxFile(fileText: string, parser: IHtmlParser, urls: { webServerRelative: string; siteServerRelative: string }): IAspxAnalysis {
   const doc = parser.parse(prepareAspx(fileText || ''));
-  const out: IAspxAnalysis = { webParts: [], zoneIds: [], customScripts: [], standardScriptCount: 0, customScriptLinks: [], textLength: 0, imageCount: 0, linkCount: 0 };
+  const out: IAspxAnalysis = { webParts: [], zoneIds: [], customScripts: [], standardScriptCount: 0, customScriptLinks: [], textLength: 0, imageCount: 0, linkCount: 0, hrefs: [] };
   const all = doc.getElementsByTagName('*');
   for (let i = 0; i < all.length; i++) {
     const el = all[i];
@@ -320,7 +330,12 @@ export function analyseAspxFile(fileText: string, parser: IHtmlParser, urls: { w
     });
     out.textLength = (clone.textContent || '').replace(/<%[\s\S]*?%>/g, '').replace(/\u200b/g, '').replace(/\s+/g, ' ').trim().length;
     out.imageCount = clone.getElementsByTagName('img').length;
-    out.linkCount = clone.querySelectorAll('a[href]').length;
+    const anchors = clone.querySelectorAll('a[href]');
+    out.linkCount = anchors.length;
+    for (let i = 0; i < anchors.length && out.hrefs.length < MAX_COLLECTED_HREFS; i++) {
+      const href = (anchors[i].getAttribute('href') || '').trim();
+      if (href && !/^javascript:/i.test(href)) out.hrefs.push(href);
+    }
   }
   return out;
 }

@@ -76,6 +76,13 @@ function toWebInfo(web: IMockWeb): IWebInfo {
   };
 }
 
+/** F3: the mock welcome page is relative to the web (like RootFolder/WelcomePage); make it server-relative. */
+export function welcomePageOf(web: IMockWeb): ServerRelativeUrl | undefined {
+  const rel = (web.welcomePage || '').replace(/^\/+/, '');
+  if (rel === '') return undefined;
+  return serverRelativeOf(web.url).replace(/\/+$/, '') + '/' + rel;
+}
+
 /**
  * In-memory ISharePointProvider over an IMockTenant (workbench demo data and tests).
  *
@@ -181,6 +188,8 @@ export class MockProvider implements ISharePointProvider {
     info.htmlFieldSecurityDomains = loc.site.customScriptSafeDomains
       ? loc.site.customScriptSafeDomains.slice()
       : undefined;
+    info.welcomePage = welcomePageOf(loc.web);
+    info.navigationUrls = loc.web.navigation ? loc.web.navigation.slice() : undefined;
     return this._out(info);
   }
 
@@ -275,6 +284,11 @@ export class MockProvider implements ISharePointProvider {
       throw new ProviderError(failure.kind, 'Injected failure reading the file.', { url: serverRelativeUrl });
     }
     const found = this._file(loc, serverRelativeUrl);
+    // F1: same as LiveProvider, the size is known first and a larger file is not "downloaded".
+    const size = sizeOf(found.item);
+    if (size > maxBytes) {
+      return { serverRelativeUrl, text: '', truncated: true, sizeBytes: size, notDownloaded: true };
+    }
     const full = found.item.text || '';
     const cut = truncateUtf8(full, maxBytes);
     return { serverRelativeUrl, text: cut.text, truncated: cut.truncated, sizeBytes: utf8ByteLength(full) };

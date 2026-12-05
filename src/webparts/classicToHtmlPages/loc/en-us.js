@@ -91,6 +91,7 @@
     "CoverageStatement": "This assessment covers only the {0} sites listed below. It does not cover sites outside the configured scope.",
     "CoverageIncomplete": "This scan is incomplete: {0} of {1} sites were not fully scanned. Findings and estimates may understate the work.",
     "CoverageRunNotCompleted": "The scan did not finish, so these results are incomplete.",
+    "CoverageNoSitesScanned": "The scan completed but no sites were scanned. Check the scope and your access; this result says nothing about the tenant's content.",
     "LimitationsHeading": "Known limitations",
     "Status_scanned": "Scanned",
     "Status_partial": "Partial",

@@ -71,6 +71,8 @@ export class FakeProvider implements ISharePointProvider {
   private readonly baseDir: string;
   /** Inline text overrides by server-relative path (generated content). */
   public readonly fileOverrides: Record<string, string> = {};
+  /** F1: when true, behave like a contracts-2.0 provider: a file over maxBytes is not downloaded. */
+  public sizeCheckBeforeDownload: boolean = false;
 
   public constructor(fixture: ISiteFixture, baseDir: string) {
     this.fixture = fixture;
@@ -169,6 +171,9 @@ export class FakeProvider implements ISharePointProvider {
       const rel = this.fixture.files[serverRelativeUrl];
       if (!rel) throw new ProviderError('not-found', 'file not found ' + serverRelativeUrl, { status: 404 });
       text = this.read(rel);
+    }
+    if (this.sizeCheckBeforeDownload && text.length > maxBytes) {
+      return { serverRelativeUrl, text: '', truncated: true, sizeBytes: text.length, notDownloaded: true };
     }
     const truncated = text.length > maxBytes;
     return { serverRelativeUrl, text: truncated ? text.substring(0, maxBytes) : text, truncated, sizeBytes: text.length };

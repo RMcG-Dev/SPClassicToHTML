@@ -263,6 +263,20 @@ describe('LIVE-RUN-COMMANDS.txt', () => {
     expect(liveRunText).toContain("$TestSiteUrl = '{{TEST_SITE_URL}}'");
   });
 
+  it('lists HTML features by name at web and site scope in L-1 1d (F5), without -Identity', () => {
+    const step = liveRunText.slice(liveRunText.indexOf('# 1d'), liveRunText.indexOf('# 1e'));
+    expect(step).toContain("Get-PnPFeature -Scope Web -Connection $site | Where-Object { $_.DisplayName -like '*html*' }");
+    expect(step).toContain("Get-PnPFeature -Scope Site -Connection $site | Where-Object { $_.DisplayName -like '*html*' }");
+    expect(step).toContain('DisplayName may be blank');
+    expect(step).toContain('b35f1374-dbc0-454a-973c-2a0ab62d5afa (UNVERIFIED');
+    expect(step).not.toMatch(/Get-PnPFeature -Identity/);
+  });
+
+  it('says in L-7 7c that the safe domains endpoint may not exist (F5)', () => {
+    const step = liveRunText.slice(liveRunText.indexOf('# 7c'), liveRunText.indexOf('# 7d'));
+    expect(step).toContain('This endpoint may not exist; an error is a valid result - report the error text.');
+  });
+
   it('includes the seed expectations table S1-S9', () => {
     ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9'].forEach((s) => expect(liveRunText).toContain(`| ${s} |`));
   });
