@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/sites/team/SiteAssets/app.js"></script>
+<link rel="stylesheet" href="https://fonts.fabrikam.example/css">
+<script type="application/json" class="ka-lib-manifest">["chart.js", "mermaid"]</script>
+<script type="application/json" class="ka-livedata-manifest">[{"kind":"list","spItemUrl":"list:https://contoso.sharepoint.com/sites/team/abc","webUrl":"https://contoso.sharepoint.com/sites/team","listId":"abc","select":["Title"]},{"spItemUrl":"https://contoso.sharepoint.com/_api/v2.0/drives/d/items/i","fileName":"data.csv"}]</script>
+</head>
+<body>
+<h1>Dashboard</h1>
+<script>
+fetch('https://api.fabrikam.example/data').then(function (r) { return r.json(); });
+localStorage.setItem('k', 'v');
+</script>
+</body>
+</html>
