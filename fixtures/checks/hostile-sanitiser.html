@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="refresh" content="0; url=https://evil.example/">
+<meta http-equiv="Content-Security-Policy" content="script-src *">
+<meta http-equiv="set-cookie" content="a=b">
+<base href="https://evil.example/">
+<link rel="stylesheet" href="https://evil.example/a.css">
+<link rel="import" href="https://evil.example/x.html">
+<link rel="preload" as="script" href="https://evil.example/p.js">
+<link rel="prefetch" href="https://evil.example/q">
+<title>Hostile corpus</title>
+<script>alert(1)</script>
+<script type="module">import 'https://evil.example/m.js'</script>
+<script type="text/babel">alert(2)</script>
+<script type="application/json" class="ka-lib-manifest">["chart.js"]</script>
+<script src="https://evil.example/s.js"></script>
+<SCRIPT>alert(3)</SCRIPT>
+<style>
+@import url("https://evil.example/i.css");
+@import 'https://evil.example/j.css';
+body { background: url(https://evil.example/bg.png); }
+.e { width: expression(alert(4)); behavior: url(x.htc); -moz-binding: url(x.xml#b); }
+.u { background: \75 rl(https://evil.example/esc.png); }
+.f { background-image: image-set("https://evil.example/is.png" 1x); }
+.ok { background: url("data:image/png;base64,iVBORw0KGgo="); }
+.close { content: "\3c /style><script>alert(5)<\/script>"; }
+</style>
+</head>
+<body onload="alert(6)">
+<noscript><p title="</noscript><img src=x onerror=alert(7)>"></p></noscript>
+<img src="https://evil.example/pic.png" alt="Product photo" onerror="alert(8)">
+<img src="x" srcset="https://evil.example/a.png 1x, https://evil.example/b.png 2x" alt="srcset image">
+<img src=x OnError=alert(9) alt="mixed case handler">
+<a href="javascript:alert(10)">plain</a>
+<a href="JaVaScRiPt:alert(11)">case</a>
+<a href="  javascript:alert(12)">leading space</a>
+<a href="java&#x09;script:alert(13)">entity tab</a>
+<a href="&#106;&#97;&#118;&#97;&#115;&#99;&#114;&#105;&#112;&#116;&#58;alert(14)">entity encoded</a>
+<a href="jav&#x0A;ascript:alert(15)">entity newline</a>
+<a href="vbscript:msgbox(16)">vb</a>
+<a href="data:text/html;base64,PHNjcmlwdD5hbGVydCgxNyk8L3NjcmlwdD4=">data html</a>
+<a href="https://contoso.sharepoint.com/sites/x">external link</a>
+<a href="#top">fragment</a>
+<iframe src="https://evil.example/f"></iframe>
+<iframe srcdoc="<script>alert(18)</script>"></iframe>
+<frameset><frame src="https://evil.example/fr"></frameset>
+<object data="https://evil.example/o.swf"><param name="x" value="y"></object>
+<embed src="https://evil.example/e.swf">
+<applet code="A.class"></applet>
+<form action="https://evil.example/post" method="post"><label>Name <input name="n"></label>
+<button formaction="javascript:alert(19)">Go</button></form>
+<svg><script>alert(20)</script><use href="https://evil.example/s.svg#x"></use><use href="#local"></use>
+<a xlink:href="javascript:alert(21)"><text>svg link</text></a>
+<animate attributeName="href" to="javascript:alert(22)"/>
+<set attributeName="onmouseover" to="alert(23)"/>
+<image href="https://evil.example/i.png"/></svg>
+<math><mtext><table><mglyph><style><img src=x onerror=alert(24)></style></mglyph></table></mtext></math>
+<video poster="https://evil.example/p.png" src="https://evil.example/v.mp4"><source src="https://evil.example/v.webm"></video>
+<div style="background:url(https://evil.example/d.png); color: red" onclick="alert(25)">styled</div>
+<div style="background-image:url('javascript:alert(26)')">js css</div>
+<table background="https://evil.example/t.png"><tr><td>bg table</td></tr></table>
+<p>Placeholder in text: __C2H_NONCE__</p>
+<p title="__C2H_NONCE__" nonce="abc">placeholder attr</p>
+<!-- a comment <script>alert(27)</script> -->
+<template><script>alert(28)</script><img src=x onerror=alert(29)></template>
+<xmp><script>alert(30)</script></xmp>
+<noembed><img src=x onerror=alert(31)></noembed>
+<input type="image" src="https://evil.example/btn.png" alt="Search">
+<details open ontoggle="alert(32)"><summary>t</summary></details>
+</body>
+</html>
