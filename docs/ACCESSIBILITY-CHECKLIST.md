@@ -1,0 +1,144 @@
+# ACCESSIBILITY-CHECKLIST — Convert and HTML Toolkit tabs (WCAG 2.2 AA)
+
+A manual keyboard and screen-reader checklist for the **Convert** tab, the **Convert mode** section of the **Settings** tab, and the **HTML Toolkit** tab of the Classic to HTML Pages web part. It complements the automated UI tests (`tests/ui-convert`, `tests/ui-toolkit`, `tests/ui`), which cover structure and labels but cannot judge real assistive-technology behaviour inside SharePoint.
+
+Every item names the component it is based on (files under `src/ui/…`) and the WCAG 2.2 success criterion. Labels in **bold** are quoted from `src/webparts/classicToHtmlPages/loc/en-us.js`. Items marked **Watch** point at something noticed while reading the code that may fail or be borderline; please test those carefully and record what you find.
+
+**Result column:** write **Pass**, **Fail** or **Not tested**, with a short note (browser, assistive technology, build). Leave it blank until tested.
+
+---
+
+## 1. Test set-up
+
+### 1.1 Where to test
+
+1. **Demo data first (no writes).** On a page with the web part, set **Data source** to **Demo data (fictitious contoso data; no tenant is contacted)**. In demo mode the whole Convert flow runs against an in-memory write provider, so every screen (dry run, progress, results, downloads, rollback, dialog) can be tested without creating anything in SharePoint.
+2. **Then one pass on the seed site** (LIVE-RUN-COMMANDS L-13d, L-14, L-15) with **Data source** = **Live (this tenant, read-only)**, to confirm behaviour inside the real SharePoint page (suite bar, page chrome, Content Security Policy).
+3. Run **Start scan** first: the Convert plan and the Toolkit’s Site Pages file list need an assessment in the same browser tab. To reach the **Convert** tab, open **Settings**, enter an allow-list, switch **Convert mode (this browser session only)** on and confirm the typed URL.
+
+### 1.2 Tools
+
+| Combination | Version to record | Notes |
+|---|---|---|
+| NVDA + Chrome | NVDA `<version>`, Chrome `<version>` | Primary screen-reader pass. Browse mode (NVDA+Space toggles focus mode). |
+| NVDA + Edge | NVDA `<version>`, Edge `<version>` | Repeat the Convert flow and the rollback dialog. |
+| Narrator + Edge | Windows `<build>` | Scan mode (Caps Lock+Space). Repeat live regions, dialog and errors. |
+| Keyboard only (no AT) | Edge and Chrome | Focus visible, order, traps. |
+| Windows contrast themes | “Aquatic” and “Desert” (Settings > Accessibility > Contrast themes) | Forced colours. |
+| Reduced motion | Settings > Accessibility > Visual effects > Animation effects: Off | `prefers-reduced-motion: reduce`. |
+| Zoom and reflow | Browser zoom 200 %; 400 % at 1280 px wide (equals 320 CSS px) | Or DevTools device toolbar at 320 × 640. |
+| Target size | DevTools element inspector | Measure interactive targets. |
+
+### 1.3 Useful keys
+
+Tab / Shift+Tab (move focus), Enter / Space (activate), arrow keys (within a tab list, radio group or dropdown), Escape (close dialog or menu). NVDA: H / Shift+H (headings), T (tables), Ctrl+Alt+arrows (table cells), F (form fields), B (buttons), NVDA+F7 (elements list). Narrator: Caps Lock+F5/F6 (headings), Caps Lock+F7 (links), T (tables in scan mode).
+
+---
+
+## 2. General (both tabs)
+
+| ID | Check (WCAG 2.2) | Component | How to test | Expected | Result |
+|---|---|---|---|---|---|
+| G-01 | Tab list is keyboard operable (2.1.1, 4.1.2) | `src/ui/components/Dashboard.tsx` (Fluent `Pivot`, `aria-label` **Assessment sections**) | Tab into the tab list; use arrow keys and Enter. | Each tab (**Assessment** … **HTML Toolkit**, **Convert**, **Settings**) is announced as a tab with its name and selected state; the panel content changes. | |
+| G-02 | New tab appears without warning (4.1.3, 3.2.2) — **Watch** | `Dashboard.tsx` (the **Convert** tab is rendered only once Convert mode is confirmed) | Confirm Convert mode in **Settings**, then listen. | Note whether anything tells a screen-reader user that a **Convert** tab is now available (the status text **Convert mode is on for this browser session…** is shown, but no live announcement is made). Record as a finding if users would not discover the tab. | |
+| G-03 | Headings form a usable outline (1.3.1, 2.4.6) — **Watch** | `ConvertTab.tsx` (h3 **Convert**, h4 **1. Plan waves** … **7. Roll back this wave**); `ToolkitTab.tsx` (h3), `ThemePanel.tsx` and `TemplatePanel.tsx` (h5 directly under h3) | NVDA+F7 > Headings. | Headings are in a logical order. In the Toolkit, **Palette**, **Page details**, **Generated page** jump from level 3 to level 5; record whether this is confusing. | |
+| G-04 | Focus is always visible (2.4.7) | All Fluent buttons, checkboxes, toggles, text fields; native file input in `CheckPanel.tsx` | Tab through each tab in the default theme, a dark SharePoint theme and a contrast theme. | A clear focus indicator on every control, including the native **HTML file (.html or .htm)** input and the scrollable preview region. | |
+| G-05 | Focus not obscured (2.4.11) | Whole web part on a SharePoint page | Tab through long sections with the page scrolled; check with the page in view mode and in edit mode (command bar visible). | The focused control is never fully hidden by the suite bar, the page command bar, sticky headers or the Fluent dialog overlay. | |
+| G-06 | Reduced motion (2.3.3 is AAA; 2.2.2 for moving content) | Fluent `Spinner` (**Preparing the dry run (reading only)...**, **Working...**, **Loading...**), `ProgressIndicator` (`ConvertTab.tsx`) | Turn animation effects off; run a dry run and a wave. | Note whether the spinners and progress bar still animate. Our stylesheet (`Dashboard.module.scss`) adds no motion of its own and no reduced-motion rule; nothing should flash or move for more than 5 seconds without a way to stop it (waves can be paused). | |
+| G-07 | Forced colours / high contrast (1.4.11, 1.4.3) | `Dashboard.module.scss` (borders use theme tokens), `ThemePanel.tsx` swatches | Switch to a contrast theme and look at every section. | Text, borders, focus, table lines, the **CALIBRATE** badge border and the status bars remain visible. Colour swatches may lose their fill (forced colours overrides background colours); the hex value printed next to each swatch must still be readable. | |
+| G-08 | Zoom 200 % (1.4.4) | All | Zoom to 200 %. | No text is cut off or overlaps; all controls usable. | |
+| G-09 | Reflow at 320 CSS px (1.4.10) — **Watch** | `Dashboard.module.scss` (`.tableWrap` with `overflow-x: auto`, `.table` `min-width: 480px`; `.controls` wrap; `.urlText` `word-break: break-all`) | 400 % zoom at 1280 px, or 320 px wide viewport. | Only data tables scroll horizontally (allowed for tables); everything else reflows to one column. Long URLs wrap. Check the progress description under the progress bar (the source page URL) also wraps. | |
+| G-10 | Scrollable tables reachable by keyboard (2.1.1) — **Watch** | `.tableWrap` containers in `ConvertTab.tsx`, `ResultsTable.tsx`, `RollbackPanel.tsx`, `TemplatePanel.tsx`, `CheckReportView.tsx` | At 320 px, Tab to a table and try to scroll it with arrow keys. | The hidden columns can be reached by keyboard (current Chrome and Edge make scroll containers focusable; the wrappers have no `tabindex` of their own). Record the browser behaviour. | |
+| G-11 | Target size minimum (2.5.8) | `.controls button { min-height: 32px }`, Pivot links `minHeight: 44`, Fluent checkboxes and toggles | Measure targets. | Every target is at least 24 × 24 CSS px, or has enough spacing. Checkbox boxes are small but their labels are clickable; confirm. | |
+| G-12 | Tables have captions and header cells (1.3.1) | `ConvertTab.tsx` (**Planned waves ({0})**), `ResultsTable.tsx` (**5. Results**, **Reconciliation checks**), `RollbackPanel.tsx` (**Rollback preview**, **Rollback results**), `ScriptRoutesPanel.tsx` (visually hidden caption **Script routes**), `TemplatePanel.tsx` (**Colour contrast against WCAG 2.2 AA**), `CheckReportView.tsx` (**Findings by category and severity ({0} in total)**, row headers per category) | NVDA: T to the table, Ctrl+Alt+arrows through cells. | Caption read on entry; column headers (and row headers in the check summary) announced when moving between cells. | |
+| G-13 | Text only, no injected markup (4.1.1 / security) | `UrlText` in `src/ui/components/StatusLabels.tsx`; all tenant strings rendered as React text | Use a seed page with an odd title (S-items) and listen. | Titles and URLs are read as plain text; nothing is announced as a link that does not work. | |
+
+## 3. Settings — Convert mode (typed URL confirmation)
+
+| ID | Check (WCAG 2.2) | Component | How to test | Expected | Result |
+|---|---|---|---|---|---|
+| S-01 | Section is labelled (1.3.1, 2.4.6) | `src/ui/settings-convert/ConvertModeSettings.tsx` (h4 **Convert mode**, warning bar) | Navigate by heading to **Convert mode**. | Heading read; the warning **Convert mode creates new pages in the sites you list…** is read next. | |
+| S-02 | Toggle name and state (4.1.2) — **Watch** | Fluent `Toggle` **Convert mode (this browser session only)**, described by the warning | Tab to the toggle, press Space. | Name, role (switch) and state are announced. Note: while the confirmation is pending the toggle shows **On** although Convert mode is still off (the status line says **Convert mode is off. Nothing can be created.**). Record whether this misleads a screen-reader user. | |
+| S-03 | Confirmation group and instructions (1.3.1, 3.3.2) | `role="group"` **Confirm Convert mode**; text **To switch Convert mode on, type this site collection URL exactly:** plus the URL | After switching on, Tab into the group. | Group name read; the text field **Target site collection URL** announces its description (the expected URL and the warning, via `aria-describedby`). | |
+| S-04 | Typed confirmation by keyboard (2.1.1) | `TextField` with Enter handler; **Confirm** and **Cancel** buttons | Type the URL, press Enter. Then repeat with **Confirm**. Also try **Cancel**. | Enter confirms when the text matches. **Confirm** stays disabled until it matches (a disabled button may be skipped by Tab; check the user can tell why). **Cancel** clears the field and leaves Convert mode off. | |
+| S-05 | Error identification (3.3.1, 4.1.3) | `errorMessage` **The URL you typed does not match. Convert mode stays off.** | Type a wrong URL and press Enter. | The error is shown next to the field and announced; focus stays in the field; nothing else changes. | |
+| S-06 | Status after confirming (4.1.3) | **Convert mode is on for this browser session. It switches off when the page is reloaded.** and **Confirmed site collection:** | Confirm successfully. | Note whether the new status is announced without moving focus (it is a plain paragraph, not a live region). | |
+| S-07 | No-target message (3.3.1) | `MessageBar` **Add at least one valid site collection to the target allow-list first.** | Only reachable when the web part has no hosting site collection URL (rare); skip if not reproducible. | Message announced; no confirmation field. | |
+| S-08 | Allow-list field and errors (3.3.1, 3.3.3, 4.1.3) | `TextField` **Target allow-list (one site URL per line, inside this site collection)**, help text, `role="alert"` error list (**Line {0}: …**), count **{0} of {1} site collections listed.** | Type an `http://` URL, a URL with `?x=1`, a duplicate and a URL outside the site collection. | Each error is announced once (alert), names the line and how to fix it (**must start with https://**, **remove the query string or fragment**, **listed more than once**, **outside the site collection…**); `aria-invalid` is set; the count updates. Check NVDA does not re-announce the whole list on every keystroke in a disturbing way. | |
+| S-09 | Wave size field (3.3.1, 3.3.2) | Number `TextField` **Wave size (pages per wave)**, help **A whole number from 1 to 50. Default 10.**, error **Enter a whole number from 1 to 50.** | Type 0, then 60, then leave the field. | Error shown and announced while invalid; on leaving the field the value is clamped and the error clears. | |
+| S-10 | Publish toggle (4.1.2) | `Toggle` **Publish created pages** (**On - pages are published** / **Off - pages stay as drafts for review**) | Tab and Space. | Name and state announced. | |
+
+## 4. Convert tab
+
+| ID | Check (WCAG 2.2) | Component | How to test | Expected | Result |
+|---|---|---|---|---|---|
+| C-01 | Tab order follows the workflow (2.4.3) | `src/ui/convert/ConvertTab.tsx` | Tab from the top of the tab to the end. | Order: error bar (if any) → **Site collections** checkboxes → **Dispositions to convert** → **Plan waves** → wave table buttons → dry run → progress controls → results → downloads → rollback, then **Script routes** (`ScriptRoutesPanel.tsx`). | |
+| C-02 | Fieldsets and disabled options explained (1.3.1, 3.3.2) | `fieldset`/`legend` **Site collections**, **Dispositions to convert**; disabled checkboxes with `aria-describedby` reasons (**Not converted here: …**) | Tab or browse through both groups. | Legends read; each disabled disposition announces its reason. | |
+| C-03 | Wave table and per-row buttons (2.4.6, 4.1.2) | Waves table; **Prepare dry run** (`aria-label` **Prepare dry run for wave {0}**), **Show** (`aria-label` **Show wave {0}**); current row `aria-current` | Tab through the row buttons. | Each button names its wave. Note whether the current wave row is announced as current. | |
+| C-04 | Disabled buttons explain why (3.3.2) — **Watch** | **Prepare dry run** disabled by the manifest gate; bar **Download the rollback manifest for wave {0} (in its Downloads section) before preparing or running another wave.** | Finish a wave without downloading the manifest; try to prepare the next. | The reason is discoverable near the disabled button. The bar is not linked to the button programmatically; record whether a screen-reader user finds it. | |
+| C-05 | Busy state announced (4.1.3) | `Spinner` **Preparing the dry run (reading only)...** | Select **Prepare dry run**. | The spinner label is announced (Fluent spinners are polite live regions by default) and focus is not lost. | |
+| C-06 | Dry-run review structure (1.3.1) | `DiffReview.tsx`: h4 **3. Review the dry run**, totals **Create: {0}. Skip: {1}. Refuse: {2}.**, one list item per page with h5 **Page {0}: {1}** and a description list (**Action**, **Original page**, **New page**, **Sections**, **Mapped web parts**, **Items without an automatic mapping**, **Notes**) | Browse with H, L (lists) and arrows. | Each page card is navigable by heading; terms and values are read in pairs. | |
+| C-07 | Review tick gates approval (3.3.4, 3.3.2) — **Watch** | Checkbox **I have reviewed this dry run**; **Approve and run** disabled until ticked; hint **Tick "I have reviewed this dry run" to enable Approve and run.** | Tab to **Approve and run** before ticking. | The disabled button and the hint are both discoverable. The hint is a separate paragraph, not linked with `aria-describedby`; record whether that is enough. | |
+| C-08 | Wave progress live region (4.1.3) | Persistent `role="status"` `aria-live="polite"` `aria-atomic="true"` region (visually hidden) with **Starting the wave...**, **Converting page {0} of {1}**, **Paused after {0} of {1} pages**, **Wave {0} finished: {1}**; visible `ProgressIndicator` **Conversion progress** | Run a wave of several pages with NVDA, then Narrator. Do not move focus. | Progress is announced politely without moving focus; the finish message is announced. Check it is not so chatty that it drowns other speech on a 10-page wave. | |
+| C-09 | Pause, resume, cancel by keyboard (2.1.1, 2.2.2) | `role="group"` **Wave controls**: **Pause**, **Resume**, **Cancel wave** | During a run, Tab to the group and use each button. | Buttons reachable and announced with state (enabled or disabled); pausing is announced via the live region. | |
+| C-10 | Messages during a run (4.1.3) | Message list (**Information: …**, **Warning: …**, **Error: …**) | Cause a throttle or a refusal (demo data: target outside the allow-list). | Messages are visible as text with their level in words (not colour alone). Note whether they are announced. | |
+| C-11 | Error bar (3.3.1, 4.1.3) | `MessageBar` error with dismiss (**Something went wrong…**) | Force an error (for example plan with no assessment). | Error announced; the dismiss button has an accessible name; focus is not lost when it is dismissed. | |
+| C-12 | Results table expanders (4.1.2, 2.4.6) — **Watch** | `ResultsTable.tsx`: **Show checks** / **Hide checks** with `aria-expanded` and `aria-controls` | Tab to the expander in two different rows. | Expanded state announced. Every row’s button is named **Show checks** without the page name; record whether the row context (the cells before it) is enough in NVDA table navigation. | |
+| C-13 | Downloads and the required manifest (3.3.2, 4.1.3) | `DownloadsPanel.tsx`: bar **Download the rollback manifest now; it is required to undo this wave.** then **Rollback manifest downloaded. Keep it in-tenant with the other run files.**; buttons **Download rollback manifest ({0})**, **Download {0}** | Download the manifest by keyboard. | Each button names its file; the bar change is perceivable (record whether it is announced). | |
+| C-14 | Rollback preview (1.3.1) | `RollbackPanel.tsx`: **Preview rollback**, table **Rollback preview** (**New page**, **Action**, **Reason**) with **Recycle** / **Manual action needed** | Preview after editing one created page (demo data or seed site). | Action is given in words (not colour); the reason is read with each row. | |
+| C-15 | Confirmation dialog (2.1.2, 2.4.3, 3.3.4) | Fluent `Dialog` (blocking) **Recycle these pages?**, subtext **These {0} page(s) will be moved to the site recycle bin. They can be restored from there.**, list of pages, **Recycle** and **Cancel** | Open with **Recycle {0} page(s)**. Tab around; press Escape; reopen and confirm. | Focus moves into the dialog; title and text are announced; Tab stays inside the dialog; Escape or **Cancel** closes it and focus returns to the **Recycle {0} page(s)** button (record where focus actually lands); **Recycle** performs the action. | |
+| C-16 | Rollback busy and results (4.1.3, 1.3.1) | `Spinner` **Working...**; table **Rollback results** (**New page**, **Outcome**, **Reason**) | Confirm a rollback. | Busy state perceivable; results table reachable; outcomes in words. | |
+| C-17 | Script routes buttons (2.4.6) — **Watch** | `ScriptRoutesPanel.tsx`: **Generate starter .html**, **Generate SPFx scaffold** in each row | Tab through the routes table. | Buttons repeat the same name in every row without the item name; record whether NVDA table navigation gives enough context. | |
+| C-18 | Starter upload form (3.3.2, 1.3.1) | `ScriptRoutesPanel.tsx`: **Target site (must be in the allow-list)**, checkboxes **I have reviewed this exact file and approve uploading it**, **I have checked that 'Allow HTML files' is on for this site's Site Pages library**, **Upload to Site Pages**; error `role="alert"` | Generate a starter, then Tab through. Do not upload on a live site unless L-15b allows it. | Labels read; error announced; the disabled upload button’s requirement is discoverable. | |
+
+## 5. HTML Toolkit tab
+
+| ID | Check (WCAG 2.2) | Component | How to test | Expected | Result |
+|---|---|---|---|---|---|
+| T-01 | Sections labelled by headings (1.3.1) | `src/ui/toolkit/ToolkitTab.tsx`: h3 **Site theme**, **Page templates**, **Check an HTML page**, **Upload to Site Pages** (`aria-labelledby`) | H through the tab. | Four regions with their headings. | |
+| T-02 | Site URL and Read theme (3.3.1, 4.1.3) | `TextField` **Site URL** (error **Enter an address that starts with https://.**); button **Read theme** / **Reading theme...**; error **The theme could not be read: {0}** | Type an `http://` URL; then a valid URL and read the theme. | Error announced; button disabled while invalid; busy text change perceivable; theme error announced. | |
+| T-03 | Swatches have text alternatives (1.1.1, 1.4.1) | `ThemePanel.tsx`: each swatch `role="img"` with `aria-label` **{slot}: {hex}**, plus visible hex text; 1 px outline | Browse the **Palette** and **Semantic colours** lists. | Each colour is announced by name and value (not just shown as colour). Note whether the duplicate (image label and visible text) is noisy. | |
+| T-04 | Template choice (4.1.2) | `TemplatePanel.tsx`: `ChoiceGroup` **Template** with **Landing page**, **Article**, **Card gallery**, **Key figures** (names come from the engine, `generateHtmlTemplate.ts`) | Arrow keys in the radio group. | Group label and each option announced with position and selection. | |
+| T-05 | Form fields, required and counters (3.3.2, 1.3.1) | **Page details** form: field labels from the template (**Page title** etc.), **(required)** marker, counter **{0} of {1} characters** as description | Tab through. | Each field announces its label, required state and counter. | |
+| T-06 | Repeating items: add, remove and focus (2.4.3, 3.3.2) | Item groups `role="group"` **{kind} {n}** (for example **KPI 1**), **Add {kind}**, **Remove {kind} {n}**; new item focuses its first field; **The maximum number of items has been reached. Remove one to add another.** | Add two items, remove the first, add up to the maximum. | After **Add**, focus moves to the new item’s first field. After **Remove**, record where focus goes (it should not be lost to the top of the page). The maximum message is perceivable. | |
+| T-07 | Validation on Generate (3.3.1, 3.3.3, 4.1.3) | Field `errorMessage` (**This field is required.**, **Use {0} characters or fewer (currently {1}).**, link rule), list error `role="alert"`, summary `role="alert"` **{0} field(s) need attention.**, bar **Please correct the highlighted fields, then generate again.** | Submit an empty form with **Generate**. | Errors announced; each field identifies its error; the user can find the first invalid field. Record whether focus moves to it (it does not by design; the count is announced instead). | |
+| T-08 | Generated output (1.3.1, 4.1.3) | `GeneratedView` in `TemplatePanel.tsx`: **Generated page**, **File name: {0}**, **Notes from the generator:**, contrast table with **Pass** / **Fail** in words | Generate a template. | Result section reachable; contrast results given in words. Note whether the arrival of the result is announced. | |
+| T-09 | Preview region (2.1.1, 2.1.2, 4.1.2) | `SandboxFrame.tsx` `SandboxPreview`: `role="region"` `tabIndex=0` `aria-label` **Preview of {file}**, iframe `title` the same; note **Preview with scripts disabled. Links and forms in the preview do not work.** | Tab into the preview, scroll it with arrows, Tab out. | Region and frame are named; keyboard can scroll the preview and leave it (no trap). | |
+| T-10 | Hidden audit frame stays hidden (1.3.1, 2.4.3) | `createSandboxAxeRunner` in `SandboxFrame.tsx`: off-screen frame with `aria-hidden="true"`, `tabindex=-1`, title **Accessibility audit (hidden)** | Run a check, then Tab through the whole page and use NVDA+F7 frames/landmarks. | Focus never lands in the audit frame; screen readers do not list it. | |
+| T-11 | Download buttons (2.4.6) | **Download .html**; error **The download could not be created: {0}** | Activate by keyboard. | Named button; error announced if shown. | |
+| T-12 | Check source choice and file picker (1.3.1, 3.3.2) | `CheckPanel.tsx`: `ChoiceGroup` **Page to check** (**An HTML file in a site's Site Pages library** / **A file on this computer**); **Site URL**, **List HTML files**, `Dropdown` **HTML file**, **Check this file**; native file input with `<label>` **HTML file (.html or .htm)** and note **Files up to {0} can be checked…** | Use both sources by keyboard. | All controls labelled; the native file button is reachable and announces its label; the dropdown opens with Enter/Alt+Down and closes with Escape. | |
+| T-13 | Check errors (3.3.1, 4.1.3) | **This file is larger than {0} and cannot be checked.**, **No HTML files were found in this site's Site Pages library.**, **The check could not be completed: {0}**, **Only the first part of this file could be read…** | Pick a file over 10 MB; list an empty site. | Messages announced and associated with the action. | |
+| T-14 | Busy status (4.1.3) — **Watch** | `CheckPanel.tsx` `<p role="status">` **Working...** rendered only while busy | Run a check with NVDA and Narrator. | Record whether **Working...** is announced (status regions added to the page together with their text are sometimes not announced). | |
+| T-15 | Check report structure (1.3.1, 2.4.6) | `CheckReportView.tsx`: h4 **Check report**, h5 **What was checked**, limitations list (**Dynamic content was not evaluated…**), h5 **Summary** (table with row headers **Accessibility**, **Brand**, **Sandbox compatibility**), h5 **Findings**, h6 per category **{category} ({n})**, each finding with **Element**, **Line**, **Snippet**, **How to fix:**, **WCAG success criteria: {0}**, **Found by: {0}** | Browse by headings and lists. | Logical structure; severity in words; snippets read as text. Note: the summary table has no **Critical** column; critical findings are counted as **High** by design. | |
+| T-16 | Audit status in words (1.4.1, 4.1.3) | **Ran (version {0}): {1} violation(s), {2} item(s) needing review.** or **Did not run: {0}. Only the static checks are included.** | Run a check on the seed site (live) and in the workbench. | The status is readable text. If **Did not run** appears on the live site, record the reason (FINDINGS F-13a, UNVERIFIED). | |
+| T-17 | Report downloads and keep-in-tenant note (2.4.6) | **Download report (HTML)**, **Download report (JSON)**, **Keep in-tenant: downloads may contain page addresses and content from your tenant.** | Activate by keyboard. | Buttons named; note read. | |
+| T-18 | Upload section without Convert mode (3.3.2) | `MessageBar` **Uploading needs Convert mode (Settings). Generating, previewing, checking and downloading work without it.** | Open the tab with Convert mode off. | Message read in the **Upload to Site Pages** region. | |
+| T-19 | Upload form with Convert mode (3.3.2, 3.3.4, 4.1.3) — **Watch** | `src/ui/toolkit-publish/UploadToSitePages.tsx`: **Target site URL**, **Check Site Pages settings**, status bars (**'Allow HTML files' is off…**, **…is on…**, **…cannot be read…**), checkbox **I have checked that 'Allow HTML files' is on for this site's Site Pages library**, file details (**File name**, **Size**, **Content hash**), checkbox **Approve this exact file**, **Upload** / **Uploading...**, requirement text **To upload: approve this exact file, and confirm the 'Allow HTML files' setting where it cannot be read.**, result `role="status"` **The file was uploaded.** | With demo data, generate a template, switch Convert mode on, and go through the upload. | Labels and requirement text are discoverable before the disabled **Upload** button; the result is announced (it is a status region rendered with its text, see T-14); **The file changed after it was approved. Please review and approve it again.** is announced if shown. | |
+
+## 6. Screen-reader walkthroughs
+
+Run each script once with NVDA + Chrome and once with Narrator + Edge. Record anything not announced, announced twice, or announced out of order.
+
+**Walkthrough A — switch Convert on and run one wave (demo data).**
+1. Open **Settings**. Navigate by heading to **Convert mode**. Fill the allow-list. Switch the toggle on, type the URL, press Enter. (S-01 to S-06, S-08)
+2. Find and open the **Convert** tab. (G-02)
+3. Tick dispositions, **Plan waves**, **Prepare dry run** for wave 1. (C-02, C-03, C-05)
+4. Read one dry-run card; tick **I have reviewed this dry run**; **Approve and run**. (C-06, C-07)
+5. Without moving focus, listen to the progress; **Pause** and **Resume** once. (C-08, C-09)
+6. Open **Show checks** on one result; download the manifest. (C-12, C-13)
+7. **Preview rollback**, **Recycle {n} page(s)**, Escape, reopen, **Recycle**. (C-14 to C-16)
+
+**Walkthrough B — template and check (demo data, then seed site).**
+1. **HTML Toolkit**: **Read theme**; listen to two swatches. (T-02, T-03)
+2. Choose **Key figures**; submit empty; fix errors; add and remove a KPI; **Generate**. (T-04 to T-08)
+3. Tab into and out of the preview. (T-09)
+4. **Download .html**; check it with **A file on this computer**. (T-11, T-12, T-14)
+5. Read the report by headings; download the HTML report. (T-15 to T-17)
+
+## 7. Sign-off
+
+| Tester | Date | Build (package version) | Browsers and AT | Overall result | Issues raised |
+|---|---|---|---|---|---|
+| | | | | | |
+
+Record failures as BACKLOG.md items (or issues) with the check ID, the component file, the browser and assistive technology, and what was heard or seen.
