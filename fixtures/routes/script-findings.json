@@ -1,0 +1,405 @@
+{
+  "static": {
+    "kind": "script-customisation",
+    "id": "script-customisation:r0000001",
+    "location": {
+      "siteUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "webUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "pageUrl": "https://contoso.sharepoint.com/sites/Routes/SitePages/Welcome-Banner.aspx",
+      "serverRelativeUrl": "/sites/Routes/SitePages/Welcome-Banner.aspx"
+    },
+    "carrier": "ScriptEditorWebPart",
+    "pageFindingId": "classic-page:r0000001",
+    "webPartTitle": "Script Editor",
+    "scriptLength": 420,
+    "profile": {
+      "kind": "static-presentational",
+      "signals": [
+        {
+          "ruleId": "SCR-STATIC",
+          "text": "Changes only the page display; no data calls were found."
+        }
+      ],
+      "thirdPartyLibraries": [],
+      "externalHosts": [],
+      "sharePointDataScope": "none"
+    },
+    "dependencies": [],
+    "notes": []
+  },
+  "lists-only": {
+    "kind": "script-customisation",
+    "id": "script-customisation:r0000002",
+    "location": {
+      "siteUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "webUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "pageUrl": "https://contoso.sharepoint.com/sites/Routes/SitePages/Team-Tasks.aspx",
+      "serverRelativeUrl": "/sites/Routes/SitePages/Team-Tasks.aspx"
+    },
+    "carrier": "ScriptEditorWebPart",
+    "pageFindingId": "classic-page:r0000002",
+    "webPartTitle": "Script Editor",
+    "scriptLength": 420,
+    "profile": {
+      "kind": "sharepoint-data",
+      "signals": [
+        {
+          "ruleId": "SCR-SP-LISTS",
+          "text": "Reads SharePoint list data from list 'Team Tasks'."
+        }
+      ],
+      "thirdPartyLibraries": [],
+      "externalHosts": [],
+      "sharePointDataScope": "lists-only",
+      "usesListsOrExcelOnly": true
+    },
+    "dependencies": [
+      {
+        "kind": "fetch",
+        "reference": "https://contoso.sharepoint.com/sites/Routes/_api/web/lists/getbytitle('Team Tasks')/items",
+        "resolvedUrl": "https://contoso.sharepoint.com/sites/Routes/_api/web/lists/getbytitle('Team Tasks')/items",
+        "host": "contoso.sharepoint.com",
+        "originClass": "same-tenant",
+        "sandboxIncompatible": false,
+        "needsAllowList": false,
+        "reason": {
+          "ruleId": "DEP",
+          "text": "Dependency"
+        }
+      }
+    ],
+    "notes": []
+  },
+  "broader-rest": {
+    "kind": "script-customisation",
+    "id": "script-customisation:r0000003",
+    "location": {
+      "siteUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "webUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "pageUrl": "https://contoso.sharepoint.com/sites/Routes/SitePages/People-Directory.aspx",
+      "serverRelativeUrl": "/sites/Routes/SitePages/People-Directory.aspx"
+    },
+    "carrier": "ScriptEditorWebPart",
+    "pageFindingId": "classic-page:r0000003",
+    "webPartTitle": "Script Editor",
+    "scriptLength": 420,
+    "profile": {
+      "kind": "sharepoint-data",
+      "signals": [
+        {
+          "ruleId": "SCR-SP-REST-BROADER",
+          "text": "Calls SharePoint REST beyond list data (search)."
+        }
+      ],
+      "thirdPartyLibraries": [],
+      "externalHosts": [],
+      "sharePointDataScope": "broader-rest",
+      "usesListsOrExcelOnly": false
+    },
+    "dependencies": [
+      {
+        "kind": "fetch",
+        "reference": "https://contoso.sharepoint.com/sites/Routes/_api/search/query?querytext='*'",
+        "resolvedUrl": "https://contoso.sharepoint.com/sites/Routes/_api/search/query?querytext='*'",
+        "host": "contoso.sharepoint.com",
+        "originClass": "same-tenant",
+        "sandboxIncompatible": false,
+        "needsAllowList": false,
+        "reason": {
+          "ruleId": "DEP",
+          "text": "Dependency"
+        }
+      }
+    ],
+    "notes": []
+  },
+  "csom": {
+    "kind": "script-customisation",
+    "id": "script-customisation:r0000004",
+    "location": {
+      "siteUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "webUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "pageUrl": "https://contoso.sharepoint.com/sites/Routes/SitePages/Site-Tools.aspx",
+      "serverRelativeUrl": "/sites/Routes/SitePages/Site-Tools.aspx"
+    },
+    "carrier": "ContentEditorInline",
+    "pageFindingId": "classic-page:r0000004",
+    "webPartTitle": "Content Editor",
+    "scriptLength": 420,
+    "profile": {
+      "kind": "sharepoint-data",
+      "signals": [
+        {
+          "ruleId": "SCR-SP-CSOM",
+          "text": "Uses the SharePoint JavaScript object model (CSOM/JSOM)."
+        }
+      ],
+      "thirdPartyLibraries": [],
+      "externalHosts": [],
+      "sharePointDataScope": "csom",
+      "usesListsOrExcelOnly": false
+    },
+    "dependencies": [],
+    "notes": []
+  },
+  "external-service": {
+    "kind": "script-customisation",
+    "id": "script-customisation:r0000005",
+    "location": {
+      "siteUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "webUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "pageUrl": "https://contoso.sharepoint.com/sites/Routes/SitePages/Weather.aspx",
+      "serverRelativeUrl": "/sites/Routes/SitePages/Weather.aspx"
+    },
+    "carrier": "ScriptEditorWebPart",
+    "pageFindingId": "classic-page:r0000005",
+    "webPartTitle": "Script Editor",
+    "scriptLength": 420,
+    "profile": {
+      "kind": "external-service",
+      "signals": [
+        {
+          "ruleId": "SCR-EXT-CALL",
+          "text": "Calls the outside service api.weather.example."
+        }
+      ],
+      "thirdPartyLibraries": [],
+      "externalHosts": [
+        "api.weather.example"
+      ],
+      "sharePointDataScope": "none"
+    },
+    "dependencies": [
+      {
+        "kind": "fetch",
+        "reference": "https://api.weather.example/v1/today",
+        "resolvedUrl": "https://api.weather.example/v1/today",
+        "host": "api.weather.example",
+        "originClass": "blocked-other",
+        "sandboxIncompatible": true,
+        "needsAllowList": false,
+        "reason": {
+          "ruleId": "DEP",
+          "text": "Dependency"
+        }
+      }
+    ],
+    "notes": []
+  },
+  "third-party-library": {
+    "kind": "script-customisation",
+    "id": "script-customisation:r0000006",
+    "location": {
+      "siteUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "webUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "pageUrl": "https://contoso.sharepoint.com/sites/Routes/SitePages/Charts.aspx",
+      "serverRelativeUrl": "/sites/Routes/SitePages/Charts.aspx"
+    },
+    "carrier": "ContentEditorContentLink",
+    "pageFindingId": "classic-page:r0000006",
+    "webPartTitle": "Content Editor",
+    "scriptLength": 420,
+    "profile": {
+      "kind": "third-party-library",
+      "signals": [
+        {
+          "ruleId": "SCR-LIB-EXTERNAL",
+          "text": "Loads the third-party library chart.js from cdn.example.net (a public CDN)."
+        }
+      ],
+      "thirdPartyLibraries": [
+        "chart.js"
+      ],
+      "externalHosts": [
+        "cdn.example.net"
+      ],
+      "sharePointDataScope": "none"
+    },
+    "dependencies": [
+      {
+        "kind": "script",
+        "reference": "https://cdn.example.net/chart.js/4.4.0/chart.umd.min.js",
+        "resolvedUrl": "https://cdn.example.net/chart.js/4.4.0/chart.umd.min.js",
+        "host": "cdn.example.net",
+        "originClass": "blocked-other",
+        "sandboxIncompatible": true,
+        "needsAllowList": false,
+        "reason": {
+          "ruleId": "DEP",
+          "text": "Dependency"
+        },
+        "library": "chart.js"
+      }
+    ],
+    "notes": [],
+    "linkedUrl": "https://contoso.sharepoint.com/sites/Routes/SiteAssets/charts.html"
+  },
+  "unknown": {
+    "kind": "script-customisation",
+    "id": "script-customisation:r0000007",
+    "location": {
+      "siteUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "webUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "pageUrl": "https://contoso.sharepoint.com/sites/Routes/SitePages/Legacy-Tool.aspx",
+      "serverRelativeUrl": "/sites/Routes/SitePages/Legacy-Tool.aspx"
+    },
+    "carrier": "ScriptEditorWebPart",
+    "pageFindingId": "classic-page:r0000007",
+    "webPartTitle": "Script Editor",
+    "scriptLength": 420,
+    "profile": {
+      "kind": "unknown",
+      "signals": [
+        {
+          "ruleId": "SCR-UNKNOWN",
+          "text": "The script is minified or obfuscated."
+        }
+      ],
+      "thirdPartyLibraries": [],
+      "externalHosts": []
+    },
+    "dependencies": [],
+    "notes": []
+  },
+  "hostile": {
+    "kind": "script-customisation",
+    "id": "script-customisation:r00000ff",
+    "location": {
+      "siteUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "webUrl": "https://contoso.sharepoint.com/sites/Routes",
+      "pageUrl": "https://contoso.sharepoint.com/sites/Routes/SitePages/%3C%2Fscript%3E*%2F%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E.aspx",
+      "serverRelativeUrl": "/sites/Routes/SitePages/x.aspx"
+    },
+    "carrier": "ScriptEditorWebPart",
+    "pageFindingId": "classic-page:r00000ff",
+    "webPartTitle": "</script>*/<b>Hostile</b> \"web part\"",
+    "scriptLength": 420,
+    "profile": {
+      "kind": "sharepoint-data",
+      "signals": [
+        {
+          "ruleId": "SCR-SP-LISTS",
+          "text": "<img src=x onerror=alert(1)>"
+        },
+        {
+          "ruleId": "SCR-SP-LISTS",
+          "text": "\"><script>alert(1)</script>"
+        },
+        {
+          "ruleId": "SCR-SP-LISTS",
+          "text": "javascript:alert(1)"
+        },
+        {
+          "ruleId": "SCR-SP-LISTS",
+          "text": "=cmd|' /C calc'!A0"
+        },
+        {
+          "ruleId": "SCR-SP-LISTS",
+          "text": "</script><script>alert(2)</script>"
+        },
+        {
+          "ruleId": "SCR-SP-LISTS",
+          "text": "*/ alert(3); /*"
+        },
+        {
+          "ruleId": "SCR-SP-LISTS",
+          "text": "<!-- --> <svg onload=alert(4)>"
+        },
+        {
+          "ruleId": "SCR-SP-LISTS",
+          "text": "`${alert(5)}`"
+        },
+        {
+          "ruleId": "SCR-SP-LISTS",
+          "text": "\u202eevil.exe"
+        },
+        {
+          "ruleId": "SCR-SP-LISTS",
+          "text": "[link](javascript:alert(6))"
+        },
+        {
+          "ruleId": "SCR-SP-LISTS",
+          "text": "```\n# injected heading"
+        },
+        {
+          "ruleId": "SCR-SP-LISTS",
+          "text": "</style><script>alert(7)</script>"
+        }
+      ],
+      "thirdPartyLibraries": [
+        "<img src=x onerror=alert(1)>",
+        "\"><script>alert(1)</script>",
+        "javascript:alert(1)",
+        "=cmd|' /C calc'!A0"
+      ],
+      "externalHosts": [
+        "</script><script>alert(2)</script>",
+        "*/ alert(3); /*",
+        "<!-- --> <svg onload=alert(4)>",
+        "`${alert(5)}`"
+      ],
+      "sharePointDataScope": "lists-only",
+      "usesListsOrExcelOnly": true
+    },
+    "dependencies": [
+      {
+        "kind": "script",
+        "reference": "<img src=x onerror=alert(1)>",
+        "resolvedUrl": "<img src=x onerror=alert(1)>",
+        "host": "evil.example",
+        "originClass": "blocked-other",
+        "sandboxIncompatible": true,
+        "needsAllowList": false,
+        "reason": {
+          "ruleId": "DEP",
+          "text": "Dependency"
+        },
+        "library": "<img src=x onerror=alert(1)>"
+      },
+      {
+        "kind": "script",
+        "reference": "\"><script>alert(1)</script>",
+        "resolvedUrl": "\"><script>alert(1)</script>",
+        "host": "evil.example",
+        "originClass": "blocked-other",
+        "sandboxIncompatible": true,
+        "needsAllowList": false,
+        "reason": {
+          "ruleId": "DEP",
+          "text": "Dependency"
+        },
+        "library": "\"><script>alert(1)</script>"
+      },
+      {
+        "kind": "script",
+        "reference": "javascript:alert(1)",
+        "resolvedUrl": "javascript:alert(1)",
+        "host": "evil.example",
+        "originClass": "blocked-other",
+        "sandboxIncompatible": true,
+        "needsAllowList": false,
+        "reason": {
+          "ruleId": "DEP",
+          "text": "Dependency"
+        },
+        "library": "javascript:alert(1)"
+      }
+    ],
+    "notes": [],
+    "linkedUrl": "javascript:alert(9)"
+  },
+  "hostileXss": [
+    "<img src=x onerror=alert(1)>",
+    "\"><script>alert(1)</script>",
+    "javascript:alert(1)",
+    "=cmd|' /C calc'!A0",
+    "</script><script>alert(2)</script>",
+    "*/ alert(3); /*",
+    "<!-- --> <svg onload=alert(4)>",
+    "`${alert(5)}`",
+    "\u202eevil.exe",
+    "[link](javascript:alert(6))",
+    "```\n# injected heading",
+    "</style><script>alert(7)</script>"
+  ]
+}

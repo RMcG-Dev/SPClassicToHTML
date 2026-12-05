@@ -1,0 +1,1113 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`generateHtmlStarter builds a safe, valid, deterministic starter for the broader-rest profile 1`] = `
+"<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People-Directory</title>
+<style>
+:root {
+  --c2h-background: #ffffff;
+  --c2h-text: #1f1f1f;
+  --c2h-subtext: #505050;
+  --c2h-link: #0f5ea8;
+  --c2h-focus: #0f5ea8;
+  --c2h-card: #f5f5f5;
+  --c2h-border: #8a8886;
+  --c2h-font-body: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --c2h-font-heading: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --c2h-font-mono: Consolas, 'Courier New', monospace;
+  --c2h-size-body: 16px;
+  --c2h-size-h1: 28px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--c2h-background); color: var(--c2h-text); }
+body { margin: 0; font-family: var(--c2h-font-body); font-size: var(--c2h-size-body); line-height: 1.5; background: var(--c2h-background); color: var(--c2h-text); }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+h1, h2, h3 { font-family: var(--c2h-font-heading); line-height: 1.25; }
+h1 { font-size: var(--c2h-size-h1); margin: 0 0 12px; }
+a { color: var(--c2h-link); }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--c2h-focus); outline-offset: 2px; }
+.lead, footer { color: var(--c2h-subtext); }
+.card { background: var(--c2h-card); color: var(--c2h-text); border: 1px solid var(--c2h-border); border-radius: 4px; padding: 16px; margin: 16px 0; }
+.card .note { color: var(--c2h-subtext); }
+.notice { border-left: 4px solid var(--c2h-link); }
+code { font-family: var(--c2h-font-mono); }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 600; padding: 4px 0; }
+th, td { border: 1px solid var(--c2h-border); padding: 6px 8px; text-align: left; vertical-align: top; }
+footer { max-width: 960px; margin: 0 auto; padding: 0 16px 24px; font-size: 0.875em; }
+.skip { position: absolute; left: -10000px; top: auto; }
+.skip:focus { position: static; display: inline-block; margin: 8px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<main id="main">
+<h1>People-Directory</h1>
+<p class="lead">Starter HTML page generated from a classic script customisation. Replace the placeholder content, complete the To do list and remove the working sections before publishing.</p>
+
+<section aria-labelledby="content-heading">
+<h2 id="content-heading">Page content</h2>
+<p id="starter-status" role="status" aria-live="polite">Loading.</p>
+<div id="starter-content"></div>
+</section>
+
+<section class="card" aria-labelledby="requirements-heading">
+<h2 id="requirements-heading">Requirements</h2>
+<p class="note">What the original script did, as found by the assessment. The original code was not copied.</p>
+<h3>What the script did</h3>
+<ul>
+  <li>Calls SharePoint REST endpoints beyond list data.</li>
+  <li>Calls SharePoint REST beyond list data (search).</li>
+</ul>
+<h3>Data sources</h3>
+<ul>
+  <li>SharePoint REST endpoints beyond list data.</li>
+  <li>https://contoso.sharepoint.com/sites/Routes/_api/search/query?querytext=&#39;*&#39;</li>
+</ul>
+<h3>External calls</h3>
+<p class="note">No external calls were found.</p>
+<h3>Third-party libraries</h3>
+<p class="note">No third-party libraries were found.</p>
+<h3>Source</h3>
+<dl>
+  <dt>Carrier</dt><dd>ScriptEditorWebPart</dd>
+  <dt>Page</dt><dd>https://contoso.sharepoint.com/sites/Routes/SitePages/People-Directory.aspx</dd>
+  <dt>Web part title</dt><dd>Script Editor</dd>
+  <dt>Site</dt><dd>https://contoso.sharepoint.com/sites/Routes</dd>
+  <dt>Finding</dt><dd>script-customisation:r0000003</dd>
+</dl>
+</section>
+
+<section class="card notice" aria-labelledby="data-heading">
+<h2 id="data-heading">Data</h2>
+<ul>
+  <li>The original script used SharePoint APIs beyond list data (REST or CSOM). These calls will not work in an HTML page.</li>
+</ul>
+</section>
+
+<section class="card" aria-labelledby="todo-heading">
+<h2 id="todo-heading">To do before publishing</h2>
+<ol>
+  <li>Rebuild the page content and behaviour from the Requirements section. The original script code is not part of the assessment and was not copied.</li>
+  <li>SharePoint REST or CSOM calls will not work in the HTML page sandbox (no network requests). Use only list or Excel data through the LiveData manifest, or rebuild as an SPFx web part (RebuildSPFx).</li>
+  <li>Neutral accessible colours are used. Regenerate with the site theme tokens, or adjust the colours in the style block.</li>
+  <li>Remove the Requirements, Data and To do sections, then run the HTML checks (accessibility, brand and sandbox) before uploading.</li>
+</ol>
+</section>
+</main>
+<footer>
+<p>Generated 2026-12-05T10:00:00.000Z by Classic to HTML Pages. Keep in-tenant.</p>
+</footer>
+<script>
+(function () {
+  'use strict';
+
+  // Status line shown to people using the page (announced politely by screen readers).
+  var statusEl = document.getElementById('starter-status');
+  function setStatus(text) {
+    if (statusEl) {
+      statusEl.textContent = String(text);
+    }
+  }
+
+  // Helper: create an element with plain text content (never parse text as HTML).
+  function el(tag, text) {
+    var node = document.createElement(tag);
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
+    return node;
+  }
+
+  // TODO: Recreate the behaviour listed under "Requirements" using plain inline code.
+  //       The original script code was not copied; rebuild it from the requirements.
+  // TODO: Keep to what the HTML page sandbox allows: no network requests, no external
+  //       scripts or stylesheets, no browser storage, no dynamic code. Use textContent.
+  // TODO: Remove the Requirements, Data and To do sections before publishing.
+  function render() {
+    var container = document.getElementById('starter-content');
+    if (!container) {
+      return;
+    }
+    // TODO: Replace this placeholder with the page content.
+    container.appendChild(el('p', 'Placeholder content. Replace it with the page content.'));
+  }
+
+  render();
+  setStatus('Starter page loaded. No data connection is configured.');
+})();
+</script>
+</body>
+</html>
+"
+`;
+
+exports[`generateHtmlStarter builds a safe, valid, deterministic starter for the csom profile 1`] = `
+"<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site-Tools</title>
+<style>
+:root {
+  --c2h-background: #ffffff;
+  --c2h-text: #1f1f1f;
+  --c2h-subtext: #505050;
+  --c2h-link: #0f5ea8;
+  --c2h-focus: #0f5ea8;
+  --c2h-card: #f5f5f5;
+  --c2h-border: #8a8886;
+  --c2h-font-body: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --c2h-font-heading: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --c2h-font-mono: Consolas, 'Courier New', monospace;
+  --c2h-size-body: 16px;
+  --c2h-size-h1: 28px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--c2h-background); color: var(--c2h-text); }
+body { margin: 0; font-family: var(--c2h-font-body); font-size: var(--c2h-size-body); line-height: 1.5; background: var(--c2h-background); color: var(--c2h-text); }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+h1, h2, h3 { font-family: var(--c2h-font-heading); line-height: 1.25; }
+h1 { font-size: var(--c2h-size-h1); margin: 0 0 12px; }
+a { color: var(--c2h-link); }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--c2h-focus); outline-offset: 2px; }
+.lead, footer { color: var(--c2h-subtext); }
+.card { background: var(--c2h-card); color: var(--c2h-text); border: 1px solid var(--c2h-border); border-radius: 4px; padding: 16px; margin: 16px 0; }
+.card .note { color: var(--c2h-subtext); }
+.notice { border-left: 4px solid var(--c2h-link); }
+code { font-family: var(--c2h-font-mono); }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 600; padding: 4px 0; }
+th, td { border: 1px solid var(--c2h-border); padding: 6px 8px; text-align: left; vertical-align: top; }
+footer { max-width: 960px; margin: 0 auto; padding: 0 16px 24px; font-size: 0.875em; }
+.skip { position: absolute; left: -10000px; top: auto; }
+.skip:focus { position: static; display: inline-block; margin: 8px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<main id="main">
+<h1>Site-Tools</h1>
+<p class="lead">Starter HTML page generated from a classic script customisation. Replace the placeholder content, complete the To do list and remove the working sections before publishing.</p>
+
+<section aria-labelledby="content-heading">
+<h2 id="content-heading">Page content</h2>
+<p id="starter-status" role="status" aria-live="polite">Loading.</p>
+<div id="starter-content"></div>
+</section>
+
+<section class="card" aria-labelledby="requirements-heading">
+<h2 id="requirements-heading">Requirements</h2>
+<p class="note">What the original script did, as found by the assessment. The original code was not copied.</p>
+<h3>What the script did</h3>
+<ul>
+  <li>Uses the SharePoint JavaScript object model (CSOM/JSOM).</li>
+</ul>
+<h3>Data sources</h3>
+<ul>
+  <li>SharePoint JavaScript object model (CSOM/JSOM).</li>
+</ul>
+<h3>External calls</h3>
+<p class="note">No external calls were found.</p>
+<h3>Third-party libraries</h3>
+<p class="note">No third-party libraries were found.</p>
+<h3>Source</h3>
+<dl>
+  <dt>Carrier</dt><dd>ContentEditorInline</dd>
+  <dt>Page</dt><dd>https://contoso.sharepoint.com/sites/Routes/SitePages/Site-Tools.aspx</dd>
+  <dt>Web part title</dt><dd>Content Editor</dd>
+  <dt>Site</dt><dd>https://contoso.sharepoint.com/sites/Routes</dd>
+  <dt>Finding</dt><dd>script-customisation:r0000004</dd>
+</dl>
+</section>
+
+<section class="card notice" aria-labelledby="data-heading">
+<h2 id="data-heading">Data</h2>
+<ul>
+  <li>The original script used SharePoint APIs beyond list data (REST or CSOM). These calls will not work in an HTML page.</li>
+</ul>
+</section>
+
+<section class="card" aria-labelledby="todo-heading">
+<h2 id="todo-heading">To do before publishing</h2>
+<ol>
+  <li>Rebuild the page content and behaviour from the Requirements section. The original script code is not part of the assessment and was not copied.</li>
+  <li>SharePoint REST or CSOM calls will not work in the HTML page sandbox (no network requests). Use only list or Excel data through the LiveData manifest, or rebuild as an SPFx web part (RebuildSPFx).</li>
+  <li>Neutral accessible colours are used. Regenerate with the site theme tokens, or adjust the colours in the style block.</li>
+  <li>Remove the Requirements, Data and To do sections, then run the HTML checks (accessibility, brand and sandbox) before uploading.</li>
+</ol>
+</section>
+</main>
+<footer>
+<p>Generated 2026-12-05T10:00:00.000Z by Classic to HTML Pages. Keep in-tenant.</p>
+</footer>
+<script>
+(function () {
+  'use strict';
+
+  // Status line shown to people using the page (announced politely by screen readers).
+  var statusEl = document.getElementById('starter-status');
+  function setStatus(text) {
+    if (statusEl) {
+      statusEl.textContent = String(text);
+    }
+  }
+
+  // Helper: create an element with plain text content (never parse text as HTML).
+  function el(tag, text) {
+    var node = document.createElement(tag);
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
+    return node;
+  }
+
+  // TODO: Recreate the behaviour listed under "Requirements" using plain inline code.
+  //       The original script code was not copied; rebuild it from the requirements.
+  // TODO: Keep to what the HTML page sandbox allows: no network requests, no external
+  //       scripts or stylesheets, no browser storage, no dynamic code. Use textContent.
+  // TODO: Remove the Requirements, Data and To do sections before publishing.
+  function render() {
+    var container = document.getElementById('starter-content');
+    if (!container) {
+      return;
+    }
+    // TODO: Replace this placeholder with the page content.
+    container.appendChild(el('p', 'Placeholder content. Replace it with the page content.'));
+  }
+
+  render();
+  setStatus('Starter page loaded. No data connection is configured.');
+})();
+</script>
+</body>
+</html>
+"
+`;
+
+exports[`generateHtmlStarter builds a safe, valid, deterministic starter for the external-service profile 1`] = `
+"<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather</title>
+<style>
+:root {
+  --c2h-background: #ffffff;
+  --c2h-text: #1f1f1f;
+  --c2h-subtext: #505050;
+  --c2h-link: #0f5ea8;
+  --c2h-focus: #0f5ea8;
+  --c2h-card: #f5f5f5;
+  --c2h-border: #8a8886;
+  --c2h-font-body: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --c2h-font-heading: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --c2h-font-mono: Consolas, 'Courier New', monospace;
+  --c2h-size-body: 16px;
+  --c2h-size-h1: 28px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--c2h-background); color: var(--c2h-text); }
+body { margin: 0; font-family: var(--c2h-font-body); font-size: var(--c2h-size-body); line-height: 1.5; background: var(--c2h-background); color: var(--c2h-text); }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+h1, h2, h3 { font-family: var(--c2h-font-heading); line-height: 1.25; }
+h1 { font-size: var(--c2h-size-h1); margin: 0 0 12px; }
+a { color: var(--c2h-link); }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--c2h-focus); outline-offset: 2px; }
+.lead, footer { color: var(--c2h-subtext); }
+.card { background: var(--c2h-card); color: var(--c2h-text); border: 1px solid var(--c2h-border); border-radius: 4px; padding: 16px; margin: 16px 0; }
+.card .note { color: var(--c2h-subtext); }
+.notice { border-left: 4px solid var(--c2h-link); }
+code { font-family: var(--c2h-font-mono); }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 600; padding: 4px 0; }
+th, td { border: 1px solid var(--c2h-border); padding: 6px 8px; text-align: left; vertical-align: top; }
+footer { max-width: 960px; margin: 0 auto; padding: 0 16px 24px; font-size: 0.875em; }
+.skip { position: absolute; left: -10000px; top: auto; }
+.skip:focus { position: static; display: inline-block; margin: 8px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<main id="main">
+<h1>Weather</h1>
+<p class="lead">Starter HTML page generated from a classic script customisation. Replace the placeholder content, complete the To do list and remove the working sections before publishing.</p>
+
+<section aria-labelledby="content-heading">
+<h2 id="content-heading">Page content</h2>
+<p id="starter-status" role="status" aria-live="polite">Loading.</p>
+<div id="starter-content"></div>
+</section>
+
+<section class="card" aria-labelledby="requirements-heading">
+<h2 id="requirements-heading">Requirements</h2>
+<p class="note">What the original script did, as found by the assessment. The original code was not copied.</p>
+<h3>What the script did</h3>
+<ul>
+  <li>Calls one or more services outside SharePoint.</li>
+  <li>Calls the outside service api.weather.example.</li>
+</ul>
+<h3>Data sources</h3>
+<p class="note">No SharePoint data sources were found.</p>
+<h3>External calls</h3>
+<ul>
+  <li>api.weather.example</li>
+  <li>fetch: https://api.weather.example/v1/today</li>
+</ul>
+<h3>Third-party libraries</h3>
+<p class="note">No third-party libraries were found.</p>
+<h3>Source</h3>
+<dl>
+  <dt>Carrier</dt><dd>ScriptEditorWebPart</dd>
+  <dt>Page</dt><dd>https://contoso.sharepoint.com/sites/Routes/SitePages/Weather.aspx</dd>
+  <dt>Web part title</dt><dd>Script Editor</dd>
+  <dt>Site</dt><dd>https://contoso.sharepoint.com/sites/Routes</dd>
+  <dt>Finding</dt><dd>script-customisation:r0000005</dd>
+</dl>
+</section>
+
+<section class="card notice" aria-labelledby="data-heading">
+<h2 id="data-heading">Data</h2>
+<ul>
+  <li>The original script used resources or services outside SharePoint. They cannot be reached from an HTML page.</li>
+</ul>
+</section>
+
+<section class="card" aria-labelledby="todo-heading">
+<h2 id="todo-heading">To do before publishing</h2>
+<ol>
+  <li>Rebuild the page content and behaviour from the Requirements section. The original script code is not part of the assessment and was not copied.</li>
+  <li>Calls to outside services (api.weather.example) will not work: the sandbox blocks network requests and external scripts. Consider rebuilding as an SPFx web part (RebuildSPFx).</li>
+  <li>Neutral accessible colours are used. Regenerate with the site theme tokens, or adjust the colours in the style block.</li>
+  <li>Remove the Requirements, Data and To do sections, then run the HTML checks (accessibility, brand and sandbox) before uploading.</li>
+</ol>
+</section>
+</main>
+<footer>
+<p>Generated 2026-12-05T10:00:00.000Z by Classic to HTML Pages. Keep in-tenant.</p>
+</footer>
+<script>
+(function () {
+  'use strict';
+
+  // Status line shown to people using the page (announced politely by screen readers).
+  var statusEl = document.getElementById('starter-status');
+  function setStatus(text) {
+    if (statusEl) {
+      statusEl.textContent = String(text);
+    }
+  }
+
+  // Helper: create an element with plain text content (never parse text as HTML).
+  function el(tag, text) {
+    var node = document.createElement(tag);
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
+    return node;
+  }
+
+  // TODO: Recreate the behaviour listed under "Requirements" using plain inline code.
+  //       The original script code was not copied; rebuild it from the requirements.
+  // TODO: Keep to what the HTML page sandbox allows: no network requests, no external
+  //       scripts or stylesheets, no browser storage, no dynamic code. Use textContent.
+  // TODO: Remove the Requirements, Data and To do sections before publishing.
+  function render() {
+    var container = document.getElementById('starter-content');
+    if (!container) {
+      return;
+    }
+    // TODO: Replace this placeholder with the page content.
+    container.appendChild(el('p', 'Placeholder content. Replace it with the page content.'));
+  }
+
+  render();
+  setStatus('Starter page loaded. No data connection is configured.');
+})();
+</script>
+</body>
+</html>
+"
+`;
+
+exports[`generateHtmlStarter builds a safe, valid, deterministic starter for the lists-only profile 1`] = `
+"<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team-Tasks</title>
+<style>
+:root {
+  --c2h-background: #ffffff;
+  --c2h-text: #1f1f1f;
+  --c2h-subtext: #505050;
+  --c2h-link: #0f5ea8;
+  --c2h-focus: #0f5ea8;
+  --c2h-card: #f5f5f5;
+  --c2h-border: #8a8886;
+  --c2h-font-body: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --c2h-font-heading: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --c2h-font-mono: Consolas, 'Courier New', monospace;
+  --c2h-size-body: 16px;
+  --c2h-size-h1: 28px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--c2h-background); color: var(--c2h-text); }
+body { margin: 0; font-family: var(--c2h-font-body); font-size: var(--c2h-size-body); line-height: 1.5; background: var(--c2h-background); color: var(--c2h-text); }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+h1, h2, h3 { font-family: var(--c2h-font-heading); line-height: 1.25; }
+h1 { font-size: var(--c2h-size-h1); margin: 0 0 12px; }
+a { color: var(--c2h-link); }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--c2h-focus); outline-offset: 2px; }
+.lead, footer { color: var(--c2h-subtext); }
+.card { background: var(--c2h-card); color: var(--c2h-text); border: 1px solid var(--c2h-border); border-radius: 4px; padding: 16px; margin: 16px 0; }
+.card .note { color: var(--c2h-subtext); }
+.notice { border-left: 4px solid var(--c2h-link); }
+code { font-family: var(--c2h-font-mono); }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 600; padding: 4px 0; }
+th, td { border: 1px solid var(--c2h-border); padding: 6px 8px; text-align: left; vertical-align: top; }
+footer { max-width: 960px; margin: 0 auto; padding: 0 16px 24px; font-size: 0.875em; }
+.skip { position: absolute; left: -10000px; top: auto; }
+.skip:focus { position: static; display: inline-block; margin: 8px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<main id="main">
+<h1>Team-Tasks</h1>
+<p class="lead">Starter HTML page generated from a classic script customisation. Replace the placeholder content, complete the To do list and remove the working sections before publishing.</p>
+
+<section aria-labelledby="content-heading">
+<h2 id="content-heading">Page content</h2>
+<p id="starter-status" role="status" aria-live="polite">Loading.</p>
+<div id="starter-content"></div>
+</section>
+
+<section class="card" aria-labelledby="requirements-heading">
+<h2 id="requirements-heading">Requirements</h2>
+<p class="note">What the original script did, as found by the assessment. The original code was not copied.</p>
+<h3>What the script did</h3>
+<ul>
+  <li>Reads SharePoint list or Excel data and shows it on the page.</li>
+  <li>Reads SharePoint list data from list &#39;Team Tasks&#39;.</li>
+</ul>
+<h3>Data sources</h3>
+<ul>
+  <li>SharePoint lists or Excel files (same tenant).</li>
+  <li>https://contoso.sharepoint.com/sites/Routes/_api/web/lists/getbytitle(&#39;Team Tasks&#39;)/items</li>
+</ul>
+<h3>External calls</h3>
+<p class="note">No external calls were found.</p>
+<h3>Third-party libraries</h3>
+<p class="note">No third-party libraries were found.</p>
+<h3>Source</h3>
+<dl>
+  <dt>Carrier</dt><dd>ScriptEditorWebPart</dd>
+  <dt>Page</dt><dd>https://contoso.sharepoint.com/sites/Routes/SitePages/Team-Tasks.aspx</dd>
+  <dt>Web part title</dt><dd>Script Editor</dd>
+  <dt>Site</dt><dd>https://contoso.sharepoint.com/sites/Routes</dd>
+  <dt>Finding</dt><dd>script-customisation:r0000002</dd>
+</dl>
+</section>
+
+<section class="card notice" aria-labelledby="data-heading">
+<h2 id="data-heading">Data</h2>
+<ul>
+  <li>The original script read SharePoint list or Excel data. HTML pages cannot make network requests; instead SharePoint is described as supplying list and file data through a LiveData manifest and window.__LD_RESULTS__. This is PARTLY VERIFIED (Microsoft sharepoint-html repository) and must be checked against your tenant&#39;s /_html/llms.txt before use.</li>
+  <li>A commented-out manifest example and a rendering function (renderListRows) are included. Replace {webUrl}, {listId} and the column names (internal names). Data is read as the person viewing the page and is treated as untrusted (textContent only).</li>
+</ul>
+</section>
+
+<section class="card" aria-labelledby="todo-heading">
+<h2 id="todo-heading">To do before publishing</h2>
+<ol>
+  <li>Rebuild the page content and behaviour from the Requirements section. The original script code is not part of the assessment and was not copied.</li>
+  <li>Confirm the LiveData manifest format against /_html/llms.txt, then un-comment and complete the manifest example.</li>
+  <li>Neutral accessible colours are used. Regenerate with the site theme tokens, or adjust the colours in the style block.</li>
+  <li>Remove the Requirements, Data and To do sections, then run the HTML checks (accessibility, brand and sandbox) before uploading.</li>
+</ol>
+</section>
+</main>
+<footer>
+<p>Generated 2026-12-05T10:00:00.000Z by Classic to HTML Pages. Keep in-tenant.</p>
+</footer>
+<!--
+  LiveData manifest example. PARTLY VERIFIED: confirm the format against your tenant's
+  /_html/llms.txt before use (it is the authoritative, tenant-specific guidance).
+  To use it: remove the comment markers around the element below, replace {webUrl} with the
+  site URL, {listId} with the list ID (a GUID from the list settings) and the select entries
+  with the list's INTERNAL column names. Use the same spItemUrl as LIST_KEY in the script.
+
+  <script type="application/json" class="ka-livedata-manifest">
+  [
+    {
+      "kind": "list",
+      "spItemUrl": "list:{webUrl}/{listId}",
+      "webUrl": "{webUrl}",
+      "listId": "{listId}",
+      "select": ["Title", "{InternalColumnName}"]
+    }
+  ]
+  </script>
+-->
+<script>
+(function () {
+  'use strict';
+
+  // Status line shown to people using the page (announced politely by screen readers).
+  var statusEl = document.getElementById('starter-status');
+  function setStatus(text) {
+    if (statusEl) {
+      statusEl.textContent = String(text);
+    }
+  }
+
+  // Helper: create an element with plain text content (never parse text as HTML).
+  function el(tag, text) {
+    var node = document.createElement(tag);
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
+    return node;
+  }
+
+  // TODO: Recreate the behaviour listed under "Requirements" using plain inline code.
+  //       The original script code was not copied; rebuild it from the requirements.
+  // TODO: PARTLY VERIFIED - the LiveData manifest and window.__LD_RESULTS__ come from
+  //       Microsoft's sharepoint-html repository. Check them against your tenant's
+  //       /_html/llms.txt before relying on them, and adjust this code if they differ.
+  // TODO: Un-comment the manifest example near the end of the page and replace
+  //       {webUrl}, {listId} and the column names; then use the same key below.
+  var LIST_KEY = 'list:{webUrl}/{listId}';
+  var MAX_ROWS = 500;
+
+  // Returns the injected result for one manifest entry, or null when there is none.
+  function readLiveData(key) {
+    if (typeof window === 'undefined') {
+      return null;
+    }
+    var all = window.__LD_RESULTS__;
+    if (typeof all !== 'object' || all === null) {
+      return null;
+    }
+    if (!Object.prototype.hasOwnProperty.call(all, key)) {
+      return null;
+    }
+    var result = all[key];
+    return typeof result === 'object' && result !== null ? result : null;
+  }
+
+  // Renders list rows ({ headers, rows } as a JSON string) as an accessible table.
+  // Data is untrusted: every value is written with textContent.
+  function renderListRows(key, container) {
+    if (!container) {
+      return;
+    }
+    var result = readLiveData(key);
+    if (!result) {
+      setStatus('No list data is available yet. Configure the LiveData manifest (see To do).');
+      return;
+    }
+    if (result.error) {
+      setStatus('The list data could not be loaded (' + String(result.error) + ').');
+      return;
+    }
+    if (result.format !== 'rows' || typeof result.content !== 'string') {
+      setStatus('The list data arrived in an unexpected format.');
+      return;
+    }
+    var data;
+    try {
+      data = JSON.parse(result.content);
+    } catch (e) {
+      setStatus('The list data could not be read.');
+      return;
+    }
+    if (typeof data !== 'object' || data === null || !Array.isArray(data.headers) || !Array.isArray(data.rows)) {
+      setStatus('The list data arrived in an unexpected format.');
+      return;
+    }
+    var table = el('table');
+    table.appendChild(el('caption', 'List items'));
+    var thead = el('thead');
+    var headRow = el('tr');
+    data.headers.forEach(function (h) {
+      var th = el('th', h);
+      th.setAttribute('scope', 'col');
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+    var tbody = el('tbody');
+    data.rows.slice(0, MAX_ROWS).forEach(function (row) {
+      var tr = el('tr');
+      data.headers.forEach(function (h, i) {
+        var value = Array.isArray(row) ? row[i] : (typeof row === 'object' && row !== null ? row[h] : '');
+        tr.appendChild(el('td', value === undefined || value === null ? '' : value));
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    container.appendChild(table);
+    setStatus('Showing ' + Math.min(data.rows.length, MAX_ROWS) + ' of ' + data.rows.length + ' items.');
+  }
+
+  renderListRows(LIST_KEY, document.getElementById('starter-content'));
+})();
+</script>
+</body>
+</html>
+"
+`;
+
+exports[`generateHtmlStarter builds a safe, valid, deterministic starter for the static profile 1`] = `
+"<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome-Banner</title>
+<style>
+:root {
+  --c2h-background: #ffffff;
+  --c2h-text: #1f1f1f;
+  --c2h-subtext: #505050;
+  --c2h-link: #0f5ea8;
+  --c2h-focus: #0f5ea8;
+  --c2h-card: #f5f5f5;
+  --c2h-border: #8a8886;
+  --c2h-font-body: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --c2h-font-heading: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --c2h-font-mono: Consolas, 'Courier New', monospace;
+  --c2h-size-body: 16px;
+  --c2h-size-h1: 28px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--c2h-background); color: var(--c2h-text); }
+body { margin: 0; font-family: var(--c2h-font-body); font-size: var(--c2h-size-body); line-height: 1.5; background: var(--c2h-background); color: var(--c2h-text); }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+h1, h2, h3 { font-family: var(--c2h-font-heading); line-height: 1.25; }
+h1 { font-size: var(--c2h-size-h1); margin: 0 0 12px; }
+a { color: var(--c2h-link); }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--c2h-focus); outline-offset: 2px; }
+.lead, footer { color: var(--c2h-subtext); }
+.card { background: var(--c2h-card); color: var(--c2h-text); border: 1px solid var(--c2h-border); border-radius: 4px; padding: 16px; margin: 16px 0; }
+.card .note { color: var(--c2h-subtext); }
+.notice { border-left: 4px solid var(--c2h-link); }
+code { font-family: var(--c2h-font-mono); }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 600; padding: 4px 0; }
+th, td { border: 1px solid var(--c2h-border); padding: 6px 8px; text-align: left; vertical-align: top; }
+footer { max-width: 960px; margin: 0 auto; padding: 0 16px 24px; font-size: 0.875em; }
+.skip { position: absolute; left: -10000px; top: auto; }
+.skip:focus { position: static; display: inline-block; margin: 8px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<main id="main">
+<h1>Welcome-Banner</h1>
+<p class="lead">Starter HTML page generated from a classic script customisation. Replace the placeholder content, complete the To do list and remove the working sections before publishing.</p>
+
+<section aria-labelledby="content-heading">
+<h2 id="content-heading">Page content</h2>
+<p id="starter-status" role="status" aria-live="polite">Loading.</p>
+<div id="starter-content"></div>
+</section>
+
+<section class="card" aria-labelledby="requirements-heading">
+<h2 id="requirements-heading">Requirements</h2>
+<p class="note">What the original script did, as found by the assessment. The original code was not copied.</p>
+<h3>What the script did</h3>
+<ul>
+  <li>Changes how the page looks (markup and styling); no data calls were found.</li>
+  <li>Changes only the page display; no data calls were found.</li>
+</ul>
+<h3>Data sources</h3>
+<p class="note">No SharePoint data sources were found.</p>
+<h3>External calls</h3>
+<p class="note">No external calls were found.</p>
+<h3>Third-party libraries</h3>
+<p class="note">No third-party libraries were found.</p>
+<h3>Source</h3>
+<dl>
+  <dt>Carrier</dt><dd>ScriptEditorWebPart</dd>
+  <dt>Page</dt><dd>https://contoso.sharepoint.com/sites/Routes/SitePages/Welcome-Banner.aspx</dd>
+  <dt>Web part title</dt><dd>Script Editor</dd>
+  <dt>Site</dt><dd>https://contoso.sharepoint.com/sites/Routes</dd>
+  <dt>Finding</dt><dd>script-customisation:r0000001</dd>
+</dl>
+</section>
+
+<section class="card notice" aria-labelledby="data-heading">
+<h2 id="data-heading">Data</h2>
+<ul>
+  <li>No data access was found. The starter has no data connection.</li>
+</ul>
+</section>
+
+<section class="card" aria-labelledby="todo-heading">
+<h2 id="todo-heading">To do before publishing</h2>
+<ol>
+  <li>Rebuild the page content and behaviour from the Requirements section. The original script code is not part of the assessment and was not copied.</li>
+  <li>Neutral accessible colours are used. Regenerate with the site theme tokens, or adjust the colours in the style block.</li>
+  <li>Remove the Requirements, Data and To do sections, then run the HTML checks (accessibility, brand and sandbox) before uploading.</li>
+</ol>
+</section>
+</main>
+<footer>
+<p>Generated 2026-12-05T10:00:00.000Z by Classic to HTML Pages. Keep in-tenant.</p>
+</footer>
+<script>
+(function () {
+  'use strict';
+
+  // Status line shown to people using the page (announced politely by screen readers).
+  var statusEl = document.getElementById('starter-status');
+  function setStatus(text) {
+    if (statusEl) {
+      statusEl.textContent = String(text);
+    }
+  }
+
+  // Helper: create an element with plain text content (never parse text as HTML).
+  function el(tag, text) {
+    var node = document.createElement(tag);
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
+    return node;
+  }
+
+  // TODO: Recreate the behaviour listed under "Requirements" using plain inline code.
+  //       The original script code was not copied; rebuild it from the requirements.
+  // TODO: Keep to what the HTML page sandbox allows: no network requests, no external
+  //       scripts or stylesheets, no browser storage, no dynamic code. Use textContent.
+  // TODO: Remove the Requirements, Data and To do sections before publishing.
+  function render() {
+    var container = document.getElementById('starter-content');
+    if (!container) {
+      return;
+    }
+    // TODO: Replace this placeholder with the page content.
+    container.appendChild(el('p', 'Placeholder content. Replace it with the page content.'));
+  }
+
+  render();
+  setStatus('Starter page loaded. No data connection is configured.');
+})();
+</script>
+</body>
+</html>
+"
+`;
+
+exports[`generateHtmlStarter builds a safe, valid, deterministic starter for the third-party-library profile 1`] = `
+"<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charts</title>
+<style>
+:root {
+  --c2h-background: #ffffff;
+  --c2h-text: #1f1f1f;
+  --c2h-subtext: #505050;
+  --c2h-link: #0f5ea8;
+  --c2h-focus: #0f5ea8;
+  --c2h-card: #f5f5f5;
+  --c2h-border: #8a8886;
+  --c2h-font-body: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --c2h-font-heading: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --c2h-font-mono: Consolas, 'Courier New', monospace;
+  --c2h-size-body: 16px;
+  --c2h-size-h1: 28px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--c2h-background); color: var(--c2h-text); }
+body { margin: 0; font-family: var(--c2h-font-body); font-size: var(--c2h-size-body); line-height: 1.5; background: var(--c2h-background); color: var(--c2h-text); }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+h1, h2, h3 { font-family: var(--c2h-font-heading); line-height: 1.25; }
+h1 { font-size: var(--c2h-size-h1); margin: 0 0 12px; }
+a { color: var(--c2h-link); }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--c2h-focus); outline-offset: 2px; }
+.lead, footer { color: var(--c2h-subtext); }
+.card { background: var(--c2h-card); color: var(--c2h-text); border: 1px solid var(--c2h-border); border-radius: 4px; padding: 16px; margin: 16px 0; }
+.card .note { color: var(--c2h-subtext); }
+.notice { border-left: 4px solid var(--c2h-link); }
+code { font-family: var(--c2h-font-mono); }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 600; padding: 4px 0; }
+th, td { border: 1px solid var(--c2h-border); padding: 6px 8px; text-align: left; vertical-align: top; }
+footer { max-width: 960px; margin: 0 auto; padding: 0 16px 24px; font-size: 0.875em; }
+.skip { position: absolute; left: -10000px; top: auto; }
+.skip:focus { position: static; display: inline-block; margin: 8px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<main id="main">
+<h1>Charts</h1>
+<p class="lead">Starter HTML page generated from a classic script customisation. Replace the placeholder content, complete the To do list and remove the working sections before publishing.</p>
+
+<section aria-labelledby="content-heading">
+<h2 id="content-heading">Page content</h2>
+<p id="starter-status" role="status" aria-live="polite">Loading.</p>
+<div id="starter-content"></div>
+</section>
+
+<section class="card" aria-labelledby="requirements-heading">
+<h2 id="requirements-heading">Requirements</h2>
+<p class="note">What the original script did, as found by the assessment. The original code was not copied.</p>
+<h3>What the script did</h3>
+<ul>
+  <li>Depends on third-party script libraries.</li>
+  <li>Loads the third-party library chart.js from cdn.example.net (a public CDN).</li>
+  <li>The script was loaded from a linked file: https://contoso.sharepoint.com/sites/Routes/SiteAssets/charts.html</li>
+</ul>
+<h3>Data sources</h3>
+<p class="note">No SharePoint data sources were found.</p>
+<h3>External calls</h3>
+<ul>
+  <li>cdn.example.net</li>
+  <li>script: https://cdn.example.net/chart.js/4.4.0/chart.umd.min.js</li>
+</ul>
+<h3>Third-party libraries</h3>
+<ul>
+  <li>chart.js</li>
+</ul>
+<h3>Source</h3>
+<dl>
+  <dt>Carrier</dt><dd>ContentEditorContentLink</dd>
+  <dt>Page</dt><dd>https://contoso.sharepoint.com/sites/Routes/SitePages/Charts.aspx</dd>
+  <dt>Web part title</dt><dd>Content Editor</dd>
+  <dt>Linked file</dt><dd>https://contoso.sharepoint.com/sites/Routes/SiteAssets/charts.html</dd>
+  <dt>Site</dt><dd>https://contoso.sharepoint.com/sites/Routes</dd>
+  <dt>Finding</dt><dd>script-customisation:r0000006</dd>
+</dl>
+</section>
+
+<section class="card notice" aria-labelledby="data-heading">
+<h2 id="data-heading">Data</h2>
+<ul>
+  <li>The original script used resources or services outside SharePoint. They cannot be reached from an HTML page.</li>
+</ul>
+</section>
+
+<section class="card" aria-labelledby="todo-heading">
+<h2 id="todo-heading">To do before publishing</h2>
+<ol>
+  <li>Rebuild the page content and behaviour from the Requirements section. The original script code is not part of the assessment and was not copied.</li>
+  <li>Calls to outside services (cdn.example.net) will not work: the sandbox blocks network requests and external scripts. Consider rebuilding as an SPFx web part (RebuildSPFx).</li>
+  <li>Third-party libraries (chart.js) cannot be loaded from a CDN or another site. Replace them with plain inline code, SVG or CSS, or rebuild as an SPFx web part (RebuildSPFx). Platform library manifests are UNVERIFIED and are not used.</li>
+  <li>The script was loaded from a separate file (https://contoso.sharepoint.com/sites/Routes/SiteAssets/charts.html). Review that file in the tenant to understand the full behaviour.</li>
+  <li>Neutral accessible colours are used. Regenerate with the site theme tokens, or adjust the colours in the style block.</li>
+  <li>Remove the Requirements, Data and To do sections, then run the HTML checks (accessibility, brand and sandbox) before uploading.</li>
+</ol>
+</section>
+</main>
+<footer>
+<p>Generated 2026-12-05T10:00:00.000Z by Classic to HTML Pages. Keep in-tenant.</p>
+</footer>
+<script>
+(function () {
+  'use strict';
+
+  // Status line shown to people using the page (announced politely by screen readers).
+  var statusEl = document.getElementById('starter-status');
+  function setStatus(text) {
+    if (statusEl) {
+      statusEl.textContent = String(text);
+    }
+  }
+
+  // Helper: create an element with plain text content (never parse text as HTML).
+  function el(tag, text) {
+    var node = document.createElement(tag);
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
+    return node;
+  }
+
+  // TODO: Recreate the behaviour listed under "Requirements" using plain inline code.
+  //       The original script code was not copied; rebuild it from the requirements.
+  // TODO: Keep to what the HTML page sandbox allows: no network requests, no external
+  //       scripts or stylesheets, no browser storage, no dynamic code. Use textContent.
+  // TODO: Remove the Requirements, Data and To do sections before publishing.
+  function render() {
+    var container = document.getElementById('starter-content');
+    if (!container) {
+      return;
+    }
+    // TODO: Replace this placeholder with the page content.
+    container.appendChild(el('p', 'Placeholder content. Replace it with the page content.'));
+  }
+
+  render();
+  setStatus('Starter page loaded. No data connection is configured.');
+})();
+</script>
+</body>
+</html>
+"
+`;
+
+exports[`generateHtmlStarter builds a safe, valid, deterministic starter for the unknown profile 1`] = `
+"<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy-Tool</title>
+<style>
+:root {
+  --c2h-background: #ffffff;
+  --c2h-text: #1f1f1f;
+  --c2h-subtext: #505050;
+  --c2h-link: #0f5ea8;
+  --c2h-focus: #0f5ea8;
+  --c2h-card: #f5f5f5;
+  --c2h-border: #8a8886;
+  --c2h-font-body: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --c2h-font-heading: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --c2h-font-mono: Consolas, 'Courier New', monospace;
+  --c2h-size-body: 16px;
+  --c2h-size-h1: 28px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--c2h-background); color: var(--c2h-text); }
+body { margin: 0; font-family: var(--c2h-font-body); font-size: var(--c2h-size-body); line-height: 1.5; background: var(--c2h-background); color: var(--c2h-text); }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+h1, h2, h3 { font-family: var(--c2h-font-heading); line-height: 1.25; }
+h1 { font-size: var(--c2h-size-h1); margin: 0 0 12px; }
+a { color: var(--c2h-link); }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--c2h-focus); outline-offset: 2px; }
+.lead, footer { color: var(--c2h-subtext); }
+.card { background: var(--c2h-card); color: var(--c2h-text); border: 1px solid var(--c2h-border); border-radius: 4px; padding: 16px; margin: 16px 0; }
+.card .note { color: var(--c2h-subtext); }
+.notice { border-left: 4px solid var(--c2h-link); }
+code { font-family: var(--c2h-font-mono); }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 600; padding: 4px 0; }
+th, td { border: 1px solid var(--c2h-border); padding: 6px 8px; text-align: left; vertical-align: top; }
+footer { max-width: 960px; margin: 0 auto; padding: 0 16px 24px; font-size: 0.875em; }
+.skip { position: absolute; left: -10000px; top: auto; }
+.skip:focus { position: static; display: inline-block; margin: 8px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<main id="main">
+<h1>Legacy-Tool</h1>
+<p class="lead">Starter HTML page generated from a classic script customisation. Replace the placeholder content, complete the To do list and remove the working sections before publishing.</p>
+
+<section aria-labelledby="content-heading">
+<h2 id="content-heading">Page content</h2>
+<p id="starter-status" role="status" aria-live="polite">Loading.</p>
+<div id="starter-content"></div>
+</section>
+
+<section class="card" aria-labelledby="requirements-heading">
+<h2 id="requirements-heading">Requirements</h2>
+<p class="note">What the original script did, as found by the assessment. The original code was not copied.</p>
+<h3>What the script did</h3>
+<ul>
+  <li>What the script does could not be determined automatically.</li>
+  <li>The script is minified or obfuscated.</li>
+</ul>
+<h3>Data sources</h3>
+<p class="note">No SharePoint data sources were found.</p>
+<h3>External calls</h3>
+<p class="note">No external calls were found.</p>
+<h3>Third-party libraries</h3>
+<p class="note">No third-party libraries were found.</p>
+<h3>Source</h3>
+<dl>
+  <dt>Carrier</dt><dd>ScriptEditorWebPart</dd>
+  <dt>Page</dt><dd>https://contoso.sharepoint.com/sites/Routes/SitePages/Legacy-Tool.aspx</dd>
+  <dt>Web part title</dt><dd>Script Editor</dd>
+  <dt>Site</dt><dd>https://contoso.sharepoint.com/sites/Routes</dd>
+  <dt>Finding</dt><dd>script-customisation:r0000007</dd>
+</dl>
+</section>
+
+<section class="card notice" aria-labelledby="data-heading">
+<h2 id="data-heading">Data</h2>
+<ul>
+  <li>What data the script used could not be determined automatically.</li>
+</ul>
+</section>
+
+<section class="card" aria-labelledby="todo-heading">
+<h2 id="todo-heading">To do before publishing</h2>
+<ol>
+  <li>Rebuild the page content and behaviour from the Requirements section. The original script code is not part of the assessment and was not copied.</li>
+  <li>Review the original script in the tenant with its owner to learn what it did before rebuilding it. If it calls APIs or outside services, rebuild as an SPFx web part (RebuildSPFx).</li>
+  <li>Neutral accessible colours are used. Regenerate with the site theme tokens, or adjust the colours in the style block.</li>
+  <li>Remove the Requirements, Data and To do sections, then run the HTML checks (accessibility, brand and sandbox) before uploading.</li>
+</ol>
+</section>
+</main>
+<footer>
+<p>Generated 2026-12-05T10:00:00.000Z by Classic to HTML Pages. Keep in-tenant.</p>
+</footer>
+<script>
+(function () {
+  'use strict';
+
+  // Status line shown to people using the page (announced politely by screen readers).
+  var statusEl = document.getElementById('starter-status');
+  function setStatus(text) {
+    if (statusEl) {
+      statusEl.textContent = String(text);
+    }
+  }
+
+  // Helper: create an element with plain text content (never parse text as HTML).
+  function el(tag, text) {
+    var node = document.createElement(tag);
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
+    return node;
+  }
+
+  // TODO: Recreate the behaviour listed under "Requirements" using plain inline code.
+  //       The original script code was not copied; rebuild it from the requirements.
+  // TODO: Keep to what the HTML page sandbox allows: no network requests, no external
+  //       scripts or stylesheets, no browser storage, no dynamic code. Use textContent.
+  // TODO: Remove the Requirements, Data and To do sections before publishing.
+  function render() {
+    var container = document.getElementById('starter-content');
+    if (!container) {
+      return;
+    }
+    // TODO: Replace this placeholder with the page content.
+    container.appendChild(el('p', 'Placeholder content. Replace it with the page content.'));
+  }
+
+  render();
+  setStatus('Starter page loaded. No data connection is configured.');
+})();
+</script>
+</body>
+</html>
+"
+`;
