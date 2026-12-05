@@ -24,6 +24,8 @@ const ALLOWED_GET_PATTERNS: RegExp[] = [
   /^web\/lists(?:\?.*)?$/i,
   /^web\/lists\(guid'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'\)\/(?:items|fields)(?:\?.*)?$/i,
   /^web\/GetFileByServerRelativePath\(decodedurl='(?:[^']|'')*'\)\/\$value$/i,
+  /^web\/GetFileByServerRelativePath\(decodedurl='(?:[^']|'')*'\)\?\$select=Length$/i,
+  /^web\/navigation\/(?:QuickLaunch|TopNavigationBar)\?\$select=Title,Url,Children\/Title,Children\/Url&\$expand=Children$/i,
   /^web\/GetFileByServerRelativePath\(decodedurl='(?:[^']|'')*'\)\/GetLimitedWebPartManager\(scope=1\)\/WebParts(?:\?.*)?$/i,
   /^web\/effectiveBasePermissions(?:\?.*)?$/i,
   /^web\/currentuser(?:\?.*)?$/i

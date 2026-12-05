@@ -59,6 +59,13 @@ export interface IMockWeb {
   webs?: IMockWeb[];
   /** Excluded from search (NoCrawl). */
   noCrawl?: boolean;
+  /** F3: welcome page relative to the web root, as RootFolder/WelcomePage returns it (e.g. SitePages/Home.aspx). */
+  welcomePage?: string;
+  /**
+   * F3: link targets in the web's Quick Launch and top navigation (absolute or server-relative).
+   * Undefined means navigation is not readable for the signed-in user.
+   */
+  navigation?: string[];
 }
 
 export interface IMockFeature {

@@ -101,7 +101,8 @@ function webJson(web: IMockWeb): Record<string, unknown> {
     MasterUrl: web.masterUrl,
     CustomMasterUrl: web.customMasterUrl,
     Created: web.created,
-    LastItemModifiedDate: web.lastItemModified
+    LastItemModifiedDate: web.lastItemModified,
+    RootFolder: { WelcomePage: web.welcomePage === undefined ? '' : web.welcomePage }
   };
 }
 
@@ -195,6 +196,19 @@ export class FakeSharePointRest implements IReadOnlyHttp {
       return respond(200, { value: loc.site.customScriptSafeDomains.map((d) => ({ DomainName: d })) });
     }
     if (lower === 'web') return respond(200, webJson(web));
+    if (lower === 'web/navigation/quicklaunch' || lower === 'web/navigation/topnavigationbar') {
+      if (!web.navigation) return error(403, 'Access denied');
+      // The fake puts every link in Quick Launch: the first as a heading, the rest as its children.
+      if (lower === 'web/navigation/topnavigationbar' || web.navigation.length === 0) {
+        return respond(200, { value: [] });
+      }
+      const [first, ...rest] = web.navigation;
+      return respond(200, {
+        value: [
+          { Title: 'Links', Url: first, Children: rest.map((u, i) => ({ Title: 'Link ' + i, Url: u })) }
+        ]
+      });
+    }
     if (lower === 'web/webs') return respond(200, { value: (web.webs || []).map(webJson) });
     if (lower === 'web/lists') {
       return respond(200, {
@@ -236,14 +250,22 @@ export class FakeSharePointRest implements IReadOnlyHttp {
       }
       return this._items(url.substring(0, marker) + '/_api/' + path, list, params);
     }
-    const fileMatch = /^web\/GetFileByServerRelativePath\(decodedurl='((?:[^']|'')*)'\)\/(.*)$/i.exec(path);
+    const fileMatch = /^web\/GetFileByServerRelativePath\(decodedurl='((?:[^']|'')*)'\)(?:\/(.*))?$/i.exec(
+      path
+    );
     if (fileMatch) {
       const serverRelative = decodeURIComponent(fileMatch[1]).replace(/''/g, "'");
       const failure = ((this._options.faults || {}).fileTextFailures || []).filter(
         (f) => f.serverRelativeUrl.toLowerCase() === serverRelative.toLowerCase()
       )[0];
       const found = this._findFile(web, serverRelative);
-      const tail = fileMatch[2];
+      const tail = fileMatch[2] || '';
+      if (tail === '') {
+        // File metadata (F1 size check). An injected read failure applies here too.
+        if (failure) return error(STATUS_FOR_KIND[failure.kind], 'Injected failure');
+        if (!found) return error(404, 'File not found');
+        return respond(200, { Length: String(sizeOf(found.item)) });
+      }
       if (tail === '$value') {
         if (failure) return error(STATUS_FOR_KIND[failure.kind], 'Injected failure');
         if (!found) return error(404, 'File not found');

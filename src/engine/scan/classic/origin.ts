@@ -48,10 +48,44 @@ export function absoluteFromServerRelative(webUrl: string, serverRelative: strin
 }
 
 /** Expand SharePoint URL tokens (~site, ~sitecollection, ~layouts) used in JSLink values. */
-export function expandUrlTokens(value: string, webServerRelative: string, siteServerRelative: string): string {
+export function expandUrlTokens(
+  value: string,
+  webServerRelative: string,
+  siteServerRelative: string
+): string {
   const trimSlash = (s: string): string => s.replace(/\/+$/, '');
   return value
     .replace(/^~sitecollection/i, trimSlash(siteServerRelative))
     .replace(/^~site/i, trimSlash(webServerRelative))
     .replace(/^~layouts/i, '/_layouts/15');
+}
+
+/**
+ * F3: comparable key for a page address (classic page URLs, navigation targets, links in content).
+ * Resolved against baseUrl when relative; only http(s). The fragment and the query are dropped,
+ * except the item id of a blog post (Post.aspx?ID=n). The path is percent-decoded (so %20 and a
+ * space compare equal), trailing slashes are removed, and the result is lower case.
+ * Undefined when the reference is not an http(s) address. Pure; no network.
+ */
+export function pageLinkKey(reference: string, baseUrl?: string): string | undefined {
+  const u = tryParseUrl((reference || '').trim(), baseUrl);
+  if (!u) return undefined;
+  const scheme = u.protocol.toLowerCase();
+  if (scheme !== 'http:' && scheme !== 'https:') return undefined;
+  let path = u.pathname;
+  try {
+    path = decodeURIComponent(path);
+  } catch {
+    path = path.replace(/%20/gi, ' ');
+  }
+  path = path.replace(/\/+$/, '');
+  let key = u.hostname.toLowerCase() + path.toLowerCase();
+  if (/\/post\.aspx$/i.test(path)) {
+    let id: string | undefined;
+    u.searchParams.forEach((value, name) => {
+      if (id === undefined && name.toLowerCase() === 'id') id = value.trim();
+    });
+    if (id) key += '?id=' + id.toLowerCase();
+  }
+  return key;
 }

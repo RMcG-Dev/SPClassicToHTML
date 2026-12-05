@@ -36,6 +36,7 @@ import {
   WEB_PARTS_SIMPLE_MAX
 } from './rules';
 import { OOB_PAGE_LAYOUTS } from '../scan/classic/constants';
+import { pageLinkKey } from '../scan/classic/origin';
 
 type Complexity = IWorkItem['complexity'];
 const LEVELS: Complexity[] = ['simple', 'moderate', 'complex'];
@@ -128,13 +129,60 @@ function isUnmappable(t: string): boolean {
   return MAPPABLE_WEB_PARTS.indexOf(typeKey(t)) < 0;
 }
 
+/**
+ * F3: an empty page is retired only when nothing points to it. The site's home page, a page in the
+ * site's navigation or a page linked from other scanned pages goes to ManualReview instead.
+ */
+function emptyPageHits(page: IClassicPageFinding, inboundLinks: number): IHit[] {
+  const keep: IHit[] = [];
+  if (page.isWelcomePage === true) keep.push(hit(RULE.PAGE_EMPTY_DEFAULT));
+  if (page.inSiteNavigation === true) keep.push(hit(RULE.PAGE_EMPTY_NAV));
+  if (inboundLinks > 0) keep.push(hit(RULE.PAGE_EMPTY_LINKED, 'Linked from ' + inboundLinks + ' other page(s).'));
+  if (keep.length) return keep;
+  const retire = [hit(RULE.PAGE_EMPTY)];
+  if (page.inSiteNavigation === undefined) retire.push(hit(RULE.PAGE_EMPTY_NAV_UNKNOWN));
+  return retire;
+}
+
+/**
+ * F3: number of OTHER classic pages whose outbound links point at each page, keyed by page id.
+ * Addresses are compared with pageLinkKey (case-insensitive, fragment and query dropped except a
+ * blog post id, %20 decoded).
+ */
+export function inboundLinkCounts(pages: IClassicPageFinding[]): { [pageId: string]: number } {
+  const byKey: { [key: string]: string[] } = {};
+  pages.forEach((p) => {
+    const k = p.location.pageUrl ? pageLinkKey(p.location.pageUrl) : undefined;
+    if (k) (byKey[k] = byKey[k] || []).push(p.id);
+  });
+  const sources: { [pageId: string]: { [sourceId: string]: boolean } } = {};
+  pages.forEach((src) => {
+    (src.outboundLinks || []).forEach((link) => {
+      const k = typeof link === 'string' ? pageLinkKey(link) : undefined;
+      if (!k || !byKey[k]) return;
+      byKey[k].forEach((target) => {
+        if (target === src.id) return;
+        (sources[target] = sources[target] || {})[src.id] = true;
+      });
+    });
+  });
+  const counts: { [pageId: string]: number } = {};
+  Object.keys(sources).forEach((id) => {
+    counts[id] = Object.keys(sources[id]).length;
+  });
+  return counts;
+}
+
 function isCustomLayout(page: IClassicPageFinding): boolean {
   const n = page.pageLayout && page.pageLayout.name;
   return !!n && OOB_PAGE_LAYOUTS.indexOf(n.toLowerCase()) < 0;
 }
 
-/** Classify one classic page with its script findings. */
-export function classifyClassicPage(page: IClassicPageFinding, scripts: IScriptCustomisationFinding[]): IWorkItem {
+/**
+ * Classify one classic page with its script findings. inboundLinks (F3) is the number of other
+ * scanned classic pages whose content links to this page (0 or omitted when none or unknown).
+ */
+export function classifyClassicPage(page: IClassicPageFinding, scripts: IScriptCustomisationFinding[], inboundLinks?: number): IWorkItem {
   const hits: IHit[] = scripts.map(scriptRule);
   const contentParts = page.webParts.filter((w) => FURNITURE_WEB_PARTS.indexOf(typeKey(w.typeName)) < 0);
   const unmappable = page.webParts.filter((w) => isUnmappable(w.typeName));
@@ -146,7 +194,7 @@ export function classifyClassicPage(page: IClassicPageFinding, scripts: IScriptC
 
   if (page.pageType === 'AspxPage') hits.push(hit(RULE.PAGE_ASPX));
   else if (page.pageType === 'DelveBlogPage') hits.push(hit(RULE.PAGE_DELVE));
-  else if (empty) hits.push(hit(RULE.PAGE_EMPTY));
+  else if (empty) emptyPageHits(page, inboundLinks || 0).forEach((h) => hits.push(h));
   else {
     if (page.pageType === 'PublishingPage') {
       hits.push(hit(RULE.PAGE_PUBLISHING, page.pageLayout && page.pageLayout.name ? 'Layout: ' + page.pageLayout.name + '.' : undefined));
@@ -259,7 +307,8 @@ export const classifyFindings: ClassifyFindings = (input: IClassificationInput):
     } else orphans.push(s);
   });
 
-  input.classicPages.forEach((p) => items.push(classifyClassicPage(p, byPage[p.id] || [])));
+  const inbound = inboundLinkCounts(input.classicPages);
+  input.classicPages.forEach((p) => items.push(classifyClassicPage(p, byPage[p.id] || [], inbound[p.id] || 0)));
 
   const attached: { [id: string]: boolean } = {};
   input.publishingSites.forEach((site) => {

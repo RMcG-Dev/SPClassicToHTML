@@ -217,6 +217,62 @@ describe('classification rules (one test per rule id)', () => {
     expectRule(item, RULE.PAGE_EMPTY, 'Retire');
     expect(item.reasons[0].text).toContain('confirm');
   });
+  it(RULE.PAGE_EMPTY + ' with navigation checked: no navigation-unknown reason', () => {
+    const item = one(page({ textLength: 0, imageCount: 0, linkCount: 0, inSiteNavigation: false, isWelcomePage: false }));
+    expect(item.disposition).toBe('Retire');
+    expect(item.reasons.map((r) => r.ruleId)).toEqual([RULE.PAGE_EMPTY]);
+  });
+  it(RULE.PAGE_EMPTY_NAV_UNKNOWN + ' (stays Retire, says navigation was not checked)', () => {
+    const item = one(page({ textLength: 0, imageCount: 0, linkCount: 0, isWelcomePage: false }));
+    covered.push(RULE.PAGE_EMPTY_NAV_UNKNOWN);
+    expect(item.disposition).toBe('Retire');
+    expect(item.reasons.map((r) => r.ruleId)).toEqual([RULE.PAGE_EMPTY, RULE.PAGE_EMPTY_NAV_UNKNOWN]);
+    expect(item.reasons[1].text).toContain('navigation could not be checked');
+    expect(item.complexity).toBe('simple');
+  });
+  it(RULE.PAGE_EMPTY_DEFAULT + ' (the empty home page goes to a person)', () => {
+    const item = one(page({ textLength: 0, imageCount: 0, linkCount: 0, isWelcomePage: true, inSiteNavigation: false }));
+    expectRule(item, RULE.PAGE_EMPTY_DEFAULT, 'ManualReview');
+    expect(item.reasons.map((r) => r.ruleId)).toEqual([RULE.PAGE_EMPTY_DEFAULT]);
+    expect(item.reasons[0].text).toContain("site's home page");
+  });
+  it(RULE.PAGE_EMPTY_NAV, () => {
+    const item = one(page({ textLength: 0, imageCount: 0, linkCount: 0, inSiteNavigation: true }));
+    expectRule(item, RULE.PAGE_EMPTY_NAV, 'ManualReview');
+    expect(item.reasons.map((r) => r.ruleId)).not.toContain(RULE.PAGE_EMPTY);
+  });
+  it(RULE.PAGE_EMPTY_LINKED + ' (links compared case-insensitively, without fragment or query, %20 decoded)', () => {
+    const target = page({ textLength: 0, imageCount: 0, linkCount: 0, inSiteNavigation: false });
+    target.location.pageUrl = SITE + '/SitePages/Old%20Page.aspx';
+    const linker = page({ outboundLinks: [SITE.toUpperCase() + '/sitepages/old page.aspx?web=1#top'] });
+    const items = run([target, linker]);
+    expectRule(items[0], RULE.PAGE_EMPTY_LINKED, 'ManualReview');
+    expect(items[0].reasons[0].text).toContain('Linked from 1 other page(s).');
+    expect(items[1].disposition).toBe('AutoConvert');
+  });
+  it('a page linking to itself does not count as an inbound link', () => {
+    const self = page({ textLength: 0, imageCount: 0, linkCount: 0, inSiteNavigation: false });
+    self.outboundLinks = [self.location.pageUrl as string];
+    expect(one(self).disposition).toBe('Retire');
+  });
+  it('blog post links keep the post id: another post id does not count', () => {
+    const post = page({ pageType: 'BlogPage', textLength: 0, imageCount: 0, linkCount: 0, inSiteNavigation: false });
+    post.location.pageUrl = SITE + '/Lists/Posts/Post.aspx?ID=7';
+    const other = page({ outboundLinks: [SITE + '/Lists/Posts/Post.aspx?ID=8'] });
+    expect(run([post, other])[0].disposition).toBe('Retire');
+    const linking = page({ outboundLinks: [SITE + '/lists/posts/post.aspx?Source=x&id=7'] });
+    expectRule(run([post, linking])[0], RULE.PAGE_EMPTY_LINKED, 'ManualReview');
+  });
+  it('an empty page with several causes lists one reason per cause', () => {
+    const target = page({ textLength: 0, imageCount: 0, linkCount: 0, isWelcomePage: true, inSiteNavigation: true });
+    const linker = page({ outboundLinks: [target.location.pageUrl as string] });
+    const item = run([target, linker])[0];
+    expect(item.disposition).toBe('ManualReview');
+    expect(item.reasons.map((r) => r.ruleId)).toEqual([RULE.PAGE_EMPTY_DEFAULT, RULE.PAGE_EMPTY_NAV, RULE.PAGE_EMPTY_LINKED]);
+  });
+  it('home page, navigation and links do not change a page that has content', () => {
+    expect(one(page({ isWelcomePage: true, inSiteNavigation: true })).disposition).toBe('AutoConvert');
+  });
   it(RULE.PUB_SITE, () => {
     const items = run([], [], [pub()]);
     expectRule(items[0], RULE.PUB_SITE, 'AssistedConvert');

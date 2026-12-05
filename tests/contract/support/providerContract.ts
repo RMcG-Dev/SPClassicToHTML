@@ -53,7 +53,13 @@ async function errorOf(p: Promise<unknown>): Promise<ProviderError> {
   throw new Error('Expected a ProviderError');
 }
 
-export function runProviderContract(name: string, factory: ProviderFactory): void {
+/**
+ * Optional view of the HTTP requests a provider sent (LiveProvider over the fake server only),
+ * so the suite can prove that an over-limit file was never downloaded.
+ */
+export type RequestLog = (provider: ISharePointProvider) => string[] | undefined;
+
+export function runProviderContract(name: string, factory: ProviderFactory, requestLog?: RequestLog): void {
   describe('ISharePointProvider contract: ' + name, () => {
     const make = (options?: IContractProviderOptions): ISharePointProvider =>
       factory(createContractTenant(), options);
@@ -188,11 +194,33 @@ export function runProviderContract(name: string, factory: ProviderFactory): voi
           customMasterUrl: '/sites/classic/_catalogs/masterpage/custom.master',
           created: '2019-01-01T00:00:00Z',
           lastItemModified: '2026-11-01T00:00:00Z',
-          htmlFieldSecurityDomains: ['fabrikam.example', 'cdn.fabrikam.example']
+          htmlFieldSecurityDomains: ['fabrikam.example', 'cdn.fabrikam.example'],
+          welcomePage: '/sites/classic/SitePages/Home.aspx',
+          navigationUrls: [
+            '/sites/classic/SitePages/Home.aspx',
+            T.classic + '/SitePages/WebParts.aspx',
+            '/sites/classic/team'
+          ]
         });
         const pub = await p.getWeb(T.publishing);
         expect(pub.webTemplate).toBe('CMSPUBLISHING#0');
         expect(pub.htmlFieldSecurityDomains).toBeUndefined();
+      });
+
+      it('getWeb leaves the welcome page and navigation undefined when not available (F3)', async () => {
+        const team = await make().getWeb(T.team);
+        expect(team.welcomePage).toBeUndefined();
+        expect(team.navigationUrls).toBeUndefined();
+      });
+
+      it('getWeb returns an empty navigation list and a welcome page of a subweb (F3)', async () => {
+        const tenant = createContractTenant();
+        const teamWeb = (tenant.sites[0].rootWeb.webs || [])[0];
+        teamWeb.welcomePage = 'SitePages/Start.aspx';
+        teamWeb.navigation = [];
+        const w = await factory(tenant).getWeb(T.team);
+        expect(w.welcomePage).toBe('/sites/classic/team/SitePages/Start.aspx');
+        expect(w.navigationUrls).toEqual([]);
       });
 
       it('getSubwebs returns direct children only', async () => {
@@ -363,7 +391,7 @@ export function runProviderContract(name: string, factory: ProviderFactory): voi
     });
 
     describe('getFileText', () => {
-      it('reads the stored text and its UTF-8 size', async () => {
+      it('reads the stored text and its UTF-8 size (under the limit: unchanged)', async () => {
         const f = await make().getFileText(T.classic, '/sites/classic/SitePages/report.html', 1000);
         expect(f).toEqual({
           serverRelativeUrl: '/sites/classic/SitePages/report.html',
@@ -371,18 +399,52 @@ export function runProviderContract(name: string, factory: ProviderFactory): voi
           truncated: false,
           sizeBytes: utf8ByteLength(T.unicodeText)
         });
+        expect(f.notDownloaded).toBeUndefined();
+        const exact = await make().getFileText(
+          T.classic,
+          '/sites/classic/SitePages/report.html',
+          utf8ByteLength(T.unicodeText)
+        );
+        expect(exact.text).toBe(T.unicodeText);
+        expect(exact.notDownloaded).toBeUndefined();
       });
 
-      it('truncates to maxBytes without splitting a character', async () => {
+      it('does not download a file whose known size is over the limit (F1)', async () => {
         const p = make();
+        const f = await p.getFileText(T.classic, '/sites/classic/SitePages/report.html', 9);
+        expect(f).toEqual({
+          serverRelativeUrl: '/sites/classic/SitePages/report.html',
+          text: '',
+          truncated: true,
+          sizeBytes: utf8ByteLength(T.unicodeText),
+          notDownloaded: true
+        });
+        const zero = await p.getFileText(T.classic, '/sites/classic/SitePages/report.html', 0);
+        expect(zero).toEqual(expect.objectContaining({ text: '', truncated: true, notDownloaded: true }));
+        const urls = requestLog ? requestLog(p) : undefined;
+        if (urls) {
+          const reportUrls = urls.filter((u) => u.indexOf('report.html') >= 0);
+          expect(reportUrls.length).toBe(2);
+          expect(reportUrls.every((u) => /\?\$select=Length$/.test(u))).toBe(true);
+          expect(urls.filter((u) => /\/\$value$/.test(u))).toEqual([]);
+        }
+      });
+
+      it('truncates to maxBytes without splitting a character when the stored size is understated', async () => {
+        // The size SharePoint reports can lag the content; the download is then still cut to maxBytes.
+        const tenant = createContractTenant();
+        const report = tenant.sites[0].rootWeb.lists[0].items.filter(
+          (i) => i.fileLeafRef === 'report.html'
+        )[0];
+        report.sizeBytes = 5;
+        const p = factory(tenant);
         // 'a' 'b' (1+1) 'é' (2) '✓' (3) = 7 bytes; the emoji (4 bytes) does not fit in 9.
         const f = await p.getFileText(T.classic, '/sites/classic/SitePages/report.html', 9);
         expect(f.truncated).toBe(true);
+        expect(f.notDownloaded).toBeUndefined();
         expect(f.text).toBe('abé✓');
         expect(utf8ByteLength(f.text)).toBeLessThanOrEqual(9);
         expect(f.sizeBytes).toBe(utf8ByteLength(T.unicodeText));
-        const zero = await p.getFileText(T.classic, '/sites/classic/SitePages/report.html', 0);
-        expect(zero).toEqual(expect.objectContaining({ text: '', truncated: true }));
       });
 
       it('handles single quotes and spaces in the path', async () => {

@@ -28,6 +28,8 @@ export interface IFakeWeb {
   files: Record<string, string>;
   /** Files whose getFileText result is truncated to this many characters. */
   truncate?: Record<string, number>;
+  /** F1: files the provider reports as notDownloaded (over maxBytes), with their size in bytes. */
+  notDownloaded?: Record<string, number>;
   errors?: {
     getWeb?: ProviderError;
     getLists?: ProviderError;
@@ -118,6 +120,9 @@ export class FakeHtmlProvider implements ISharePointProvider {
     if (err) throw err;
     const text = w.files[serverRelativeUrl];
     if (text === undefined) throw new ProviderError('not-found', 'file not found', { status: 404 });
+    const size = w.notDownloaded && w.notDownloaded[serverRelativeUrl];
+    if (size !== undefined)
+      return { serverRelativeUrl, text: '', truncated: true, sizeBytes: size, notDownloaded: true };
     const cut = w.truncate && w.truncate[serverRelativeUrl];
     if (cut !== undefined)
       return { serverRelativeUrl, text: text.slice(0, cut), truncated: true, sizeBytes: text.length };
