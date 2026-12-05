@@ -17,19 +17,20 @@ Placeholders (never commit real values; the repository must not contain tenant n
   {{SCAN_ACCOUNT_UPN}}     the account that runs the scan, e.g. scan.account@contoso.onmicrosoft.com (L-16)
 Decision (D-028): this file keeps placeholders instead of real values, because it lives in the repository.
 
-Keep your real values in a local variables file OUTSIDE the repository, for example
-C:\Projects\c2h-local-vars.ps1, and dot-source it at the start of every PowerShell window (LOCAL):
+Keep your real values in a local variables file OUTSIDE the repository, C:\Projects\LIVE-RUN-VARS.ps1,
+and dot-source it at the start of every PowerShell window (LOCAL):
 
-    . C:\Projects\c2h-local-vars.ps1
+    . C:\Projects\LIVE-RUN-VARS.ps1
 
-Template for C:\Projects\c2h-local-vars.ps1 (LOCAL; copy it, replace the placeholders, never commit it):
+Template for C:\Projects\LIVE-RUN-VARS.ps1 (LOCAL; copy it, replace the placeholders, never commit it):
 
-    # c2h-local-vars.ps1 - Classic to HTML Pages live run values. Keep outside the repository.
+    # LIVE-RUN-VARS.ps1 - Classic to HTML Pages live run values. Keep outside the repository.
     $TestSiteUrl = '{{TEST_SITE_URL}}'
-    $SeedSiteUrl = '{{SEED_SITE_URL}}'
+    $SeedSiteUrl = '{{SEED_SITE_URL}}'          # a NEW site name; never the test site
     $AdminUrl    = '{{TENANT_ADMIN_URL}}'
     $ClientId    = '{{ENTRA_APP_CLIENT_ID}}'
     $ScanAccount = '{{SCAN_ACCOUNT_UPN}}'
+    $SeedOwner   = $ScanAccount                 # owner of the seed site (change if you want a different account)
     $RepoRoot    = 'C:\Projects\SPClassicToHTML'
     $LocalDir    = 'C:\Projects\c2h-local'      # seed manifests, logs, exports (outside the repository)
     # Derived from $SeedSiteUrl (no need to edit):
@@ -37,15 +38,14 @@ Template for C:\Projects\c2h-local-vars.ps1 (LOCAL; copy it, replace the placeho
     $SeedSite    = ([uri]$SeedSiteUrl).AbsolutePath.TrimEnd('/').Split('/')[-1]
     New-Item -ItemType Directory -Force -Path $LocalDir | Out-Null
 
-If you prefer not to use the file, run this block first in every new PowerShell window (LOCAL, sets variables only):
+The steps below always take these values from the file; none of them asks you to type a tenant, site or owner.
 
-    $TestSiteUrl = '{{TEST_SITE_URL}}'
-    $SeedSiteUrl = '{{SEED_SITE_URL}}'
-    $AdminUrl    = '{{TENANT_ADMIN_URL}}'
-    $ClientId    = '{{ENTRA_APP_CLIENT_ID}}'
-    $ScanAccount = '{{SCAN_ACCOUNT_UPN}}'
-    $RepoRoot    = 'C:\Projects\SPClassicToHTML'
-    $LocalDir    = 'C:\Projects\c2h-local'
+RUN ORDER (Round 3). The step numbers are kept from Rounds 1 and 2, but run them in this order:
+    L-0, L-1, L-2, L-8 (seed the new site), L-3 (deploy once), L-4, L-5, L-6 (test site, then seed site),
+    L-7 (needs the seed site from L-8), L-10, L-11, L-13 (control-centre page on the seed site), L-14, L-15,
+    L-16, L-17 (dry run).
+    L-12 is only for a seed site created with the Round 1 script; a site seeded now with L-8 already has
+    S1-S15. L-9 is clean-up, run only when you are finished.
 
 
 L-0  Get the code onto the development machine (LOCAL; the tag push in 0d is a WRITE to GitHub)
@@ -144,20 +144,30 @@ npm run build
 Get-Item (Join-Path $RepoRoot 'sharepoint\solution\classic-to-html-pages.sppkg') | Select-Object FullName, Length, LastWriteTime
 
 
-L-3  Deploy the package tenant-wide (WRITE - uploads and deploys an app to the tenant app catalog)
--------------------------------------------------------------------------------------------------
-# This is a WRITE to the tenant app catalog: it uploads classic-to-html-pages.sppkg, trusts it and makes the
-# web part available on all sites (the package uses skipFeatureDeployment: true). Needs the SharePoint
-# Administrator role or ownership of the app catalog site. The web part itself only reads.
+L-3  Deploy the current package tenant-wide, once (WRITE - uploads and deploys an app to the tenant app catalog)
+-------------------------------------------------------------------------------------------------------------
+# The ONE deploy step for every round (it replaces the old L-13 deploy). Build first (L-2), then deploy the
+# package you just built. This is a WRITE to the tenant app catalog: it uploads classic-to-html-pages.sppkg,
+# trusts it and makes the web part available on all sites (skipFeatureDeployment: true); -Overwrite replaces
+# an earlier version. Needs the SharePoint Administrator role or ownership of the app catalog site.
+# The package requests NO Entra API permissions (PERMISSIONS.md). Its write features are off by default and
+# run as the signed-in user only after Convert mode is switched on per session (D-036).
 
-# 3a  READ-ONLY - find the tenant app catalog.
+# 3a  LOCAL - the package from L-2 must exist and be newer than the last commit you pulled.
+$Package = Join-Path $RepoRoot 'sharepoint\solution\classic-to-html-pages.sppkg'
+Get-Item $Package | Select-Object FullName, Length, LastWriteTime
+
+# 3b  READ-ONLY - find the tenant app catalog.
 $admin = Connect-PnPOnline -Url $AdminUrl -Interactive -ClientId $ClientId -ReturnConnection
 $appCatalogUrl = Get-PnPTenantAppCatalogUrl -Connection $admin
 $appCatalogUrl
 
-# 3b  WRITE - upload, deploy and make available to all sites.
+# 3c  WRITE - upload, deploy and make available to all sites.
 $catalog = Connect-PnPOnline -Url $appCatalogUrl -Interactive -ClientId $ClientId -ReturnConnection
-Add-PnPApp -Path (Join-Path $RepoRoot 'sharepoint\solution\classic-to-html-pages.sppkg') -Scope Tenant -Publish -SkipFeatureDeployment -Overwrite -Connection $catalog
+Add-PnPApp -Path $Package -Scope Tenant -Publish -SkipFeatureDeployment -Overwrite -Connection $catalog
+
+# 3d  READ-ONLY - confirm the version is deployed (then run L-4 for the permission check).
+Get-PnPApp -Scope Tenant -Connection $catalog | Where-Object { $_.Title -like 'classic-to-html-pages*' } | Select-Object Title, AppCatalogVersion, Deployed
 
 # Manual alternative (same WRITE): SharePoint admin center > More features > Apps > Open > App Catalog >
 # Upload classic-to-html-pages.sppkg > in the dialog tick "Make this solution available to all sites in the
@@ -223,16 +233,19 @@ L-6  Scan the test site and export results (READ-ONLY)
    anything that looks wrong, and the CDN URL from 5.
 
 
-L-7  Check behaviours marked UNVERIFIED in FINDINGS (READ-ONLY)
----------------------------------------------------------------
+L-7  Check behaviours marked UNVERIFIED in FINDINGS (READ-ONLY; run AFTER L-8)
+------------------------------------------------------------------------------
+# 7a and 7d look for pages the seed script creates, so they connect to the SEED site (run L-8 first).
+# 7b and 7c read the test site.
+$seed = Connect-PnPOnline -Url $SeedSiteUrl -Interactive -ClientId $ClientId -ReturnConnection
 $site = Connect-PnPOnline -Url $TestSiteUrl -Interactive -ClientId $ClientId -ReturnConnection
-$sitePath = ([uri]$TestSiteUrl).AbsolutePath.TrimEnd('/')
+$seedPath = ([uri]$SeedSiteUrl).AbsolutePath.TrimEnd('/')
 
-# 7a  READ-ONLY - is Script Editor "Content" exposed by GetLimitedWebPartManager (FINDINGS F-04)?
-#     Use a classic page that has a Script Editor web part (e.g. Seed-ScriptStatic.aspx on the seed site, L-8).
-$pagePath = "$sitePath/SitePages/Seed-ScriptStatic.aspx"
+# 7a  READ-ONLY (seed site) - is Script Editor "Content" exposed by GetLimitedWebPartManager (FINDINGS F-04)?
+#     Seed-ScriptStatic.aspx (S5) has a Script Editor web part.
+$pagePath = "$seedPath/SitePages/Seed-ScriptStatic.aspx"
 $wpUrl = "/_api/web/GetFileByServerRelativePath(decodedurl='$pagePath')/GetLimitedWebPartManager(scope=1)/WebParts?`$expand=WebPart/Properties"
-$wps = Invoke-PnPSPRestMethod -Method Get -Url $wpUrl -Connection $site
+$wps = Invoke-PnPSPRestMethod -Method Get -Url $wpUrl -Connection $seed
 $wps.value | ForEach-Object { $_.WebPart.Properties | ConvertTo-Json -Depth 3 }
 # Report: is there a "Content" property with the script HTML, or only Title/ChromeType etc.?
 
@@ -248,30 +261,33 @@ Get-PnPListItem -List 'Site Pages' -PageSize 500 -Fields 'FileLeafRef', 'File_x0
 Invoke-PnPSPRestMethod -Method Get -Url '/_api/site/CustomScriptSafeDomains' -Connection $site | ConvertTo-Json -Depth 3
 # Report: the output, or the full error text (e.g. access denied / not found / resource not found).
 
-# 7d  READ-ONLY - web part page identification field on a known web part page (seed site S2).
-Get-PnPListItem -List 'Documents' -PageSize 500 -Fields 'FileLeafRef', 'HTML_x0020_File_x0020_Type', 'ContentTypeId' -Connection $site |
+# 7d  READ-ONLY (seed site) - web part page identification field on known web part pages (S2, S11).
+Get-PnPListItem -List 'Documents' -PageSize 500 -Fields 'FileLeafRef', 'HTML_x0020_File_x0020_Type', 'ContentTypeId' -Connection $seed |
     Where-Object { $_.FieldValues['FileLeafRef'] -like '*.aspx' } |
     ForEach-Object { '{0}  {1}  {2}' -f $_.FieldValues['FileLeafRef'], $_.FieldValues['HTML_x0020_File_x0020_Type'], $_.FieldValues['ContentTypeId'] }
 
 
-L-8  (Optional) Seed a NEW dedicated test site and compare (WRITE - creates a new site collection)
--------------------------------------------------------------------------------------------------
-# WRITE: scripts/SEED-TEST-SITE.ps1 creates a NEW classic site collection and content. It refuses existing
-# sites, protected names (SharePointSearchDirectoryAgent) and the publishing step from 2027-03-01
-# (use -SkipPublishing then). It temporarily allows custom script on the NEW site only and sets it back
-# at the end. Needs the SharePoint Administrator role. Choose a site name that does not exist.
-Set-Location $RepoRoot
-$SeedTenant = 'contoso'            # replace with your tenant short name (the part before .sharepoint.com)
-$SeedSite   = 'ClassicSeed01'      # a NEW site name
-$SeedOwner  = 'admin@contoso.onmicrosoft.com'   # replace with your UPN
+L-8  Seed a NEW dedicated test site and compare (WRITE - creates a new site collection)
+--------------------------------------------------------------------------------------
+# WRITE: scripts/SEED-TEST-SITE.ps1 creates a NEW classic site collection with all seed items S1-S15. It
+# refuses existing sites, protected names (SharePointSearchDirectoryAgent) and the publishing step from
+# 2027-03-01 (use -SkipPublishing then). It temporarily allows custom script on the NEW site only and sets it
+# back at the end. Needs the SharePoint Administrator role.
+# $SeedTenant, $SeedSite and $SeedOwner come from LIVE-RUN-VARS.ps1 (derived from $SeedSiteUrl and
+# $ScanAccount); do not type them here. Run from $LocalDir so the seed manifest (personal data: the owner)
+# is written outside the repository; the script is called by its full path.
+# L-12 is only needed for a site seeded with the Round 1 script; a site seeded here already has S1-S15.
+Set-Location $LocalDir
+"Seed site: $SeedSiteUrl  (tenant $SeedTenant, site $SeedSite)"    # LOCAL - check before going on
 
 # 8a  Dry run first - signs in and reads only; prints "What if:" for every write. Nothing is created.
-.\scripts\SEED-TEST-SITE.ps1 -TenantName $SeedTenant -SiteName $SeedSite -Owner $SeedOwner -ClientId $ClientId -WhatIf
+#     Compare the listed items with the S1-S15 table below before running 8b.
+& (Join-Path $RepoRoot 'scripts\SEED-TEST-SITE.ps1') -TenantName $SeedTenant -SiteName $SeedSite -Owner $SeedOwner -ClientId $ClientId -WhatIf
 
 # 8b  WRITE - for real. You will be asked to type the site name, then to confirm each write
 #     (answer A = Yes to All once you are happy). A manifest seed-manifest-<site>-<time>.local.json is written
-#     to the current folder.
-.\scripts\SEED-TEST-SITE.ps1 -TenantName $SeedTenant -SiteName $SeedSite -Owner $SeedOwner -ClientId $ClientId
+#     to $LocalDir; keep it, RESET-SEED-SITE.ps1 (L-17) needs it.
+& (Join-Path $RepoRoot 'scripts\SEED-TEST-SITE.ps1') -TenantName $SeedTenant -SiteName $SeedSite -Owner $SeedOwner -ClientId $ClientId
 
 # 8c  READ-ONLY - scan the seed site: set the control-centre web part scope to the seed site URL
 #     (https://<tenant>.sharepoint.com/sites/<SeedSite>), run L-6 and L-7 against it, and compare with the table.
@@ -315,7 +331,6 @@ Remove-PnPApp -Identity $app.Id -Scope Tenant -Connection $catalog
 
 # 9c  WRITE - delete the SEED site only (L-8). Never point this at any other site. Goes to the recycle bin.
 $admin = Connect-PnPOnline -Url $AdminUrl -Interactive -ClientId $ClientId -ReturnConnection
-$SeedSiteUrl = "https://$SeedTenant.sharepoint.com/sites/$SeedSite"
 Get-PnPTenantSite -Identity $SeedSiteUrl -Connection $admin | Select-Object Url, Template, Title   # READ-ONLY: check first
 Remove-PnPTenantSite -Url $SeedSiteUrl -Connection $admin
 
@@ -359,14 +374,17 @@ $seed = Connect-PnPOnline -Url $SeedSiteUrl -Interactive -ClientId $ClientId -Re
 
 # 11a  READ-ONLY - Site Pages list, its properties and its root folder properties as JSON (FINDINGS F-12):
 #      is "Allow HTML files" readable anywhere? Saved to files so 11b can compare.
+#      The two /Properties probes may return an error; harmless (some tenants do not expose them). Each probe
+#      runs on its own, so an error in one does not stop the others; the error text is saved instead.
 $probe = [ordered]@{
     List           = "/_api/web/lists/getbytitle('Site Pages')?`$select=*"
     ListProperties = "/_api/web/lists/getbytitle('Site Pages')/Properties"
     RootFolderProps = "/_api/web/lists/getbytitle('Site Pages')/RootFolder/Properties"
 }
 foreach ($name in $probe.Keys) {
-    Invoke-PnPSPRestMethod -Method Get -Url $probe[$name] -Connection $seed | ConvertTo-Json -Depth 5 |
-        Set-Content -LiteralPath (Join-Path $LocalDir "sitepages-$name-before.json") -Encoding utf8
+    $out = Join-Path $LocalDir "sitepages-$name-before.json"
+    try { Invoke-PnPSPRestMethod -Method Get -Url $probe[$name] -Connection $seed -ErrorAction Stop | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $out -Encoding utf8 }
+    catch { "ERROR: $($_.Exception.Message)" | Set-Content -LiteralPath $out -Encoding utf8; "$name : error saved (harmless)" }
 }
 # Note in LIVE-RESULTS-R1.md whether "Allow HTML files" is currently ON or OFF for the seed site's Site Pages
 # (Site Pages > Library settings, the "Allow HTML files" option; FINDINGS F-02).
@@ -377,8 +395,9 @@ foreach ($name in $probe.Keys) {
 #      Run the next three lines (11b-after, READ-ONLY) only AFTER you have switched the setting; do not
 #      paste them together with 11a.
 foreach ($name in $probe.Keys) {
-    Invoke-PnPSPRestMethod -Method Get -Url $probe[$name] -Connection $seed | ConvertTo-Json -Depth 5 |
-        Set-Content -LiteralPath (Join-Path $LocalDir "sitepages-$name-after.json") -Encoding utf8
+    $out = Join-Path $LocalDir "sitepages-$name-after.json"
+    try { Invoke-PnPSPRestMethod -Method Get -Url $probe[$name] -Connection $seed -ErrorAction Stop | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $out -Encoding utf8 }
+    catch { "ERROR: $($_.Exception.Message)" | Set-Content -LiteralPath $out -Encoding utf8; "$name : error saved (harmless)" }
 }
 # LOCAL - compare the two states (lines that differ):
 foreach ($name in $probe.Keys) {
@@ -401,6 +420,7 @@ Invoke-PnPSPRestMethod -Method Get -Url '/_api/site/CustomScriptSafeDomains' -Co
 
 L-12  Re-seed the SEED site with the Round 2 items (WRITE - seed site only; dry run first)
 -----------------------------------------------------------------------------------------
+# ONLY for a seed site created with the Round 1 script. A site seeded with L-8 now already has S1-S15: skip L-12.
 # WRITE: scripts/SEED-TEST-SITE.ps1 -ExistingSeedSite adds the missing seed items (S10-S15, and any S1-S9 item
 # that is missing) to the EXISTING seed site. It refuses any site without the seed marker in its description;
 # a Round 1 seed site (no marker yet) is accepted only with its title "Classic seed <name>" AND its Round 1
@@ -433,27 +453,27 @@ Get-PnPHomePage -Connection $seed
 # Report back: the summary table printed by the script, the manifest, and any row where the scan disagrees.
 
 
-L-13  Deploy the Round 2 package (WRITE - uploads and deploys an app to the tenant app catalog)
-----------------------------------------------------------------------------------------------
-# WRITE to the tenant app catalog, same as L-3: replaces classic-to-html-pages.sppkg with the Round 2 build.
-# Round 2 still requests NO Entra API permissions (PERMISSIONS.md); the write features are off by default and
-# run as the signed-in user only after Convert mode is switched on per session (D-036).
-# 13a  LOCAL - build (L-2).
-Set-Location $RepoRoot
-git pull --ff-only origin main
-npm ci
-npm test
-npm run build
-# 13b  READ-ONLY then WRITE - reuse L-3 3a and 3b exactly (Add-PnPApp ... -Overwrite).
-$admin = Connect-PnPOnline -Url $AdminUrl -Interactive -ClientId $ClientId -ReturnConnection
-$appCatalogUrl = Get-PnPTenantAppCatalogUrl -Connection $admin
-$catalog = Connect-PnPOnline -Url $appCatalogUrl -Interactive -ClientId $ClientId -ReturnConnection
-Add-PnPApp -Path (Join-Path $RepoRoot 'sharepoint\solution\classic-to-html-pages.sppkg') -Scope Tenant -Publish -SkipFeatureDeployment -Overwrite -Connection $catalog
-# 13c  READ-ONLY - confirm the version and that no API permission request is pending (L-4).
-Get-PnPApp -Scope Tenant -Connection $catalog | Where-Object { $_.Title -like 'classic-to-html-pages*' } | Select-Object Title, AppCatalogVersion, Deployed
-Get-PnPTenantServicePrincipalPermissionRequests -Connection $admin
-# 13d  WRITE (creates one page on the SEED site) - put a control-centre page on the seed site too, using L-5
-#      with $TestSiteUrl replaced by $SeedSiteUrl, so Convert can be run from the seed site itself.
+L-13  Control-centre page on the SEED site (WRITE - creates one page on the seed site)
+-------------------------------------------------------------------------------------
+# The deploy that used to be here is now the single step L-3 (deploy once; -Overwrite replaces an older build).
+# This step only adds a control-centre page to the SEED site, so Convert can be run from the seed site itself.
+# WRITE: creates one modern page on the seed site and adds the web part (same commands as L-5, other site).
+$seed = Connect-PnPOnline -Url $SeedSiteUrl -Interactive -ClientId $ClientId -ReturnConnection
+
+# 13a  WRITE - create the page (fails safely if a page with this name already exists).
+Add-PnPPage -Name 'Classic-to-HTML-Control-Centre' -LayoutType Article -Connection $seed
+
+# 13b  READ-ONLY - find the web part component (manifest id 4f9ca698-f654-4c2d-a3f3-de407180af51).
+$component = Get-PnPPageComponent -Page 'Classic-to-HTML-Control-Centre' -ListAvailable -Connection $seed |
+    Where-Object { $_.Id -eq '4f9ca698-f654-4c2d-a3f3-de407180af51' } | Select-Object -First 1
+$component | Select-Object Name, Id
+
+# 13c  WRITE - add the web part and publish the page.
+Add-PnPPageWebPart -Page 'Classic-to-HTML-Control-Centre' -Component $component -Connection $seed
+Set-PnPPage -Identity 'Classic-to-HTML-Control-Centre' -Publish -Connection $seed
+
+# 13d  Configure (WRITE to the page's web part properties only, in the browser): Data source = Live;
+#      Scope (site URL) = the seed site URL; Tenant-wide = Off. Republish the page.
 
 
 L-14  Convert recipe on the SEED site only (WRITE - creates pages on the seed site; READ-ONLY checks)

@@ -60,8 +60,8 @@ describe('end-to-end over the demo tenant (MockProvider, no tenant contact)', ()
     const committed = fs.readFileSync(
       path.join(__dirname, '../../src/engine/demo/demoTenant.generated.ts'),
       'utf8'
-    );
-    expect(committed).toBe(render());
+    ).replace(/\r\n/g, '\n'); // a Windows checkout may hold CRLF
+    expect(committed).toBe(render().replace(/\r\n/g, '\n'));
   });
 
   it('records coverage honestly, including the access-denied site', () => {

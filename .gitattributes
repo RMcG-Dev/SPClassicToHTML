@@ -2,3 +2,5 @@
 *.snap text eol=lf
 fixtures/** text eol=lf
 *.png binary
+src/contracts/schemas/*.json text eol=lf
+src/engine/demo/*.generated.ts text eol=lf

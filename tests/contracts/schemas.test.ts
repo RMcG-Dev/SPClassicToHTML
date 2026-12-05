@@ -14,8 +14,9 @@ describe('contract JSON schemas', () => {
   const generated: Record<string, string> = generate();
 
   it.each(Object.keys(generated))('%s.schema.json is committed and current', (name) => {
-    const committed = fs.readFileSync(path.join(dir, name + '.schema.json'), 'utf8');
-    expect(committed).toBe(generated[name]);
+    // Compare line content, not line endings: a Windows checkout (core.autocrlf) may hold CRLF.
+    const committed = fs.readFileSync(path.join(dir, name + '.schema.json'), 'utf8').replace(/\r\n/g, '\n');
+    expect(committed).toBe(generated[name].replace(/\r\n/g, '\n'));
   });
 
   it.each(Object.keys(generated))('%s.schema.json compiles under Ajv', (name) => {

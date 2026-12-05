@@ -21,8 +21,8 @@ Round 2 status: **2,010 tests in 81 suites passing, 1 skipped** (`npm test`, 202
 
 ### Needs a live tenant run (steps in LIVE-RUN-COMMANDS.txt)
 - L-10, L-11: tenant HTML page guidance (`/_html/llms.txt`), whether "Allow HTML files" is readable anywhere, HTML-related features, CustomScriptSafeDomains.
-- L-12: re-seed the SEED site with Round 2 items (dry run first).
-- L-13: deploy the Round 2 package.
+- L-12: re-seed a Round 1 seed site with Round 2 items (dry run first); not needed for a site seeded with L-8 in Round 3.
+- L-13: control-centre page on the SEED site (the deploy is the single step L-3, D5 in Round 3).
 - L-14: Convert on the SEED site only: page creation through `/_api/sitepages/pages` (UNVERIFIED on Learn, F-07), exact rights needed, server renames, CanvasContent1 accepted as generated, publish, reconciliation on real pages, rollback, repeated wave.
 - L-15: Toolkit checks in the browser (axe in the sandbox inside SharePoint's own CSP), one optional upload of an .html file.
 - L-16, L-17: scan account access and seed reset.
@@ -55,7 +55,7 @@ Round 1 status: **800 tests in 35 suites, all passing** (`npm test`, 2026-12-05)
 - L-1: whether the HTML pages feature (b35f1374-...) is on the test site; HTML page count via PnP.
 - L-3 to L-6: deploy, add the web part, run a **live, read-only** scan of the test site; check the coverage statement, HTML page inventory and exports.
 - L-6: record the real Microsoft CDN URL used by a Copilot-generated chart page, to calibrate `cdnConfig.ts`.
-- L-7: whether REST exposes Script Editor `Content`, Content Editor `ContentLink` and `ZoneId` through GetLimitedWebPartManager; content type of uploaded .html pages; readability of `CustomScriptSafeDomains`; search postquery response shape and DocId paging; `effectiveBasePermissions` on a NoScript site.
+- L-7 (after L-8; 7a and 7d on the SEED site): whether REST exposes Script Editor `Content`, Content Editor `ContentLink` and `ZoneId` through GetLimitedWebPartManager; content type of uploaded .html pages; readability of `CustomScriptSafeDomains`; search postquery response shape and DocId paging; `effectiveBasePermissions` on a NoScript site.
 - L-8: seed a NEW dedicated site (first with -WhatIf), scan it and compare with the expected dispositions table (classic detection cannot be validated on the modern test site).
 - Workbench/manual: theme variants and Windows high contrast, 320 px reflow, screen reader progress announcements, downloads in Edge and Chrome inside SharePoint.
 - CSP behaviour inside HTML pages for external images, fonts, eval and inline handlers (UNVERIFIED, see FINDINGS F-02).

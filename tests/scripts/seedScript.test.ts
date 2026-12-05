@@ -277,7 +277,50 @@ describe('LIVE-RUN-COMMANDS.txt', () => {
     const placeholders = liveRunText.match(/\{\{[A-Z_]+\}\}/g) || [];
     const unknown = placeholders.filter((p) => ['{{TEST_SITE_URL}}', '{{SEED_SITE_URL}}', '{{TENANT_ADMIN_URL}}', '{{ENTRA_APP_CLIENT_ID}}', '{{SCAN_ACCOUNT_UPN}}'].indexOf(p) < 0);
     expect(unknown).toEqual([]);
-    expect(liveRunText).toContain('. C:\\Projects\\c2h-local-vars.ps1');
+    expect(liveRunText).toContain('. C:\\Projects\\LIVE-RUN-VARS.ps1');
+    expect(liveRunText).not.toContain('c2h-local-vars');
+  });
+
+  it('defines every variable the steps use in the LIVE-RUN-VARS.ps1 template (D3)', () => {
+    const template = liveRunText.slice(liveRunText.indexOf('Template for C:\\Projects\\LIVE-RUN-VARS.ps1'), liveRunText.indexOf('RUN ORDER'));
+    ['$TestSiteUrl', '$SeedSiteUrl', '$AdminUrl', '$ClientId', '$ScanAccount', '$SeedOwner   = $ScanAccount', '$RepoRoot', '$LocalDir', '$SeedTenant  = ([uri]$SeedSiteUrl)', '$SeedSite    = ([uri]$SeedSiteUrl)']
+      .forEach((v) => expect(template).toContain(v));
+  });
+
+  it('runs L-7 7a and 7d against the SEED site, after L-8 (D1)', () => {
+    const l7 = liveRunText.slice(liveRunText.indexOf('\nL-7 '), liveRunText.indexOf('\nL-8 '));
+    const a = l7.slice(l7.indexOf('# 7a  '), l7.indexOf('# 7b  '));
+    const d = l7.slice(l7.indexOf('# 7d  '));
+    expect(a).toContain('-Connection $seed');
+    expect(d).toContain('-Connection $seed');
+    expect(l7).toContain('Connect-PnPOnline -Url $SeedSiteUrl');
+    const order = liveRunText.slice(liveRunText.indexOf('RUN ORDER'), liveRunText.indexOf('\nL-0 '));
+    expect(order.indexOf('L-8')).toBeLessThan(order.indexOf('L-7'));
+  });
+
+  it('seeds from $LocalDir by full script path, with no hard-coded tenant, site or owner (D2)', () => {
+    const l8 = liveRunText.slice(liveRunText.indexOf('\nL-8 '), liveRunText.indexOf('\nL-9 '));
+    expect(l8).toContain('Set-Location $LocalDir');
+    expect(l8).not.toMatch(/^\$Seed(Tenant|Site|Owner)\s*=/m);
+    expect(l8).not.toMatch(/^\.\\scripts\\SEED-TEST-SITE\.ps1/m);
+    const calls = l8.split(/\r?\n/).filter((l) => /^& \(Join-Path \$RepoRoot 'scripts\\SEED-TEST-SITE\.ps1'\)/.test(l));
+    expect(calls.length).toBe(2);
+    expect(calls[0]).toMatch(/-WhatIf$/);
+    expect(l8).toContain('L-12 is only needed for a site seeded with the Round 1 script');
+  });
+
+  it('marks the L-11a /Properties probe as harmless if it errors (D4)', () => {
+    const l11a = liveRunText.slice(liveRunText.indexOf('# 11a'), liveRunText.indexOf('# 11b'));
+    expect(l11a).toContain('may return an error; harmless');
+  });
+
+  it('has one deploy step (D5): only L-3 runs Add-PnPApp', () => {
+    const adds = liveRunText.split(/\r?\n/).filter((l) => /^Add-PnPApp /.test(l));
+    expect(adds.length).toBe(1);
+    const l3 = liveRunText.slice(liveRunText.indexOf('\nL-3 '), liveRunText.indexOf('\nL-4 '));
+    expect(l3).toContain('Add-PnPApp');
+    const l13 = liveRunText.slice(liveRunText.indexOf('\nL-13 '), liveRunText.indexOf('\nL-14 '));
+    expect(l13).not.toContain('Add-PnPApp');
   });
 
   it('runs the Round 2 scripts with -WhatIf before the real run', () => {
