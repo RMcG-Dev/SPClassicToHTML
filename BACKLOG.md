@@ -34,3 +34,10 @@ Each round is capped at six committed items. Everything here is design notes onl
 - **B-23 Embed, Hero, Highlighted content, Events and News mappings** once property schemas are confirmed (F-07, D-034).
 - **B-24 Theme capture for other sites** without POST reads (D-038), for example by hosting the web part on each target site or a documented GET if Microsoft adds one.
 
+## From the Round 2 review (low severity, not fixed in Round 2)
+- **B-25** `findUnsafeHtml` is a regex backstop and misses `<svg/onload>`, `<img/src/onerror>` and entity-encoded `javascript:`; replace with an `IHtmlParser` attribute walk (the converter already rebuilds from an allow-list).
+- **B-26** Approvals and diff ids use 32-bit FNV-1a; move to SHA-256 (`crypto.subtle`) at the UI edge.
+- **B-27** Rollback cannot be cancelled and is not paced after throttling (safe: throttled items are listed as failed).
+- **B-28** `lazyWrite.requireGrant` checks the grant exists only; the provider and service validate it. Add `grantMatches` there too.
+- **B-29** `SEED-TEST-SITE.ps1 -ExistingSeedSite` rewrites S1 content and always sets custom script back to "deny"; record the prior state or fix the wording in L-12.
+- **B-30** `RESET-SEED-SITE.ps1` should reject `..` segments and compare `modifiedAt` as well as the version label (the UniqueId check already protects).

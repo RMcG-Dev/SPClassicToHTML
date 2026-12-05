@@ -21,13 +21,13 @@ Why none is needed: the web part calls SharePoint REST and SharePoint Search on 
 | Add the web part to a page on the control-centre site | Site owner of that site |
 
 ## Requests made (all read)
-`GET /_api/web`, `/_api/site`, `/_api/web/webs`, `/_api/web/lists`, `/_api/web/lists(guid)/items`, `/_api/web/features`, `/_api/site/features`, `/_api/web/effectiveBasePermissions`, `/_api/web/currentuser`, `/_api/site/CustomScriptSafeDomains`, `/_api/web/lists(guid)/fields`, `/_api/web/GetFileByServerRelativePath(...)/$value`, `/_api/web/GetFileByServerRelativePath(...)/GetLimitedWebPartManager(scope=1)/WebParts`, and `POST /_api/search/postquery` (a read-only query; POST is required for long queries). The LiveProvider enforces an allow-list of HTTP methods, endpoint patterns and hosts (only this tenant's SharePoint hosts) before any request is sent (`src/engine/providers/live/requestPolicy.ts`).
+`GET /_api/web`, `/_api/site`, `/_api/web/webs`, `/_api/web/lists`, `/_api/web/lists(guid)/items`, `/_api/web/features`, `/_api/site/features`, `/_api/web/effectiveBasePermissions`, `/_api/web/currentuser`, `/_api/site/CustomScriptSafeDomains`, `/_api/web/lists(guid)/fields`, `/_api/web/GetFileByServerRelativePath(...)/$value` (after `?$select=Length` to check the size first, F1), `/_api/web/navigation/QuickLaunch` and `/_api/web/navigation/TopNavigationBar` (F3), `/_api/web/GetFileByServerRelativePath(...)/GetLimitedWebPartManager(scope=1)/WebParts`, and `POST /_api/search/postquery` (a read-only query; POST is required for long queries). The LiveProvider enforces an allow-list of HTTP methods, endpoint patterns and hosts (only this tenant's SharePoint hosts) before any request is sent (`src/engine/providers/live/requestPolicy.ts`).
 
 ## Data kept in the browser
 Scan checkpoints (used for pause, cancel and resume) contain findings, including author and editor names. They are kept in **sessionStorage** only, keyed by the hosting site and user, and disappear when the browser tab closes (D-024). Exports are files the user downloads; label and keep them in-tenant (A10).
 
 ## Writes (Round 2): what the signed-in user needs
-Writes run as the signed-in user through SPHttpClient, so SharePoint itself limits them to that user's rights. The web part adds its own rails on top (CLAUDE.md W1-W8): Convert mode off by default and per session, typed confirmation of the site collection, per-run allow-list enforced inside the provider, never overwrite, never delete originals, never change settings.
+Writes run as the signed-in user through SPHttpClient, so SharePoint itself limits them to that user's rights. The web part adds its own rails on top (CLAUDE.md W1-W8): Convert mode off by default and per session, typed confirmation of the site collection, per-run allow-list enforced inside the provider and limited to that site collection (D-052), never overwrite, never delete originals, never change settings.
 
 | Write | SharePoint right needed on the target web | Notes |
 |---|---|---|
@@ -35,7 +35,7 @@ Writes run as the signed-in user through SPHttpClient, so SharePoint itself limi
 | Publish the created page (optional, off by default) | Approve Items when Site Pages requires content approval; otherwise Edit Items | `publishPages` setting (D-035). |
 | Upload an .html file to Site Pages (`Files/AddUsingPath`, Overwrite false) | Add Items on Site Pages | Only after per-file approval; refused when Allow HTML files is known off (D-041). |
 | Recycle an object the run created (rollback, `POST .../recycle()`) | Delete Items on Site Pages | Only objects in the run's manifest and only if unmodified (D-045). Goes to the site recycle bin (restorable). |
-| Read-back for diff, reconciliation and rollback checks | Read | GET only. |
+| Read-back for diff, reconciliation and rollback checks | Read | GET only: `GetFileByServerRelativePath(...)` with `ListItemAllFields`, `web/lists?$filter=BaseTemplate eq 119` (find Site Pages), `sitepages/pages(id)?$select=...` (after create and for reconciliation). |
 
 What the web part never does: change site or library settings (Allow HTML files, custom script, versioning, content approval), create libraries or sites, delete anything, overwrite any file, modify an original page, set author or created metadata (D-033).
 

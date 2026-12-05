@@ -374,6 +374,8 @@ foreach ($name in $probe.Keys) {
 # 11b  (Optional) WRITE - seed site only, by hand in the browser: switch "Allow HTML files" to the other
 #      state, re-run the loop below (READ-ONLY), then switch it BACK to the original state.
 #      This changes one library setting on the SEED site; never do this on another site.
+#      Run the next three lines (11b-after, READ-ONLY) only AFTER you have switched the setting; do not
+#      paste them together with 11a.
 foreach ($name in $probe.Keys) {
     Invoke-PnPSPRestMethod -Method Get -Url $probe[$name] -Connection $seed | ConvertTo-Json -Depth 5 |
         Set-Content -LiteralPath (Join-Path $LocalDir "sitepages-$name-after.json") -Encoding utf8
