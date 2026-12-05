@@ -128,5 +128,5 @@ test('factory: demo runs the engine over the demo tenant only; live uses SPHttpC
   ).toBe(true);
   const w = createReportWriters();
   expect(typeof w.json).toBe('function');
-  expect(createReportWriters()).toBe(w);
+  expect(typeof createReportWriters().csv).toBe("function");
 });

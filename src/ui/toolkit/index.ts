@@ -8,3 +8,5 @@ export { SandboxPreview, createSandboxAxeRunner, createNonce, DEFAULT_AXE_TIMEOU
 export type { ISandboxPreviewProps, ISandboxAxeRunnerOptions } from './SandboxFrame';
 export { CheckReportView } from './CheckReportView';
 export { MAX_CHECK_FILE_BYTES } from './toolkitModel';
+export { ToolkitService } from './toolkitService';
+export type { IToolkitServiceDeps } from './toolkitService';

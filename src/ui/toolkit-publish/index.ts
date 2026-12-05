@@ -7,3 +7,4 @@ export type { IUploadToSitePagesProps, IUploadFile } from './UploadToSitePages';
 
 /** Write-module marker (scripts/dev/check-bundle-boundary.js): this chunk must stay lazy. */
 export const TOOLKIT_PUBLISH_MARKER = 'c2h-write-module-7e1f:toolkit-publish';
+export { ToolkitPublishService } from './toolkitPublishService';

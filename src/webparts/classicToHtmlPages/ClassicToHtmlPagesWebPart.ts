@@ -19,6 +19,10 @@ import { parseSiteUrlLines, RATE_CARD_OPTIONS, SETTINGS_DEFAULTS, type DataSourc
 import { format } from '../../ui/format';
 import { label } from '../../ui/labels';
 import { createAssessmentService, createReportWriters } from './serviceFactory';
+import { createRound2Host } from './round2Host';
+import type { IHtmlCheckReport, IThemeInput } from '../../contracts';
+import type { IRound2Host } from '../../ui/round2';
+import type { IReportWriters } from '../../ui/types';
 
 export interface IClassicToHtmlPagesWebPartProps {
   /** One site URL per line. Empty (default) means the current site. Never hard-code a tenant here. */
@@ -39,6 +43,10 @@ export default class ClassicToHtmlPagesWebPart extends BaseClientSideWebPart<ICl
   private _theme: IReadonlyTheme | undefined;
   private _service: IAssessmentService | undefined;
   private _serviceSource: DataSource | undefined;
+  private _round2: IRound2Host | undefined;
+  /** Check reports from the HTML Toolkit this session (by page URL), for the report extras. */
+  private _checks = new Map<string, IHtmlCheckReport>();
+  private _writers: IReportWriters | undefined;
 
   public render(): void {
     const dataSource = this._dataSource();
@@ -46,13 +54,23 @@ export default class ClassicToHtmlPagesWebPart extends BaseClientSideWebPart<ICl
       if (this._service) this._service.cancel();
       this._service = createAssessmentService({ dataSource, context: this.context });
       this._serviceSource = dataSource;
+      this._checks.clear();
+      this._round2 = createRound2Host({
+        dataSource,
+        context: this.context,
+        getThemeInput: () => this._themeInput(),
+        onCheckReport: (r) => {
+          if (r.subject.url) this._checks.set(r.subject.url, r);
+        }
+      });
     }
+    if (!this._writers) this._writers = createReportWriters(() => Array.from(this._checks.values()));
     const p = this.properties;
     const element: React.ReactElement<IDashboardProps> = React.createElement(Dashboard, {
       // Re-mount the dashboard when the data source changes so no state leaks between sources.
       key: dataSource,
       service: this._service,
-      writers: createReportWriters(),
+      writers: this._writers,
       settingsInput: {
         siteUrls: p.siteUrls,
         includeSubwebs: p.includeSubwebs,
@@ -65,13 +83,47 @@ export default class ClassicToHtmlPagesWebPart extends BaseClientSideWebPart<ICl
       },
       currentSiteUrl: this.context.pageContext.web.absoluteUrl,
       dataSource,
-      theme: this._theme as PartialTheme | undefined
+      theme: this._theme as PartialTheme | undefined,
+      round2: this._round2
     });
 
     if (!this._root) {
       this._root = createRoot(this.domElement);
     }
     this._root.render(element);
+  }
+
+  /**
+   * Theme of the hosting page for HTML templates (F-11, D-038): ThemeProvider palette, semantic colours
+   * and fonts, plus Brand Center font variables read from computed style (names only; untrusted, the
+   * toolkit engine validates every value).
+   */
+  private _themeInput(): IThemeInput {
+    const t = this._theme;
+    const brandFontVariables: Record<string, string> = {};
+    try {
+      const cs = window.getComputedStyle(this.domElement);
+      [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700].forEach((n) => {
+        const v = cs.getPropertyValue('--fontFamilyCustomFont' + n).trim();
+        if (v) brandFontVariables['--fontFamilyCustomFont' + n] = v;
+      });
+    } catch {
+      // No computed style (tests); the toolkit falls back to theme fonts.
+    }
+    const fonts = t && t.fonts ? t.fonts : undefined;
+    return {
+      siteUrl: this.context.pageContext.site.absoluteUrl,
+      palette: t && t.palette ? (t.palette as IThemeInput['palette']) : undefined,
+      semanticColors: t && t.semanticColors ? (t.semanticColors as IThemeInput['semanticColors']) : undefined,
+      isInverted: t ? !!t.isInverted : undefined,
+      fonts: fonts
+        ? {
+            body: fonts.medium ? fonts.medium.fontFamily : undefined,
+            heading: fonts.xLarge ? fonts.xLarge.fontFamily : undefined
+          }
+        : undefined,
+      brandFontVariables
+    };
   }
 
   protected onThemeChanged(currentTheme: IReadonlyTheme | undefined): void {

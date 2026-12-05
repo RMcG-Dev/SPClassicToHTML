@@ -176,6 +176,23 @@ declare interface IClassicToHtmlPagesWebPartStrings {
   CvSetPublishOn: string;
   CvSetPublishOff: string;
   CvSetManifestNote: string;
+  CvRoutesHeading: string;
+  CvRoutesIntro: string;
+  CvRoutesNone: string;
+  CvRoutesColItem: string;
+  CvRoutesColRoute: string;
+  CvRoutesColAction: string;
+  CvRoutesHtml: string;
+  CvRoutesSpfx: string;
+  CvRoutesGenerateStarter: string;
+  CvRoutesGenerateScaffold: string;
+  CvRoutesUploadHeading: string;
+  CvRoutesUploadFile: string;
+  CvRoutesUploadWeb: string;
+  CvRoutesApprove: string;
+  CvRoutesAttest: string;
+  CvRoutesUpload: string;
+  CvRoutesUploaded: string;
   // ---- WS-K Convert strings END ----
   PropertyPaneDescription: string;
   ScopeGroupName: string;
@@ -362,6 +379,11 @@ declare interface IClassicToHtmlPagesWebPartStrings {
   'Issue_no-sites': string;
   PersonalDataHeading: string;
   PersonalDataNotice: string;
+  TabToolkit: string;
+  TabConvert: string;
+  Round2Loading: string;
+  Round2LoadFailed: string;
+  ConvertSettingsHeading: string;
   // ---- WS-O Toolkit strings BEGIN ----
   TkThemeHeading: string;
   TkThemeIntro: string;

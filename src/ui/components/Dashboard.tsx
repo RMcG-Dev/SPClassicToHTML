@@ -18,6 +18,9 @@ import { ClassicFindingsTab, HtmlPagesTab, ScriptsTab, WorkListTab } from './Fin
 import { SettingsTab } from './SettingsTab';
 import { ExportBar } from './ExportBar';
 import styles from './Dashboard.module.scss';
+import type { IRound2Host } from '../round2';
+import { ConvertModeSettings, defaultConvertModeState, type IConvertModeState } from '../settings-convert';
+import { ConvertPanel, ToolkitPanel } from './Round2Panels';
 
 export interface IDashboardProps {
   service: IAssessmentService;
@@ -28,21 +31,35 @@ export interface IDashboardProps {
   dataSource: DataSource;
   /** SPFx theme (theme variants). When absent the Fluent default theme is used. */
   theme?: PartialTheme;
+  /** Round 2 (Convert and HTML Toolkit). When absent only the Round 1 assessment is shown. */
+  round2?: IRound2Host;
 }
 
-export type DashboardTabKey = 'assessment' | 'classic' | 'scripts' | 'html' | 'worklist' | 'settings';
+export type DashboardTabKey =
+  | 'assessment'
+  | 'classic'
+  | 'scripts'
+  | 'html'
+  | 'worklist'
+  | 'toolkit'
+  | 'convert'
+  | 'settings';
 
 function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
 export const Dashboard: React.FC<IDashboardProps> = (props) => {
-  const { service, writers, settingsInput, currentSiteUrl, dataSource, theme } = props;
+  const { service, writers, settingsInput, currentSiteUrl, dataSource, theme, round2 } = props;
   const [scan, dispatch] = React.useReducer(scanReducer, initialScanState);
   const [result, setResult] = React.useState<IAssessmentResult | undefined>(() => service.getResult());
   const [hasCheckpoint, setHasCheckpoint] = React.useState<boolean>(() => service.hasCheckpoint());
   const [tab, setTab] = React.useState<DashboardTabKey>('assessment');
   const mounted = React.useRef(true);
+  // Convert mode lives in memory only: OFF on every page load (D-036).
+  const [convertMode, setConvertMode] = React.useState<IConvertModeState>(() => defaultConvertModeState());
+  const getAssessment = React.useCallback(() => service.getResult(), [service]);
+  const convertOn = !!(round2 && convertMode.grant && convertMode.settings.enabled);
 
   const build = React.useMemo(
     () => buildScanSettings(settingsInput, currentSiteUrl),
@@ -151,8 +168,31 @@ export const Dashboard: React.FC<IDashboardProps> = (props) => {
             <WorkListTab result={r} />
           ))}
         </PivotItem>
+        {round2 && (
+          <PivotItem headerText={strings.TabToolkit} itemKey="toolkit">
+            {tab === 'toolkit' && <ToolkitPanel host={round2} convert={convertMode} getAssessment={getAssessment} />}
+          </PivotItem>
+        )}
+        {round2 && convertOn && (
+          <PivotItem headerText={strings.TabConvert} itemKey="convert">
+            {tab === 'convert' && <ConvertPanel host={round2} convert={convertMode} getAssessment={getAssessment} />}
+          </PivotItem>
+        )}
         <PivotItem headerText={strings.TabSettings} itemKey="settings">
           <SettingsTab build={build} dataSource={dataSource} />
+          {round2 && (
+            <section className={styles.section} aria-label={strings.ConvertSettingsHeading}>
+              <ConvertModeSettings
+                value={convertMode}
+                onChange={(next) => {
+                  setConvertMode(next);
+                  if (!next.grant && tab === 'convert') setTab('settings');
+                }}
+                tenantHosts={round2.tenantHosts}
+                siteCollectionUrl={round2.siteCollectionUrl}
+              />
+            </section>
+          )}
         </PivotItem>
       </Pivot>
     </ThemeProvider>

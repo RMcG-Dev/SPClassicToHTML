@@ -509,7 +509,7 @@ function retirementSection(): string {
 /** Complete, self-contained, script-free HTML document. Sections follow the order required by A5 and A10. */
 export const writeHtmlReport: WriteHtmlReport = (
   result: IAssessmentResult,
-  options?: { title?: string }
+  options?: { title?: string; extrasSection?: string }
 ): string => {
   const title = (options && options.title) || S.defaultTitle;
   const facts = coverageFacts(result.run);
@@ -548,6 +548,8 @@ export const writeHtmlReport: WriteHtmlReport = (
     workListSection(result),
     classicSection(result),
     htmlSection(result),
+    // Round 2 (WS-N): an already escaped fragment from writeHtmlExtrasSection, when supplied.
+    ...(options && options.extrasSection ? [options.extrasSection] : []),
     retirementSection(),
     '</main>',
     '<footer>' + para(fill(S.footer)) + '</footer>',

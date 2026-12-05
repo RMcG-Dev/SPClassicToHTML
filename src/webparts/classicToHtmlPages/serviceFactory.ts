@@ -24,6 +24,8 @@ import {
   writeHtmlReport,
   writeJsonReport
 } from '../../engine';
+import type { IHtmlCheckReport } from '../../contracts';
+import { buildHtmlReportExtras, writeHtmlExtrasCsv, writeHtmlExtrasSection } from '../../engine/scan/html-extras';
 import type { DataSource } from '../../ui/settings';
 import type { IReportWriters } from '../../ui/types';
 import { createSpHttpAdapter } from './spHttpAdapter';
@@ -117,9 +119,17 @@ export function createAssessmentService(options: IAssessmentServiceOptions): IAs
   return new DemoEngineService();
 }
 
-const WRITERS: IReportWriters = { json: writeJsonReport, csv: writeCsvReports, html: writeHtmlReport };
-
-/** Report writers used by the export buttons (WS-D engine writers). */
-export function createReportWriters(): IReportWriters {
-  return WRITERS;
+/**
+ * Report writers used by the export buttons (WS-D engine writers). Round 2 adds the HTML page report
+ * extras (WS-N): accessibility and brand summaries for pages checked in the HTML Toolkit this session,
+ * pages grouped by creator, and pages that will not render correctly in the sandbox.
+ */
+export function createReportWriters(getChecks: () => IHtmlCheckReport[] = () => []): IReportWriters {
+  const extras = (r: IAssessmentResult) => buildHtmlReportExtras(r.htmlPages, getChecks());
+  return {
+    json: writeJsonReport,
+    csv: (r) => (r.htmlPages.length ? { ...writeCsvReports(r), ...writeHtmlExtrasCsv(extras(r)) } : writeCsvReports(r)),
+    html: (r, o) =>
+      writeHtmlReport(r, r.htmlPages.length ? { ...(o || {}), extrasSection: writeHtmlExtrasSection(extras(r)) } : o)
+  };
 }

@@ -108,7 +108,11 @@ export type WriteJsonReport = (result: IAssessmentResult) => string;
 /** Returns file name -> CSV text (worklist.csv, classic-pages.csv, scripts.csv, html-pages.csv, coverage.csv). */
 export type WriteCsvReports = (result: IAssessmentResult) => Record<string, string>;
 /** Returns a complete, self-contained, script-free HTML document. */
-export type WriteHtmlReport = (result: IAssessmentResult, options?: { title?: string }) => string;
+export type WriteHtmlReport = (
+  result: IAssessmentResult,
+  /** extrasSection (contracts 2.0): escaped HTML fragment from writeHtmlExtrasSection (WS-N). */
+  options?: { title?: string; extrasSection?: string }
+) => string;
 
 /** Service the UI consumes (WS-E). Phase 2 implements it over the engine. */
 export interface IAssessmentService {
