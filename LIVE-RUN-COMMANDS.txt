@@ -66,8 +66,15 @@ Get-Module -ListAvailable PnP.PowerShell | Select-Object Name, Version
 # 1c  READ-ONLY - sign in to the test site.
 $site = Connect-PnPOnline -Url $TestSiteUrl -Interactive -ClientId $ClientId -ReturnConnection
 
-# 1d  READ-ONLY - is the HTML pages feature (FINDINGS F-02) active on the test site? Empty output = not active.
-Get-PnPFeature -Identity 'b35f1374-dbc0-454a-973c-2a0ab62d5afa' -Scope Web -Connection $site | Select-Object DisplayName, DefinitionId
+# 1d  READ-ONLY - which HTML-related features are active on the test site (FINDINGS F-02)? Listed by name,
+#     at web and at site collection scope (Get-PnPFeature -Scope accepts Web or Site; -Identity is optional).
+Get-PnPFeature -Scope Web -Connection $site | Where-Object { $_.DisplayName -like '*html*' } | Select-Object DisplayName, DefinitionId
+Get-PnPFeature -Scope Site -Connection $site | Where-Object { $_.DisplayName -like '*html*' } | Select-Object DisplayName, DefinitionId
+#     Note: DisplayName may be blank for some features, so empty output above does not prove the feature is
+#     inactive. In that case list every active feature and look for DefinitionId
+#     b35f1374-dbc0-454a-973c-2a0ab62d5afa (UNVERIFIED id for the HTML pages feature):
+# Get-PnPFeature -Scope Web -Connection $site | Select-Object DisplayName, DefinitionId
+# Get-PnPFeature -Scope Site -Connection $site | Select-Object DisplayName, DefinitionId
 
 # 1e  READ-ONLY - the Site Pages library.
 Get-PnPList -Identity 'Site Pages' -Connection $site | Select-Object Title, Id, BaseTemplate, ItemCount, RootFolder
@@ -195,8 +202,9 @@ Get-PnPListItem -List 'Site Pages' -PageSize 500 -Fields 'FileLeafRef', 'File_x0
 # Report the ContentTypeId values seen.
 
 # 7c  READ-ONLY - can a site owner read the site's custom script safe domains?
+#     This endpoint may not exist; an error is a valid result - report the error text.
 Invoke-PnPSPRestMethod -Method Get -Url '/_api/site/CustomScriptSafeDomains' -Connection $site | ConvertTo-Json -Depth 3
-# Report: the output, or the error text (e.g. access denied / not found).
+# Report: the output, or the full error text (e.g. access denied / not found / resource not found).
 
 # 7d  READ-ONLY - web part page identification field on a known web part page (seed site S2).
 Get-PnPListItem -List 'Documents' -PageSize 500 -Fields 'FileLeafRef', 'HTML_x0020_File_x0020_Type', 'ContentTypeId' -Connection $site |
