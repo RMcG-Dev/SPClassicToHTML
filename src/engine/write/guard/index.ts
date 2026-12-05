@@ -4,7 +4,9 @@
  */
 import {
   type AbsoluteUrl,
+  type ICanvasControl,
   type IConvertModeGrant,
+  type IModernPageContent,
   type IWriteSafetyConfig,
   type ValidateConvertModeGrant,
   WriteRefusedError
@@ -74,7 +76,18 @@ export function assertAllowedTarget(url: string, config: { allowList: ReadonlyAr
 
 /** Validates a full safety config (grant + allow-list on tenant hosts). */
 export function validateSafetyConfig(config: IWriteSafetyConfig): AbsoluteUrl[] {
+  if (!config) throw new WriteRefusedError('convert-mode-off', 'Convert mode is off. Turn it on in Settings first.');
   validateConvertModeGrant(config.grant, config.allowList);
+  if (!config.tenantHosts || config.tenantHosts.length === 0) {
+    throw new WriteRefusedError('invalid-grant', "This tenant's SharePoint hosts are not known, so no write is allowed.");
+  }
+  config.allowList.forEach((site) => {
+    // Every allow-list entry must itself be a plain https URL (no credentials, query or fragment).
+    const u = tryParseUrl(String(site || '').trim());
+    if (!u || u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) {
+      throw new WriteRefusedError('invalid-grant', 'An allow-list entry is not a plain https site collection URL.', String(site));
+    }
+  });
   const list = normaliseAllowList(config.allowList);
   list.forEach((site) => {
     const host = hostOf(site);
@@ -111,4 +124,37 @@ export function assertSafeFileName(fileName: string, extensions: string[]): void
     fileName.length <= 128 &&
     extensions.some((ext) => fileName.toLowerCase().endsWith('.' + ext));
   if (!ok) throw new WriteRefusedError('invalid-request', 'Refused: the file name is not allowed.', fileName);
+}
+
+/**
+ * Checks a whole modern page model before it is written (W8): every text control and every web
+ * part HTML string must pass findUnsafeHtml, and every web part id must be a GUID. Throws
+ * WriteRefusedError('unsafe-content') or ('invalid-request'). Both write providers call this.
+ */
+export function assertSafePageContent(content: IModernPageContent): void {
+  if (!content || typeof content.title !== 'string' || !Array.isArray(content.sections)) {
+    throw new WriteRefusedError('invalid-request', 'Refused: the page content is not complete.');
+  }
+  const guid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  content.sections.forEach((s) =>
+    (s.columns || []).forEach((c) =>
+      (c.controls || []).forEach((ctl: ICanvasControl) => {
+        if (ctl.type === 'text') {
+          const bad = findUnsafeHtml(String(ctl.html));
+          if (bad) throw new WriteRefusedError('unsafe-content', 'Refused: text content contains a ' + bad + '.');
+        } else if (ctl.type === 'webpart') {
+          if (!guid.test(String(ctl.webPartId))) {
+            throw new WriteRefusedError('invalid-request', 'Refused: a web part id is not valid.');
+          }
+          const strings = (ctl.serverProcessedContent && ctl.serverProcessedContent.htmlStrings) || {};
+          Object.keys(strings).forEach((k) => {
+            const bad = findUnsafeHtml(String(strings[k]));
+            if (bad) throw new WriteRefusedError('unsafe-content', 'Refused: web part content contains a ' + bad + '.');
+          });
+        } else {
+          throw new WriteRefusedError('invalid-request', 'Refused: the page contains an unknown control.');
+        }
+      })
+    )
+  );
 }

@@ -1,7 +1,8 @@
 /**
- * In-memory IWritableSharePointProvider (Phase 0 foundation; WS-G extends it). Enforces the same
- * safety rails as LiveWriteProvider: allow-list and tenant host, never overwrite, safe text HTML,
- * recycle only unmodified objects this provider created. Nothing leaves memory.
+ * In-memory IWritableSharePointProvider. Enforces the same safety rails as LiveWriteProvider and
+ * passes the same contract suite (tests/contract-write): allow-list and tenant host, never
+ * overwrite, safe page content, Site Pages must exist (D-037), upload approval (D-041), recycle
+ * only unmodified objects this provider created (D-045). Nothing leaves memory.
  */
 import {
   type AbsoluteUrl,
@@ -22,12 +23,12 @@ import {
   isWriteRefusedError,
   stableHash
 } from '../../../contracts';
-import { originOf, tryParseUrl } from '../../shared';
+import { normaliseSiteUrl, originOf, tryParseUrl } from '../../shared';
 import {
   WRITE_MODULE_MARKER,
   assertAllowedTarget,
   assertSafeFileName,
-  findUnsafeHtml,
+  assertSafePageContent,
   isAllowedTarget,
   validateSafetyConfig
 } from '../guard';
@@ -51,6 +52,10 @@ export interface IMockWriteProviderOptions extends IWriteSafetyConfig {
   existingFiles?: Record<string, string>;
   /** 'Allow HTML files' state per web URL (default unknown). */
   htmlFiles?: Record<string, 'enabled' | 'disabled' | 'unknown'>;
+  /** HtmlPages feature state per web URL (default unknown). */
+  htmlPagesFeature?: Record<string, 'active' | 'inactive' | 'unknown'>;
+  /** Web URLs that have no Site Pages library (D-037: page creation is refused there). */
+  websWithoutSitePages?: string[];
   /** Deterministic clock (ISO strings) for tests. */
   now?: () => string;
   /** Simulate the server choosing a different file name (F-07 risk) for these requested names. */
@@ -60,7 +65,23 @@ export interface IMockWriteProviderOptions extends IWriteSafetyConfig {
 }
 
 function key(serverRelativeUrl: string): string {
-  return decodeURIComponent(serverRelativeUrl).toLowerCase();
+  let p = serverRelativeUrl;
+  try {
+    p = decodeURIComponent(serverRelativeUrl);
+  } catch {
+    // keep as given
+  }
+  return p.toLowerCase();
+}
+
+function requireServerRelative(path: string): void {
+  if (typeof path !== 'string' || path.charAt(0) !== '/' || path.indexOf('//') === 0 || /(^|\/)\.\.?(\/|$)/.test(path)) {
+    throw new WriteRefusedError('invalid-request', 'Refused: a server-relative URL starting with "/" is required.', String(path));
+  }
+}
+
+function webKey(webUrl: string): string {
+  return normaliseSiteUrl(webUrl);
 }
 
 export class MockWriteProvider implements IWritableSharePointProvider {
@@ -70,6 +91,7 @@ export class MockWriteProvider implements IWritableSharePointProvider {
   private readonly _tenantHosts: string[];
   private readonly _files = new Map<string, IMockStoredFile>();
   private readonly _log: IWriteOperation[] = [];
+  private readonly _mutated: string[] = [];
   private readonly _now: () => string;
   private readonly _opts: IMockWriteProviderOptions;
   private _seq = 0;
@@ -95,15 +117,22 @@ export class MockWriteProvider implements IWritableSharePointProvider {
   }
 
   public isAllowedTarget(url: AbsoluteUrl): boolean {
-    return isAllowedTarget(url, { allowList: this.allowList, tenantHosts: this._tenantHosts });
+    try {
+      return isAllowedTarget(url, { allowList: this.allowList, tenantHosts: this._tenantHosts });
+    } catch {
+      return false;
+    }
   }
 
   public async getFileState(webUrl: AbsoluteUrl, serverRelativeUrl: ServerRelativeUrl): Promise<IFileState> {
+    requireServerRelative(serverRelativeUrl);
+    this._assertTarget(webUrl);
+    this._assertTarget(this._abs(webUrl, serverRelativeUrl));
     const f = this._files.get(key(serverRelativeUrl));
     if (!f || f.recycled) return { exists: false, serverRelativeUrl };
     return {
       exists: true,
-      serverRelativeUrl: f.serverRelativeUrl,
+      serverRelativeUrl,
       uniqueId: f.uniqueId,
       listItemId: f.listItemId,
       version: f.version,
@@ -124,67 +153,100 @@ export class MockWriteProvider implements IWritableSharePointProvider {
   }
 
   public async getHtmlFilesState(webUrl: AbsoluteUrl): Promise<IHtmlPagesSettings> {
-    const s = (this._opts.htmlFiles || {})[webUrl.toLowerCase().replace(/\/+$/, '')] || 'unknown';
-    return { htmlPagesFeature: 'unknown', allowHtmlFiles: s };
+    this._assertTarget(webUrl);
+    const allow = (this._opts.htmlFiles || {})[webKey(webUrl)] || 'unknown';
+    const feature = (this._opts.htmlPagesFeature || {})[webKey(webUrl)] || 'unknown';
+    return { htmlPagesFeature: feature, allowHtmlFiles: allow };
   }
 
   public async createModernPage(req: ICreatePageRequest): Promise<ICreatedObject> {
-    const folder = this._sitePagesFolder(req.webUrl);
+    const u = tryParseUrl(req.webUrl);
+    const folder = (u ? u.pathname.replace(/\/+$/, '') : '') + '/SitePages';
     const serverRelativeUrl = folder + '/' + req.fileName;
-    return this._write('create-page', req.runId, req.waveId, req.webUrl, serverRelativeUrl, req.sourceUrl, () => {
+    const op = this._startOp('create-page', req.runId, req.waveId, this._abs(req.webUrl, serverRelativeUrl), req.sourceUrl);
+    try {
+      this._assertTarget(req.webUrl);
       assertSafeFileName(req.fileName, ['aspx']);
-      req.content.sections.forEach((s) =>
-        s.columns.forEach((c) =>
-          c.controls.forEach((ctl) => {
-            if (ctl.type === 'text') {
-              const bad = findUnsafeHtml(ctl.html);
-              if (bad) throw new WriteRefusedError('unsafe-content', 'Refused: text content contains a ' + bad + '.');
-            }
-          })
-        )
-      );
+      assertSafePageContent(req.content);
+      if ((this._opts.websWithoutSitePages || []).map(webKey).indexOf(webKey(req.webUrl)) >= 0) {
+        throw new WriteRefusedError(
+          'invalid-request',
+          'Refused: this web has no Site Pages library, and the tool does not create one (D-037).',
+          req.webUrl
+        );
+      }
+      const targetUrl = this._abs(req.webUrl, serverRelativeUrl);
+      this._assertTarget(targetUrl);
+      if ((await this.getFileState(req.webUrl, serverRelativeUrl)).exists) {
+        throw new WriteRefusedError('target-exists', 'Refused: a page with this name already exists; nothing was overwritten.', targetUrl);
+      }
       if (this._failCreates > 0) {
         this._failCreates--;
         throw new Error('Simulated server error (500).');
       }
+      const createdAt = this._now();
       const finalName = (this._opts.serverRenames || {})[req.fileName];
-      const finalPath = finalName ? folder + '/' + finalName : serverRelativeUrl;
-      const f = this._store(finalPath, { page: JSON.parse(JSON.stringify(req.content)) }, req.publish ? '1.0' : '0.1');
-      if (finalName) {
+      if (finalName && finalName.toLowerCase() !== req.fileName.toLowerCase()) {
+        // As the live provider: the draft exists under the server's name, the content is NOT saved.
+        const renamedPath = folder + '/' + finalName;
+        const f = this._store(renamedPath, { page: { title: req.fileName.replace(/\.aspx$/i, ''), sections: [] } }, '0.1');
+        op.created = this._created('modern-page', req.webUrl, f, false, createdAt);
         throw new WriteRefusedError(
           'name-changed-by-server',
-          'SharePoint saved the page under a different name (' + finalName + '); the run stopped for this page. The draft is listed in the manifest.',
-          this._abs(req.webUrl, finalPath)
+          'SharePoint saved the page under a different name (' +
+            finalName +
+            '); the content was not saved and the run stopped for this page. The draft is listed in the manifest for review or rollback.',
+          this._abs(req.webUrl, renamedPath)
         );
       }
-      return this._created('modern-page', req.webUrl, f, req.publish);
-    });
+      const f = this._store(serverRelativeUrl, { page: JSON.parse(JSON.stringify(req.content)) }, req.publish ? '1.0' : '0.1');
+      return this._finish(op, this._created('modern-page', req.webUrl, f, !!req.publish, createdAt));
+    } catch (e) {
+      throw this._fail(op, e);
+    }
   }
 
   public async uploadFile(req: IUploadFileRequest): Promise<ICreatedObject> {
-    const serverRelativeUrl = req.folderServerRelativeUrl.replace(/\/+$/, '') + '/' + req.fileName;
-    return this._write('upload-file', req.runId, req.waveId, req.webUrl, serverRelativeUrl, undefined, async () => {
+    const folder = String(req.folderServerRelativeUrl || '').replace(/\/+$/, '');
+    const serverRelativeUrl = folder + '/' + req.fileName;
+    const op = this._startOp('upload-file', req.runId, req.waveId, this._abs(req.webUrl, serverRelativeUrl), undefined);
+    try {
+      this._assertTarget(req.webUrl);
       assertSafeFileName(req.fileName, ['html', 'htm']);
-      if (!req.approval || stableHash(req.content) !== req.approval.contentHash) {
-        throw new WriteRefusedError('not-approved', 'Refused: the file content is not the content that was approved.');
+      requireServerRelative(folder);
+      const targetUrl = this._abs(req.webUrl, serverRelativeUrl);
+      this._assertTarget(targetUrl);
+      if (!req.approval || typeof req.content !== 'string' || stableHash(req.content) !== req.approval.contentHash) {
+        throw new WriteRefusedError('not-approved', 'Refused: the file content is not the content that was approved.', targetUrl);
       }
       const state = await this.getHtmlFilesState(req.webUrl);
       if (state.allowHtmlFiles === 'disabled') {
-        throw new WriteRefusedError('html-files-disabled', "Refused: 'Allow HTML files' is off for this site.");
+        throw new WriteRefusedError('html-files-disabled', "Refused: 'Allow HTML files' is off for this site.", targetUrl);
       }
-      if (state.allowHtmlFiles !== 'enabled' && !req.approval.allowHtmlFilesAttested) {
-        throw new WriteRefusedError('not-approved', "Refused: 'Allow HTML files' could not be read and was not confirmed.");
+      if (state.allowHtmlFiles !== 'enabled' && req.approval.allowHtmlFilesAttested !== true) {
+        throw new WriteRefusedError('not-approved', "Refused: 'Allow HTML files' could not be read and was not confirmed.", targetUrl);
       }
+      if ((await this.getFileState(req.webUrl, serverRelativeUrl)).exists) {
+        throw new WriteRefusedError('target-exists', 'Refused: a file with this name already exists; nothing was overwritten.', targetUrl);
+      }
+      const createdAt = this._now();
       const f = this._store(serverRelativeUrl, { text: req.content }, '1.0');
-      return this._created('html-file', req.webUrl, f, true);
-    });
+      return this._finish(op, this._created('html-file', req.webUrl, f, true, createdAt));
+    } catch (e) {
+      throw this._fail(op, e);
+    }
   }
 
   public async recycleCreated(entry: ICreatedObject): Promise<IRecycleResult> {
-    const started = this._now();
+    const runId = (entry as { runId?: string }).runId || 'rollback';
+    const waveId = (entry as { waveId?: string }).waveId;
+    const op = this._startOp('recycle', runId, waveId, entry ? entry.url : '', undefined);
     let result: IRecycleResult;
     try {
-      assertAllowedTarget(entry.url, { allowList: this.allowList, tenantHosts: this._tenantHosts });
+      requireServerRelative(entry.serverRelativeUrl);
+      this._assertTarget(entry.webUrl);
+      this._assertTarget(entry.url);
+      this._assertTarget(this._abs(entry.webUrl, entry.serverRelativeUrl));
       const f = this._files.get(key(entry.serverRelativeUrl));
       if (!f || f.recycled) {
         result = { outcome: 'not-found', reason: { ruleId: 'RB-NOT-FOUND', text: 'The object no longer exists.' } };
@@ -200,26 +262,28 @@ export class MockWriteProvider implements IWritableSharePointProvider {
         };
       } else {
         f.recycled = true;
-        result = { outcome: 'recycled', reason: { ruleId: 'RB-RECYCLED', text: 'Moved to the site recycle bin.' }, recycleBinItemId: 'rb-' + f.uniqueId };
+        this._mutated.push(f.serverRelativeUrl);
+        result = {
+          outcome: 'recycled',
+          reason: { ruleId: 'RB-RECYCLED', text: 'Moved to the site recycle bin.' },
+          recycleBinItemId: 'rb-' + f.uniqueId
+        };
       }
     } catch (e) {
-      result = { outcome: 'failed', reason: { ruleId: 'RB-REFUSED', text: e instanceof Error ? e.message : String(e) } };
+      result = {
+        outcome: 'failed',
+        reason: { ruleId: isWriteRefusedError(e) ? 'RB-REFUSED' : 'RB-FAILED', text: e instanceof Error ? e.message : String(e) }
+      };
+      if (isWriteRefusedError(e)) op.refusal = e.reason;
     }
-    this._log.push({
-      id: 'op-' + ++this._seq,
-      runId: 'rollback',
-      kind: 'recycle',
-      targetUrl: entry.url,
-      status: result.outcome === 'recycled' ? 'succeeded' : result.outcome === 'failed' ? 'failed' : 'refused',
-      startedAt: started,
-      finishedAt: this._now(),
-      reason: result.reason
-    });
+    op.status = result.outcome === 'recycled' ? 'succeeded' : result.outcome === 'failed' && !op.refusal ? 'failed' : 'refused';
+    op.reason = result.reason;
+    op.finishedAt = this._now();
     return result;
   }
 
   public getOperationLog(): ReadonlyArray<IWriteOperation> {
-    return this._log.slice();
+    return this._log.map((o) => ({ ...o }));
   }
 
   // ---- test helpers ------------------------------------------------------------------------
@@ -228,7 +292,7 @@ export class MockWriteProvider implements IWritableSharePointProvider {
   public simulateEdit(serverRelativeUrl: string): void {
     const f = this._files.get(key(serverRelativeUrl));
     if (f) {
-      f.version = String(Number(f.version) + 0.1);
+      f.version = (Number(f.version) + 0.1).toFixed(1);
       f.modifiedAt = '2099-01-01T00:00:00Z';
     }
   }
@@ -238,12 +302,15 @@ export class MockWriteProvider implements IWritableSharePointProvider {
     return Array.from(this._files.values()).map((f) => ({ ...f }));
   }
 
+  /** Every server-relative path this provider changed (created or recycled), in order. */
+  public mutatedPaths(): string[] {
+    return this._mutated.slice();
+  }
+
   // ---- internals ---------------------------------------------------------------------------
 
-  private _sitePagesFolder(webUrl: string): string {
-    const u = tryParseUrl(webUrl);
-    const path = u ? u.pathname.replace(/\/+$/, '') : '';
-    return path + '/SitePages';
+  private _assertTarget(url: string): void {
+    assertAllowedTarget(url, { allowList: this.allowList, tenantHosts: this._tenantHosts });
   }
 
   private _abs(webUrl: string, serverRelativeUrl: string): string {
@@ -261,11 +328,19 @@ export class MockWriteProvider implements IWritableSharePointProvider {
       ...body
     };
     this._files.set(key(serverRelativeUrl), f);
+    this._mutated.push(serverRelativeUrl);
     return f;
   }
 
-  private _created(kind: ICreatedObject['kind'], webUrl: string, f: IMockStoredFile, published: boolean): ICreatedObject {
-    const site = this.allowList.filter((s) => webUrl.toLowerCase().indexOf(s) === 0)[0] || webUrl;
+  private _created(
+    kind: ICreatedObject['kind'],
+    webUrl: string,
+    f: IMockStoredFile,
+    published: boolean,
+    createdAt: string
+  ): ICreatedObject {
+    const w = webKey(webUrl);
+    const site = this.allowList.filter((s) => w === s || w.indexOf(s + '/') === 0)[0] || w;
     return {
       kind,
       siteUrl: site,
@@ -274,62 +349,54 @@ export class MockWriteProvider implements IWritableSharePointProvider {
       serverRelativeUrl: f.serverRelativeUrl,
       listItemId: f.listItemId,
       uniqueId: f.uniqueId,
-      createdAt: f.modifiedAt,
+      createdAt,
       version: f.version,
       modifiedAt: f.modifiedAt,
       published
     };
   }
 
-  private async _write(
+  private _startOp(
     kind: WriteOperationKind,
     runId: string,
     waveId: string | undefined,
-    webUrl: string,
-    serverRelativeUrl: string,
-    sourceUrl: string | undefined,
-    body: () => ICreatedObject | Promise<ICreatedObject>
-  ): Promise<ICreatedObject> {
-    const targetUrl = this._abs(webUrl, serverRelativeUrl);
+    targetUrl: string,
+    sourceUrl: string | undefined
+  ): IWriteOperation {
     const started = this._now();
     const op: IWriteOperation = {
       id: 'op-' + ++this._seq,
-      runId,
-      waveId,
+      runId: String(runId || ''),
       kind,
       targetUrl,
-      sourceUrl,
       status: 'failed',
       startedAt: started,
       finishedAt: started
     };
-    try {
-      assertAllowedTarget(webUrl, { allowList: this.allowList, tenantHosts: this._tenantHosts });
-      assertAllowedTarget(targetUrl, { allowList: this.allowList, tenantHosts: this._tenantHosts });
-      const existing = await this.getFileState(webUrl, serverRelativeUrl);
-      if (existing.exists) {
-        throw new WriteRefusedError('target-exists', 'Refused: a file with this name already exists; nothing was overwritten.', targetUrl);
-      }
-      const created = await body();
-      op.status = 'succeeded';
-      op.created = created;
-      return created;
-    } catch (e) {
-      if (isWriteRefusedError(e)) {
-        op.status = 'refused';
-        op.refusal = e.reason;
-        // A server rename still created an object: record it so rollback can recycle it.
-        if (e.reason === 'name-changed-by-server' && e.url) {
-          const p = tryParseUrl(e.url);
-          const f = p ? this._files.get(key(p.pathname)) : undefined;
-          if (f) op.created = this._created('modern-page', webUrl, f, false);
-        }
-      }
-      op.reason = { ruleId: isWriteRefusedError(e) ? 'WRITE-REFUSED' : 'WRITE-FAILED', text: e instanceof Error ? e.message : String(e) };
-      throw e;
-    } finally {
-      op.finishedAt = this._now();
-      this._log.push(op);
+    if (waveId !== undefined) op.waveId = waveId;
+    if (sourceUrl !== undefined) op.sourceUrl = sourceUrl;
+    this._log.push(op);
+    return op;
+  }
+
+  private _finish(op: IWriteOperation, created: ICreatedObject): ICreatedObject {
+    op.status = 'succeeded';
+    op.created = created;
+    op.reason = { ruleId: 'WRITE-OK', text: (op.kind === 'create-page' ? 'Page creation' : 'File upload') + ' succeeded.' };
+    op.finishedAt = this._now();
+    return created;
+  }
+
+  private _fail(op: IWriteOperation, e: unknown): unknown {
+    if (isWriteRefusedError(e)) {
+      op.status = 'refused';
+      op.refusal = e.reason;
+      op.reason = { ruleId: 'WRITE-REFUSED', text: e.message };
+    } else {
+      op.status = 'failed';
+      op.reason = { ruleId: 'WRITE-FAILED', text: e instanceof Error ? e.message : String(e) };
     }
+    op.finishedAt = this._now();
+    return e;
   }
 }
