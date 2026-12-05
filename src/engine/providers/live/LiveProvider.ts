@@ -38,6 +38,7 @@ import {
 } from '../searchPaging';
 import { truncateUtf8, utf8ByteLength } from '../text';
 import { assertAllowedGet, assertAllowedSearchPost } from './requestPolicy';
+import { tenantHostsFor } from '../../shared';
 import {
   collection,
   entity,
@@ -75,6 +76,11 @@ export interface ILiveProviderOptions {
   now?: () => number;
   /** StartRow cap before switching to DocId paging; 50,000 in SharePoint, lower only in tests. */
   searchStartRowLimit?: number;
+  /**
+   * Hosts requests may go to. Defaults to this tenant's SharePoint hosts derived from homeSiteUrl
+   * (root, -my, -admin); any other host is refused before sending (review M2).
+   */
+  allowedHosts?: string[];
 }
 
 const WEB_SELECT =
@@ -125,6 +131,7 @@ export class LiveProvider implements ISharePointProvider {
   private readonly _homeSiteUrl: string;
   private readonly _now: () => number;
   private readonly _startRowLimit: number;
+  private readonly _allowedHosts: string[];
   /** Cache of existing field internal names per web and list. */
   private readonly _fieldCache: Record<string, Promise<Record<string, boolean>> | undefined> = {};
 
@@ -133,6 +140,9 @@ export class LiveProvider implements ISharePointProvider {
     this._homeSiteUrl = webBase(options.homeSiteUrl);
     this._now = options.now || (() => Date.now());
     this._startRowLimit = options.searchStartRowLimit || SEARCH_START_ROW_LIMIT;
+    this._allowedHosts = (options.allowedHosts || tenantHostsFor(options.homeSiteUrl)).map((h) =>
+      h.toLowerCase()
+    );
   }
 
   public async getCurrentUser(): Promise<ICurrentUser> {
@@ -354,7 +364,7 @@ export class LiveProvider implements ISharePointProvider {
     const cursor: SearchCursor = parseSearchContinuation(page.continuation);
     const rowLimit = clampRowLimit(page.pageSize);
     const url = this._homeSiteUrl + '/_api/search/postquery';
-    assertAllowedSearchPost(url);
+    assertAllowedSearchPost(url, this._allowedHosts);
     let res: IHttpResponse;
     try {
       res = await this._http.postSearch(url, buildSearchBody(kql, cursor, rowLimit, select));
@@ -385,7 +395,7 @@ export class LiveProvider implements ISharePointProvider {
   }
 
   private async _send(url: string, accept: HttpAccept): Promise<IHttpResponse> {
-    assertAllowedGet(url);
+    assertAllowedGet(url, this._allowedHosts);
     let res: IHttpResponse;
     try {
       res = await this._http.get(url, accept);

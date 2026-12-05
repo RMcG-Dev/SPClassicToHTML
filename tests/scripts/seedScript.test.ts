@@ -256,7 +256,7 @@ describe('LIVE-RUN-COMMANDS.txt', () => {
 
   it('keeps step L-0 clone/pull and the contracts-v1 placeholder', () => {
     expect(liveRunText).toContain('git clone https://github.com/RMcG-Dev/SPClassicToHTML.git');
-    expect(liveRunText).toContain('git tag -a contracts-v1 {{CONTRACTS_V1_SHA}} -m "Contracts v1 (Round 1)"');
+    expect(liveRunText).toMatch(/git tag -a contracts-v1 [0-9a-f]{40} -m "Contracts v1 \(Round 1\)"/);
   });
 
   it('uses the test site placeholder rather than a real URL', () => {

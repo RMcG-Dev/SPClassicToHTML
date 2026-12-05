@@ -131,7 +131,7 @@ describe('Scan control bar', () => {
     expect(s.calls).toEqual(['start']);
     expect(s.lastSettings!.scope.siteUrls).toEqual([CURRENT]);
     s.emit({ type: 'run-started', runId: 'r1', sitesInScope: 3 });
-    s.emit({ type: 'site-started', siteUrl: DEMO_SITES.intranet, index: 0, total: 3 });
+    s.emit({ type: 'site-started', siteUrl: DEMO_SITES.intranet, index: 1, total: 3 });
     expect(isDisabled(byAction(r.container, 'start'))).toBe(true);
     expect(isDisabled(byAction(r.container, 'pause'))).toBe(false);
     expect(isDisabled(byAction(r.container, 'resume'))).toBe(true);
@@ -183,10 +183,10 @@ describe('Scan control bar', () => {
     expect(live.getAttribute('role')).toBe('status');
     click(byAction(r.container, 'start'));
     s.emit({ type: 'run-started', runId: 'r1', sitesInScope: 4 });
-    s.emit({ type: 'site-started', siteUrl: DEMO_SITES.projects, index: 1, total: 4 });
+    s.emit({ type: 'site-started', siteUrl: DEMO_SITES.projects, index: 2, total: 4 });
     expect(textOf(live)).toContain('Scanning site 2 of 4');
     s.emit({ type: 'site-finished', siteUrl: DEMO_SITES.projects, status: 'scanned' });
-    s.emit({ type: 'site-started', siteUrl: DEMO_SITES.hr, index: 2, total: 4 });
+    s.emit({ type: 'site-started', siteUrl: DEMO_SITES.hr, index: 3, total: 4 });
     expect(textOf(live)).toContain('Scanning site 3 of 4');
     const bar = r.container.querySelector('[role="progressbar"]');
     expect(bar).not.toBeNull();
@@ -267,6 +267,7 @@ describe('Exports', () => {
   });
 
   test('JSON, CSV and HTML downloads use the right MIME types and revoke URLs', () => {
+    jest.useFakeTimers();
     const s = new FakeService();
     s.result = demoResult();
     const r = mount(s);
@@ -284,6 +285,10 @@ describe('Exports', () => {
     click(items.filter((i) => textOf(i).indexOf('worklist.csv') >= 0)[0]);
     expect((create.mock.calls[2][0] as Blob).type).toBe('text/csv;charset=utf-8');
 
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    jest.useRealTimers();
     expect(revoke).toHaveBeenCalledTimes(3);
     const names = clickSpy.mock.instances.map((a) => (a as unknown as HTMLAnchorElement).download);
     expect(names).toEqual([

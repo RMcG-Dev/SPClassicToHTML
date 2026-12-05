@@ -22,7 +22,7 @@ import {
 import { classifyFindings } from './classify';
 import { buildConversionPlan } from './convert';
 import { DEFAULT_RATE_CARD, priceWorkItems } from './costing';
-import { type IRunOutput, ScanRunner, systemClock } from './runner';
+import { type IRunOutput, ScanRunner, scanSettingsKey, systemClock } from './runner';
 import { createClassicScanner } from './scan/classic';
 import { createHtmlScanner } from './scan/html';
 import { createDomHtmlParser } from './shared';
@@ -89,6 +89,11 @@ export interface IEngineServiceOptions {
   parser?: IHtmlParser;
   clock?: IClock;
   logger?: ILogger;
+  /**
+   * Guard for resuming saved settings (review M1): return false to refuse settings that do not
+   * belong to this page (for example a different host). Refused settings are never scanned.
+   */
+  acceptResumeSettings?: (settings: IScanSettings) => boolean;
 }
 
 const LAST_SETTINGS_KEY = 'c2h:last-settings';
@@ -99,6 +104,7 @@ export class EngineAssessmentService implements IAssessmentService {
   private readonly _runner: ScanRunner;
   private readonly _clock: IClock;
   private readonly _store?: IKeyValueStore;
+  private readonly _accept: (settings: IScanSettings) => boolean;
   private _run?: IScanRun;
   private _result?: IAssessmentResult;
   private _pending?: Promise<void>;
@@ -107,6 +113,7 @@ export class EngineAssessmentService implements IAssessmentService {
   public constructor(options: IEngineServiceOptions) {
     this._clock = options.clock || systemClock;
     this._store = options.checkpointStore;
+    this._accept = options.acceptResumeSettings || (() => true);
     this._runner = new ScanRunner({
       provider: options.provider,
       scanners: [createClassicScanner(), createHtmlScanner()],
@@ -133,8 +140,8 @@ export class EngineAssessmentService implements IAssessmentService {
       this._runner.resume();
       return this._pending;
     }
-    const settings = this._settings || this._loadSettings();
-    if (!settings) return Promise.reject(new Error('There is no saved scan to resume.'));
+    const settings = this._resumableSettings();
+    if (!settings) return Promise.reject(new Error('There is no saved scan to resume for this page.'));
     return this._go(settings, 'resume');
   }
 
@@ -142,8 +149,16 @@ export class EngineAssessmentService implements IAssessmentService {
     this._runner.cancel();
   }
 
+  /** True only when a checkpoint exists for the saved settings and those settings pass the resume guard. */
   public hasCheckpoint(): boolean {
-    return this._runner.hasCheckpoint();
+    const settings = this._resumableSettings();
+    return !!settings && this._runner.hasCheckpoint(scanSettingsKey(settings));
+  }
+
+  private _resumableSettings(): IScanSettings | undefined {
+    const settings = this._settings || this._loadSettings();
+    if (!settings || !settings.scope || !Array.isArray(settings.scope.siteUrls)) return undefined;
+    return this._accept(settings) ? settings : undefined;
   }
 
   public onProgress(listener: (e: ScanProgressEvent) => void): () => void {

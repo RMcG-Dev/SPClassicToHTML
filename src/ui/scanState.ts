@@ -87,7 +87,7 @@ function applyEvent(state: IScanUiState, e: ScanProgressEvent): IScanUiState {
       return { ...state, status: 'running', total: e.sitesInScope, error: undefined };
     case 'site-started': {
       // ASSUMPTION (recorded in the WS-E report): `index` is 0-based.
-      const position = Math.min(Math.max(e.index + 1, 1), Math.max(e.total, 1));
+      const position = Math.min(Math.max(e.index, 1), Math.max(e.total, 1)); // index is 1-based
       return {
         ...state,
         status: state.status === 'paused' ? 'paused' : 'running',

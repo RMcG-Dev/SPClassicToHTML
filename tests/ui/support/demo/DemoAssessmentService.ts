@@ -157,7 +157,7 @@ export class DemoAssessmentService implements IAssessmentService {
     const siteUrl = DEMO_SITE_ORDER[step.siteIndex];
     const coverage = this._demoSite(step.siteIndex);
     if (step.phase === 'start') {
-      this._emit({ type: 'site-started', siteUrl, index: step.siteIndex, total: DEMO_SITE_ORDER.length });
+      this._emit({ type: 'site-started', siteUrl, index: step.siteIndex + 1, total: DEMO_SITE_ORDER.length });
     } else {
       if (coverage.throttledRequests > 0) {
         this._emit({ type: 'throttled', url: siteUrl + '/_api/web/lists', retryAfterMs: 5000, attempt: 3 });

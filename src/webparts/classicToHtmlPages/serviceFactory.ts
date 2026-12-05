@@ -27,6 +27,8 @@ import {
 import type { DataSource } from '../../ui/settings';
 import type { IReportWriters } from '../../ui/types';
 import { createSpHttpAdapter } from './spHttpAdapter';
+import { stableHash } from '../../contracts';
+import { hostOf, tenantHostsFor } from '../../engine/shared';
 
 export interface IAssessmentServiceOptions {
   dataSource: DataSource;
@@ -34,10 +36,15 @@ export interface IAssessmentServiceOptions {
   context?: unknown;
 }
 
-/** Browser storage for checkpoints; failures (private mode, quota) degrade to no checkpointing. */
+/**
+ * Checkpoint storage (review M1/M3, A10). sessionStorage, not localStorage: checkpoints hold
+ * findings with author and editor names, so they live only as long as the browser tab and are
+ * never shared with other tabs, sessions or people using the same profile later. Keys are scoped
+ * to the hosting site and the signed-in user (hashed). Failures degrade to no checkpointing.
+ */
 function browserStore(prefix: string): IKeyValueStore | undefined {
   try {
-    const ls = window.localStorage;
+    const ls = window.sessionStorage;
     return {
       getItem: (k) => ls.getItem(prefix + k),
       setItem: (k, v) => ls.setItem(prefix + k, v),
@@ -92,11 +99,20 @@ class DemoEngineService implements IAssessmentService {
 export function createAssessmentService(options: IAssessmentServiceOptions): IAssessmentService {
   if (options.dataSource === 'live') {
     const ctx = options.context as WebPartContext;
-    const provider = new LiveProvider({
-      http: createSpHttpAdapter(ctx.spHttpClient),
-      homeSiteUrl: ctx.pageContext.web.absoluteUrl
+    const home = ctx.pageContext.web.absoluteUrl;
+    const login = ctx.pageContext.user ? ctx.pageContext.user.loginName : '';
+    const hosts = tenantHostsFor(home);
+    const provider = new LiveProvider({ http: createSpHttpAdapter(ctx.spHttpClient), homeSiteUrl: home });
+    return new EngineAssessmentService({
+      provider,
+      checkpointStore: browserStore('c2h-live:' + stableHash(home.toLowerCase() + '|' + login) + ':'),
+      acceptResumeSettings: (s) =>
+        s.scope.siteUrls.length > 0 &&
+        s.scope.siteUrls.every((u) => {
+          const h = hostOf(u);
+          return !!h && hosts.indexOf(h) >= 0 && u.indexOf('https://') === 0;
+        })
     });
-    return new EngineAssessmentService({ provider, checkpointStore: browserStore('c2h-live:') });
   }
   return new DemoEngineService();
 }

@@ -32,6 +32,8 @@ import { clampConcurrency } from './settings';
 
 /** Upper bound for exponential backoff when SharePoint gives no Retry-After. */
 export const MAX_BACKOFF_MS = 60000;
+/** Upper bound on a server-supplied Retry-After wait (5 minutes); longer values are capped. */
+export const MAX_RETRY_AFTER_MS = 300000;
 
 export interface IThrottlingOptions {
   clock: IClock;
@@ -163,7 +165,9 @@ export class ThrottlingProvider implements ISharePointProvider {
           throw e;
         }
         const delay =
-          e.retryAfterMs !== undefined ? Math.max(0, e.retryAfterMs) : this.backoffMs(attempt + 1);
+          e.retryAfterMs !== undefined
+            ? Math.min(MAX_RETRY_AFTER_MS, Math.max(0, e.retryAfterMs))
+            : this.backoffMs(attempt + 1);
         if (e.kind === 'throttled') this._recordThrottle(url || e.url, delay, attempt + 1);
         await this._options.clock.sleep(delay, signal);
         if (signal && signal.aborted) throw new CancelledError();

@@ -51,6 +51,7 @@ export function downloadText(
     a.click();
   } finally {
     doc.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    // Revoke after the browser has started the download (immediate revocation can abort it).
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }

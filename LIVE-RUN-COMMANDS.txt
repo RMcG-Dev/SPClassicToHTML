@@ -12,7 +12,6 @@ Placeholders (fill in once, at the top of your PowerShell session; never commit 
   {{TEST_SITE_URL}}        the existing test site you scan, e.g. https://contoso.sharepoint.com/sites/ClassicTest
   {{TENANT_ADMIN_URL}}     the SharePoint admin centre, e.g. https://contoso-admin.sharepoint.com
   {{ENTRA_APP_CLIENT_ID}}  the Application (client) id of your PnP sign-in app (step L-1)
-  {{CONTRACTS_V1_SHA}}     filled in by the main agent (step L-0)
 Decision: this file keeps placeholders instead of the real test site URL, because it lives in the
 repository and the repository must not contain tenant names (CLAUDE.md, A6).
 
@@ -38,10 +37,11 @@ if (Test-Path 'C:\Projects\SPClassicToHTML\.git') {
     Set-Location 'C:\Projects\SPClassicToHTML'
 }
 
-# If the tag contracts-v1 is missing on origin (the build agent could not push tags), create it
-# locally. The main agent prints the exact commit in its hand-over message and fills in the token.
+# The build agent's environment refused to push tags, so the tag contracts-v1 may be missing on origin.
+# Create it locally on the contracts commit and (optional, WRITE to GitHub) push it.
 if (-not (git tag --list 'contracts-v1')) {
-    git tag -a contracts-v1 {{CONTRACTS_V1_SHA}} -m "Contracts v1 (Round 1)"
+    git tag -a contracts-v1 34575cf852709c6388fb263a1052745e14fc9a6b -m "Contracts v1 (Round 1)"
+    git push origin contracts-v1     # WRITE to GitHub (your repository) - optional
 }
 git show --no-patch --format='%H %s' contracts-v1
 
@@ -257,6 +257,7 @@ $app | Select-Object Title, Id, Deployed
 Remove-PnPApp -Identity $app.Id -Scope Tenant -Connection $catalog
 
 # 9c  WRITE - delete the SEED site only (L-8). Never point this at any other site. Goes to the recycle bin.
+$admin = Connect-PnPOnline -Url $AdminUrl -Interactive -ClientId $ClientId -ReturnConnection
 $SeedSiteUrl = "https://$SeedTenant.sharepoint.com/sites/$SeedSite"
 Get-PnPTenantSite -Identity $SeedSiteUrl -Connection $admin | Select-Object Url, Template, Title   # READ-ONLY: check first
 Remove-PnPTenantSite -Url $SeedSiteUrl -Connection $admin

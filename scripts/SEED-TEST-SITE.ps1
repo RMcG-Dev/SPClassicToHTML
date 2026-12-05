@@ -655,14 +655,17 @@ finally {
     # Restore "custom script not allowed" on the new site (WRITE) - runs even if a step failed.
     # Lowest-risk default: do not leave custom script open for up to 24 hours.
     # -----------------------------------------------------------------------------------------
+    $customScriptRestored = $false
     if (($customScriptChangedThisRun -or $WhatIfPreference) -and -not $LeaveCustomScriptEnabled) {
         if ($PSCmdlet.ShouldProcess($SiteUrl, 'Set custom script back to not allowed on this site')) {
             Assert-AdminTarget -Connection $adminConn -Identity $SiteUrl
             Set-PnPTenantSite -Identity $SiteUrl -DenyAddAndCustomizePages -Wait -Connection $adminConn
             Add-CreatedItem -Step 'Script' -Kind 'Custom script blocked again' -Url $SiteUrl -Status 'Set'
+            $customScriptRestored = $true
         }
     }
-    elseif ($customScriptChangedThisRun) {
+    # Warn whenever custom script was opened in this run and not closed again (declined prompt or opt-out).
+    if ($customScriptChangedThisRun -and -not $customScriptRestored) {
         Write-Warning "Custom script is still allowed on $SiteUrl. Microsoft resets it within 24 hours."
     }
 }
@@ -682,7 +685,7 @@ if ($PSCmdlet.ShouldProcess($manifestPath, 'Write local JSON manifest of created
         siteUrl = $SiteUrl
         skipPublishing = [bool]$SkipPublishing
         skipBlog = [bool]$SkipBlog
-        customScriptRestored = ($customScriptChangedThisRun -and -not $LeaveCustomScriptEnabled)
+        customScriptRestored = $customScriptRestored
         items = @($script:Created)
     }
     $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifestPath -Encoding utf8

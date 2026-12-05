@@ -252,6 +252,19 @@ export class ScanRunner {
       } else {
         status = 'failed';
         logger.error('The scan stopped unexpectedly: ' + (e instanceof Error ? e.message : String(e)));
+        // A5: sites the failed run never reached stay visible in coverage, with a reason.
+        sites.slice(coverages.length).forEach((entry) => {
+          const c = this._cancelledCoverage(entry, {
+            ruleId: 'COV-RUN-FAILED',
+            text: 'Not scanned: the scan stopped unexpectedly before reaching this site.'
+          });
+          c.status = 'error';
+          coverages.push(c);
+        });
+        limitations.push({
+          id: 'LIM-RUN-FAILED',
+          text: 'The scan stopped unexpectedly before it finished, so some sites were not scanned. Run it again to complete the assessment.'
+        });
         this._emit({
           type: 'message',
           level: 'error',

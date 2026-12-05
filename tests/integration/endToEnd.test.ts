@@ -161,4 +161,30 @@ describe('end-to-end over the demo tenant (MockProvider, no tenant contact)', ()
     expect(urls).toEqual([DEMO_SITE_URLS[1]]);
     expect(service.getResult()!.classicPages.length).toBe(0);
   });
+
+  it('does not offer or run a resume whose saved settings fail the page guard (review M1)', async () => {
+    const store = memoryStore();
+    const first = new EngineAssessmentService({
+      provider: new MockProvider(createDemoTenant()),
+      clock: instantClock,
+      checkpointStore: store
+    });
+    let done = false;
+    first.onProgress((e) => {
+      if (e.type === 'site-finished' && !done) {
+        done = true;
+        first.cancel();
+      }
+    });
+    await first.start(settings());
+    expect(first.hasCheckpoint()).toBe(true);
+    const other = new EngineAssessmentService({
+      provider: new MockProvider(createDemoTenant()),
+      clock: instantClock,
+      checkpointStore: store,
+      acceptResumeSettings: () => false
+    });
+    expect(other.hasCheckpoint()).toBe(false);
+    await expect(other.resume()).rejects.toThrow(/no saved scan/);
+  });
 });

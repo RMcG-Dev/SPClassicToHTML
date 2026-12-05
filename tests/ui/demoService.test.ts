@@ -98,7 +98,7 @@ test('factory: demo runs the engine over the demo tenant only; live uses SPHttpC
         status: 403,
         headers: { get: () => null },
         text: () => Promise.resolve('{}')
-      });  
+      });
     },
     post: (url: string) => {
       requests.push('POST ' + url);
@@ -106,7 +106,7 @@ test('factory: demo runs the engine over the demo tenant only; live uses SPHttpC
         status: 403,
         headers: { get: () => null },
         text: () => Promise.resolve('{}')
-      });  
+      });
     }
   };
   const live = createAssessmentService({

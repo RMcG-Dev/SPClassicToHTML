@@ -61,14 +61,17 @@ describe('download helpers', () => {
     U.createObjectURL = create;
     U.revokeObjectURL = revoke;
     const clickSpy = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    jest.useFakeTimers();
     try {
       downloadText('a.json', '{}', MIME.json);
+      jest.advanceTimersByTime(1000);
       expect(create).toHaveBeenCalledTimes(1);
       expect(create.mock.calls[0][0].type).toBe('application/json;charset=utf-8');
       expect(clickSpy).toHaveBeenCalledTimes(1);
       expect(revoke).toHaveBeenCalledWith('blob:mock-1');
       expect(document.querySelectorAll('a[download]').length).toBe(0);
     } finally {
+      jest.useRealTimers();
       clickSpy.mockRestore();
       U.createObjectURL = oldC;
       U.revokeObjectURL = oldR;

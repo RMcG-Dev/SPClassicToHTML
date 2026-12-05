@@ -104,7 +104,7 @@ export interface IScanRun {
 /** Progress events emitted by the runner (A4). */
 export type ScanProgressEvent =
   | { type: 'run-started'; runId: string; sitesInScope: number }
-  | { type: 'site-started'; siteUrl: AbsoluteUrl; index: number; total: number }
+  | { type: 'site-started'; siteUrl: AbsoluteUrl; /** 1-based position in the run. */ index: number; total: number }
   | { type: 'site-finished'; siteUrl: AbsoluteUrl; status: SiteCoverageStatus }
   | { type: 'throttled'; url: string; retryAfterMs: number; attempt: number }
   | { type: 'paused' }

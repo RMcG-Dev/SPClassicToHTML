@@ -20,7 +20,7 @@ describe('scanReducer', () => {
     expect(s.status).toBe('running');
     expect(s.total).toBe(3);
     s = run(
-      [ev({ type: 'site-started', siteUrl: 'https://contoso.sharepoint.com/sites/a', index: 0, total: 3 })],
+      [ev({ type: 'site-started', siteUrl: 'https://contoso.sharepoint.com/sites/a', index: 1, total: 3 })],
       s
     );
     expect(s.currentPosition).toBe(1);
