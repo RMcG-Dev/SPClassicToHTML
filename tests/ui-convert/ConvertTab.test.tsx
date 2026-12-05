@@ -257,6 +257,21 @@ describe('ConvertTab', () => {
     t.unmount();
   });
 
+  it('blocks the next dry run until the finished wave\'s rollback manifest is downloaded (review M4)', async () => {
+    const t = setup();
+    await runWave(t);
+    await t.svc.finishRun('w1');
+    await settle();
+    const prepares = (): HTMLElement[] => all(t.container, '[data-action="prepare"]') as HTMLElement[];
+    expect(q(t.container, '[data-testid="manifest-gate"]')).not.toBeNull();
+    expect(isDisabled(prepares()[1])).toBe(true);
+    click(byAction(q(t.container, '[data-testid="downloads"]'), 'download-manifest'));
+    await settle();
+    expect(t.container.querySelector('[data-testid="manifest-gate"]')).toBeNull();
+    expect(isDisabled(prepares()[1])).toBe(false);
+    t.unmount();
+  });
+
   it('sanitises download file names and unexpected MIME types', async () => {
     const svc = new FakeConvertService();
     svc.getDownloads = () => [{ fileName: '../../evil<script>.json', mimeType: 'text/javascript', content: 'x' }];

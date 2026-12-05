@@ -152,3 +152,16 @@ describe('expected URL and grant validity', () => {
     expect(off.settings).toEqual({ ...s.settings, enabled: false });
   });
 });
+
+describe('validateAllowList with a confirmed site collection (D-052)', () => {
+  it('accepts the site collection and its subsites, refuses other site collections and prefix look-alikes', () => {
+    const SC = 'https://contoso.sharepoint.com/sites/a';
+    const r = validateAllowList(
+      [SC, SC + '/team', 'https://contoso.sharepoint.com/sites/ab', 'https://contoso.sharepoint.com/sites/b'].join('\n'),
+      HOSTS,
+      SC
+    );
+    expect(r.urls).toEqual([SC, SC + '/team']);
+    expect(r.errors.map((e) => e.code)).toEqual(['outside-site-collection', 'outside-site-collection']);
+  });
+});

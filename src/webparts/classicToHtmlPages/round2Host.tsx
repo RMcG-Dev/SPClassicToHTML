@@ -38,8 +38,8 @@ export interface IRound2HostOptions {
 }
 
 function writeHosts(hosts: string[]): string[] {
-  // Writes never go to the -admin host.
-  return hosts.filter((h) => h.indexOf('-admin.') < 0);
+  // Writes never go to the -admin or the OneDrive (-my) host (review L6).
+  return hosts.filter((h) => h.indexOf('-admin.') < 0 && h.indexOf('-my.') < 0);
 }
 
 export function createRound2Host(options: IRound2HostOptions): IRound2Host {
@@ -75,6 +75,8 @@ export function createRound2Host(options: IRound2HostOptions): IRound2Host {
         });
         return new engine.MockWriteProvider({ ...config, existingFiles });
       })();
+      // Review L8: a failed load is not cached, so the next attempt can try again.
+      p.catch(() => writers.delete(key));
       writers.set(key, p);
     }
     return p;

@@ -4,7 +4,7 @@ import type {
   IConversionWave,
   IWaveItem
 } from '../../src/contracts';
-import { CONTRACTS_VERSION, isWriteRefusedError } from '../../src/contracts';
+import { CONTRACTS_VERSION, ProviderError, isWriteRefusedError } from '../../src/contracts';
 import { CancellationSource } from '../../src/engine/runner/cancellation';
 import { REPEATED_WAVE_MESSAGE, createConversionExecutor } from '../../src/engine/write/convert';
 import { buildRollbackManifest } from '../../src/engine/write/rollback';
@@ -183,6 +183,36 @@ describe('conversion executor: safety', () => {
     expect(out.results.map((r) => r.status)).toEqual(['failed', 'created', 'created']);
     expect(out.status).toBe('completed');
     expect(out.results[0].conversionNotes.map((n) => n.ruleId)).toContain('CONV-FAILED');
+  });
+
+  it('throttling pauses the wave for Retry-After (capped) before the next page and does not retry the page (review M2)', async () => {
+    const p = originalsProvider();
+    jest
+      .spyOn(p, 'createModernPage')
+      .mockRejectedValueOnce(new ProviderError('throttled', 'Too many requests', { retryAfterMs: 10 * 60 * 1000 }));
+    const sleeps: number[] = [];
+    const events: string[] = [];
+    const clock = { now: instantClock.now, sleep: (ms: number) => (sleeps.push(ms), Promise.resolve()) };
+    const its = items();
+    const out = await createConversionExecutor().runWave(
+      approvedWave(its),
+      its,
+      ctx(p, { clock, onProgress: (e: ConversionProgressEvent) => events.push(e.type) })
+    );
+    expect(out.results.map((r) => r.status)).toEqual(['failed', 'created', 'created']);
+    expect(out.results[0].conversionNotes.map((n) => n.ruleId)).toContain('CONV-THROTTLED');
+    expect(sleeps).toEqual([5 * 60 * 1000]);
+    expect(events.filter((t) => t === 'paused' || t === 'resumed')).toEqual(['paused', 'resumed']);
+  });
+
+  it('refuses a page whose target address differs from the approved diff (review L3)', async () => {
+    const p = originalsProvider();
+    const its = items();
+    const wave = approvedWave(its);
+    const moved = its.map((it, i) => (i === 0 ? { ...it, targetWebUrl: it.targetWebUrl + '/sub', targetFolderServerRelativeUrl: '/sites/convert/sub/SitePages' } : it));
+    const out = await createConversionExecutor().runWave(wave, moved, ctx(p));
+    expect(out.results[0].status).toBe('refused');
+    expect(out.results[0].refusal).toBe('not-approved');
   });
 
   it('a server rename is refused for that page and the created draft goes into the manifest', async () => {

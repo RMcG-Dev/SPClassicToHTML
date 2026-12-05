@@ -174,6 +174,11 @@ export const ConvertTab: React.FC<IConvertTabProps> = ({ service, grant, siteUrl
   const wave: IConversionWave | undefined = waves.filter((w) => w.waveId === activeWaveId)[0];
   const diff = wave ? diffs[wave.waveId] || wave.diff : undefined;
   const anyActive = waves.some((w) => ACTIVE.indexOf(w.status) >= 0) || busy === 'run';
+  // Review M4: the manifest of a finished wave that created anything must be downloaded before the
+  // next dry run or run (it lives only in memory, D-044).
+  const unsavedManifestWave = waves.filter(
+    (w) => FINISHED.indexOf(w.status) >= 0 && (w.results || []).some((r) => !!r.created || r.status === 'created') && !manifestSaved[w.waveId]
+  )[0];
   const live = progress && wave && progress.waveId === wave.waveId ? progress : undefined;
 
   const onPlan = (): void => {
@@ -381,7 +386,7 @@ export const ConvertTab: React.FC<IConvertTabProps> = ({ service, grant, siteUrl
                           text={strings.CvPrepareDryRun}
                           ariaLabel={format(strings.CvPrepareDryRunFor, w.index)}
                           onClick={() => onPrepare(w.waveId)}
-                          disabled={anyActive || busy === 'diff' || FINISHED.indexOf(w.status) >= 0}
+                          disabled={anyActive || busy === 'diff' || FINISHED.indexOf(w.status) >= 0 || !!unsavedManifestWave}
                           data-action="prepare"
                         />{' '}
                         <DefaultButton
@@ -400,6 +405,12 @@ export const ConvertTab: React.FC<IConvertTabProps> = ({ service, grant, siteUrl
         </section>
       )}
 
+      {unsavedManifestWave && (
+        <MessageBar messageBarType={MessageBarType.warning} data-testid="manifest-gate">
+          {format(strings.CvManifestGate, unsavedManifestWave.index)}
+        </MessageBar>
+      )}
+
       {busy === 'diff' && <Spinner size={SpinnerSize.small} label={strings.CvPreparing} />}
 
       {/* (b) Dry-run diff review */}
@@ -410,7 +421,7 @@ export const ConvertTab: React.FC<IConvertTabProps> = ({ service, grant, siteUrl
           reviewed={reviewedDiffId === diff.id}
           onReviewedChange={(r) => setReviewedDiffId(r ? diff.id : undefined)}
           onApproveAndRun={onApproveAndRun}
-          busy={running || busy !== undefined}
+          busy={running || busy !== undefined || !!unsavedManifestWave}
         />
       )}
 

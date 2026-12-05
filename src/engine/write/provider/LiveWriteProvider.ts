@@ -128,6 +128,8 @@ export class LiveWriteProvider implements IWritableSharePointProvider {
   private readonly _policy: IWriteRequestPolicyConfig;
   private readonly _now: () => string;
   private readonly _log: IWriteOperation[] = [];
+  /** UniqueIds of objects this instance created and read back (review M3: the only ones it may recycle). */
+  private readonly _createdIds = new Set<string>();
   private _seq = 0;
 
   constructor(options: ILiveWriteProviderOptions) {
@@ -218,6 +220,7 @@ export class LiveWriteProvider implements IWritableSharePointProvider {
     const op = this._startOp('create-page', req.runId, req.waveId, this._abs(req.webUrl, guessFolder + '/' + req.fileName), req.sourceUrl);
     let pageId: number | undefined;
     let folder: string | undefined;
+    let pending: ICreatedObject | undefined;
     try {
       // 1. Checks that need no request.
       this._assertTarget(req.webUrl);
@@ -243,6 +246,19 @@ export class LiveWriteProvider implements IWritableSharePointProvider {
       const created = await this._postJson(base, { PageLayoutType: 'Article', PromotedState: 0 });
       pageId = positiveInt(entity(created).Id);
       if (!pageId) throw new ProviderError('fatal', 'SharePoint did not return the new page id.', { url: base });
+      pending = {
+        kind: 'modern-page',
+        siteUrl: this.allowList.filter((a) => this._withinSite(req.webUrl, a))[0] || webBase(req.webUrl),
+        webUrl: req.webUrl,
+        url: targetUrl,
+        serverRelativeUrl: targetPath,
+        listItemId: pageId,
+        uniqueId: '',
+        createdAt,
+        version: '',
+        modifiedAt: '',
+        published: false
+      };
       const pageApi = base + '(' + pageId + ')';
       await this._postJson(pageApi + '/checkoutpage', {});
       const baseName = req.fileName.replace(/\.aspx$/i, '');
@@ -285,6 +301,10 @@ export class LiveWriteProvider implements IWritableSharePointProvider {
       // A page that was created before a later step failed is still recorded, so rollback can find it.
       if (pageId && !op.created && folder !== undefined) {
         op.created = await this._captureByPageId(req.webUrl, folder, pageId);
+        // Review M1: the read-back failed too (for example throttled). Record what is known so the
+        // page is never orphaned. Its empty uniqueId can never match a live file, so rollback lists it
+        // for a person to review instead of recycling it (D-053).
+        if (!op.created) op.created = pending;
       }
       throw this._fail(op, e);
     }
@@ -349,6 +369,21 @@ export class LiveWriteProvider implements IWritableSharePointProvider {
       this._assertTarget(entry.url);
       const pathUrl = this._abs(entry.webUrl, entry.serverRelativeUrl);
       this._assertTarget(pathUrl);
+      if (!entry.uniqueId || !this._createdIds.has(normaliseGuid(entry.uniqueId) || '')) {
+        // Review M3: only objects this provider instance itself created and read back can be recycled,
+        // whatever the caller passes in. Nothing is requested for anything else.
+        result = {
+          outcome: 'refused-not-ours',
+          reason: {
+            ruleId: 'RB-NOT-OURS',
+            text: 'This object was not created and confirmed in this session; it was left untouched for a person to review.'
+          }
+        };
+        op.status = 'refused';
+        op.reason = result.reason;
+        op.finishedAt = this._now();
+        return result;
+      }
       const state = await this.getFileState(entry.webUrl, entry.serverRelativeUrl);
       if (!state.exists) {
         result = { outcome: 'not-found', reason: { ruleId: 'RB-NOT-FOUND', text: 'The object no longer exists.' } };
@@ -493,6 +528,7 @@ export class LiveWriteProvider implements IWritableSharePointProvider {
   ): Promise<ICreatedObject | undefined> {
     const s = await this.getFileState(webUrl, serverRelativeUrl);
     if (!s.exists || !s.uniqueId) return undefined;
+    this._createdIds.add(normaliseGuid(s.uniqueId) || '');
     const site = this.allowList.filter((a) => this._withinSite(webUrl, a))[0] || webBase(webUrl);
     const created: ICreatedObject = {
       kind,

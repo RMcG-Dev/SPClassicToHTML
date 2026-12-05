@@ -149,6 +149,46 @@ describe('LiveWriteProvider error mapping (no retries)', () => {
     expect(http.unexpected).toEqual([]);
   });
 
+  it('when the read-back after a failure also fails, the page is still recorded and rollback leaves it for review (review M1)', async () => {
+    const { p } = make({
+      faults: [
+        { match: /\/savepage$/, status: 429, headers: { 'Retry-After': '3' } },
+        { match: /\/sitepages\/pages\(\d+\)\?/, method: 'GET', status: 429, times: 5 }
+      ]
+    });
+    const e = await caught(p.createModernPage(pageRequest()));
+    expect((e as ProviderError).kind).toBe('throttled');
+    const op = p.getOperationLog()[0];
+    expect(op.created).toBeDefined();
+    const created = op.created as NonNullable<typeof op.created>;
+    expect(created.uniqueId).toBe('');
+    expect(created.listItemId).toBeGreaterThan(0);
+    expect(created.serverRelativeUrl).toBe('/sites/target/SitePages/Welcome-modern.aspx');
+    const r = await p.recycleCreated(created);
+    expect(r.outcome).not.toBe('recycled');
+  });
+
+  it('refuses to recycle an object this instance did not create, even with a matching live state (review M3)', async () => {
+    const { http, p } = make();
+    const original = Object.keys(ORIGINALS)[0];
+    const state = await p.getFileState(TARGET, original);
+    const before = http.requests.length;
+    const r = await p.recycleCreated({
+      kind: 'modern-page',
+      siteUrl: TARGET,
+      webUrl: TARGET,
+      url: 'https://contoso.sharepoint.com' + original,
+      serverRelativeUrl: original,
+      uniqueId: state.uniqueId || '',
+      createdAt: '2026-12-05T12:00:00Z',
+      version: state.version || '',
+      modifiedAt: state.modifiedAt || '',
+      published: true
+    });
+    expect(r.outcome).toBe('refused-not-ours');
+    expect(http.requests.length).toBe(before);
+  });
+
   it('403 is a failure with a reason, not a refusal', async () => {
     const { p } = make({ faults: [{ match: /\/sitepages\/pages$/, method: 'POST', status: 403 }] });
     const e = await caught(p.createModernPage(pageRequest()));

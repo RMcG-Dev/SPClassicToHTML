@@ -20,7 +20,7 @@ function sameUrl(a: string, b: string): boolean {
   return normaliseSiteUrl(a) === normaliseSiteUrl(b);
 }
 
-/** W3: the typed confirmation must name the site collection; the allow-list must be non-empty and inside it or named explicitly. */
+/** W3: the typed confirmation must name the site collection; the allow-list must be non-empty and every entry inside it (D-052). */
 export const validateConvertModeGrant: ValidateConvertModeGrant = (
   grant: IConvertModeGrant | undefined,
   allowList: AbsoluteUrl[]
@@ -42,6 +42,17 @@ export const validateConvertModeGrant: ValidateConvertModeGrant = (
   if (!allowList || allowList.length === 0) {
     throw new WriteRefusedError('invalid-grant', 'The target allow-list is empty.');
   }
+  // W3 (D-052): the typed confirmation covers every write target, so each allow-list entry must be
+  // the confirmed site collection or a site inside it. Another site collection needs its own grant.
+  allowList.forEach((site) => {
+    if (!isWithinSite(String(site || ''), grant.siteCollectionUrl)) {
+      throw new WriteRefusedError(
+        'invalid-grant',
+        'An allow-list entry is outside the site collection confirmed in Settings.',
+        String(site)
+      );
+    }
+  });
 };
 
 /** Normalised allow-list (lower-case, no trailing slash), de-duplicated. */
@@ -76,25 +87,27 @@ export function assertAllowedTarget(url: string, config: { allowList: ReadonlyAr
 
 /** Validates a full safety config (grant + allow-list on tenant hosts). */
 export function validateSafetyConfig(config: IWriteSafetyConfig): AbsoluteUrl[] {
-  if (!config) throw new WriteRefusedError('convert-mode-off', 'Convert mode is off. Turn it on in Settings first.');
-  validateConvertModeGrant(config.grant, config.allowList);
+  if (!config || !config.grant || config.grant.enabled !== true) {
+    throw new WriteRefusedError('convert-mode-off', 'Convert mode is off. Turn it on in Settings first.');
+  }
   if (!config.tenantHosts || config.tenantHosts.length === 0) {
     throw new WriteRefusedError('invalid-grant', "This tenant's SharePoint hosts are not known, so no write is allowed.");
   }
-  config.allowList.forEach((site) => {
+  (config.allowList || []).forEach((site) => {
     // Every allow-list entry must itself be a plain https URL (no credentials, query or fragment).
     const u = tryParseUrl(String(site || '').trim());
     if (!u || u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) {
       throw new WriteRefusedError('invalid-grant', 'An allow-list entry is not a plain https site collection URL.', String(site));
     }
   });
-  const list = normaliseAllowList(config.allowList);
+  const list = normaliseAllowList(config.allowList || []);
   list.forEach((site) => {
     const host = hostOf(site);
     if (!host || config.tenantHosts.map((h) => h.toLowerCase()).indexOf(host) < 0) {
       throw new WriteRefusedError('off-tenant', 'An allow-list entry is not on this tenant.', site);
     }
   });
+  validateConvertModeGrant(config.grant, config.allowList);
   return list;
 }
 

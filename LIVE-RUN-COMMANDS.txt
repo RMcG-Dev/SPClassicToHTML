@@ -556,9 +556,14 @@ $AuditLog = Join-Path $LocalDir 'scan-access-audit.csv'
 Get-Content $SiteList
 
 # 16b  Dry run of Add (reads only; writes "would add" rows to the audit CSV).
+#      A site whose current administrators you cannot read (the usual case if you are a SharePoint
+#      Administrator but not an admin of that site) is REFUSED with a "refused: could not read" row.
 & (Join-Path $RepoRoot 'scripts\SCAN-ACCOUNT-ACCESS.ps1') -Action Add -SiteListPath $SiteList -Account $ScanAccount -AdminUrl $AdminUrl -ClientId $ClientId -AuditLogPath $AuditLog -WhatIf
 
 # 16c  WRITE - add the account as site collection administrator on the listed sites.
+#      If 16b refused sites and you KNOW the scanning account is not already an admin there, add
+#      -AllowUnknownPriorState to this line; then use -RemoveWhereUnknown in 16d and 16e so the access
+#      is taken away again.
 & (Join-Path $RepoRoot 'scripts\SCAN-ACCOUNT-ACCESS.ps1') -Action Add -SiteListPath $SiteList -Account $ScanAccount -AdminUrl $AdminUrl -ClientId $ClientId -AuditLogPath $AuditLog
 
 # ... run the scan (L-6) signed in as the scanning account ...
@@ -568,7 +573,9 @@ Get-Content $SiteList
 
 # 16e  WRITE - remove the access again. Run it signed in as someone who can read the site collection
 #      administrators of each site (for example the scanning account itself); sites it cannot read are
-#      reported as failed and left unchanged.
+#      reported as failed and left unchanged. Add -RemoveWhereUnknown (to 16d and here) if 16c used
+#      -AllowUnknownPriorState; any "kept (state before the earlier Add was 'unknown')" row otherwise
+#      means the account still has access there: remove it by hand in the admin centre.
 & (Join-Path $RepoRoot 'scripts\SCAN-ACCOUNT-ACCESS.ps1') -Action Remove -RespectPriorState -SiteListPath $SiteList -Account $ScanAccount -AdminUrl $AdminUrl -ClientId $ClientId -AuditLogPath $AuditLog
 
 # 16f  LOCAL - review the audit trail. It names an account (personal data): keep it in-tenant, not in the repository.

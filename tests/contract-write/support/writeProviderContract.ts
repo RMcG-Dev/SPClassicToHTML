@@ -157,7 +157,10 @@ export function runWriteProviderContract(
         ['off-tenant allow-list entry', { allowList: ['https://fabrikam.example.com/sites/x'] }, 'off-tenant'],
         ['http allow-list entry', { allowList: ['http://contoso.sharepoint.com/sites/target'] }, 'invalid-grant'],
         ['allow-list entry with credentials', { allowList: ['https://u:p@contoso.sharepoint.com/sites/target'] }, 'invalid-grant'],
-        ['no tenant hosts', { tenantHosts: [] }, 'invalid-grant']
+        ['no tenant hosts', { tenantHosts: [] }, 'invalid-grant'],
+        // D-052 (review H1): the typed site collection must cover every allow-list entry.
+        ['allow-list entry outside the confirmed site collection', { allowList: [TARGET, OTHER] }, 'invalid-grant'],
+        ['allow-list entry sharing only a prefix with the confirmed site', { allowList: [TARGET + 'x'] }, 'invalid-grant']
       ] as const)('%s', (_label, overrides, reason) => {
         let err: unknown;
         try {

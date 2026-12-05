@@ -126,7 +126,10 @@ export function assertAllowedWriteRequest(req: IWriteRequest, config: IWriteRequ
   if (marker < 0) throw refuse('invalid-request', url, 'only SharePoint REST (/_api/) URLs are allowed.');
   const siteUrl = url.substring(0, marker);
   const apiPath = url.substring(marker + '/_api/'.length);
-  if (/[?#]/.test(siteUrl) || /\/\.\.?(\/|$)/.test(siteUrl)) throw refuse('invalid-request', url, 'the site part of the URL is not plain.');
+  // Review L2: also refuse encoded separators or dots and backslashes in the site part.
+  if (/[?#\\]/.test(siteUrl) || /\/\.\.?(\/|$)/.test(siteUrl) || /%(2f|5c|2e)/i.test(siteUrl)) {
+    throw refuse('invalid-request', url, 'the site part of the URL is not plain.');
+  }
   if (!config.allowList.some((site) => isWithinSite(siteUrl, site))) {
     throw refuse('outside-allow-list', url, 'the site is outside the allow-list for this run.');
   }

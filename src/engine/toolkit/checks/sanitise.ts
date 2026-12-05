@@ -56,6 +56,8 @@ const REMOVE_ELEMENTS: Record<string, string> = {
   noembed: 'legacy',
   noframes: 'legacy',
   xmp: 'legacy',
+  plaintext: 'legacy',
+  listing: 'legacy',
   set: 'svg-animation',
   animate: 'svg-animation',
   animatemotion: 'svg-animation',

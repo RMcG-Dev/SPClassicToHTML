@@ -20,8 +20,14 @@ import {
   type PageConversionStatus,
   type WaveStatus,
   WriteRefusedError,
+  isProviderError,
   isWriteRefusedError
 } from '../../../contracts';
+
+/** D-030: never wait longer than this for a Retry-After. */
+const MAX_BACKOFF_MS = 5 * 60 * 1000;
+/** Used when SharePoint throttles without a Retry-After header. */
+const DEFAULT_BACKOFF_MS = 30 * 1000;
 import { originOf } from '../../shared';
 import { contentHashOf } from './waveItem';
 
@@ -118,6 +124,8 @@ class ConversionExecutor implements IConversionExecutor {
   private _state: ExecutorState = 'idle';
   private _pauseRequested = false;
   private _cancelRequested = false;
+  /** Set when the last page was throttled: the wave waits this long before the next page (review M2). */
+  private _backoffMs = 0;
   private _wake: (() => void) | undefined;
 
   public get state(): ExecutorState {
@@ -212,6 +220,7 @@ class ConversionExecutor implements IConversionExecutor {
     this._state = 'running';
     this._pauseRequested = false;
     this._cancelRequested = false;
+    this._backoffMs = 0;
     const iso = (): string => new Date(ctx.clock.now()).toISOString();
     const startedAt = iso();
     const logStart = ctx.provider.getOperationLog().length;
@@ -246,6 +255,19 @@ class ConversionExecutor implements IConversionExecutor {
         const result = await this._runItem(item, i, wave, entry, base, ctx);
         results.push(result);
         this._emit(ctx, { type: 'page-finished', waveId: wave.waveId, result });
+        if (this._backoffMs > 0 && i < items.length - 1 && !this._cancelled(ctx)) {
+          // Review M2: SharePoint asked us to slow down. Pause before the next page instead of
+          // pressing on; the throttled page is not retried (a retry could create a second draft).
+          const wait = Math.min(this._backoffMs, MAX_BACKOFF_MS);
+          this._backoffMs = 0;
+          this._emit(ctx, { type: 'paused', waveId: wave.waveId });
+          try {
+            await ctx.clock.sleep(wait, ctx.signal);
+          } catch {
+            // cancelled while waiting: the loop marks the remaining pages cancelled
+          }
+          if (!this._cancelled(ctx)) this._emit(ctx, { type: 'resumed', waveId: wave.waveId });
+        }
       }
     } finally {
       this._state = 'idle';
@@ -301,6 +323,10 @@ class ConversionExecutor implements IConversionExecutor {
         'not-approved',
         'Refused: the page content changed after the dry-run diff was approved. Build and approve a new diff.'
       );
+    }
+    if (urlKey(entry.targetUrl) !== urlKey(targetUrlOf(item))) {
+      // Review L3: the approval binds the target as well as the content.
+      return refuse('not-approved', 'Refused: the target address differs from the approved dry-run diff.');
     }
     if (entry.action === 'refuse') {
       return refuse(
@@ -391,12 +417,25 @@ class ConversionExecutor implements IConversionExecutor {
           conversionNotes: base.conversionNotes.concat([r('CONV-REFUSED', e.message)])
         };
       }
+      const throttled = isProviderError(e) && e.kind === 'throttled';
+      if (throttled) {
+        const after = isProviderError(e) && e.retryAfterMs && e.retryAfterMs > 0 ? e.retryAfterMs : DEFAULT_BACKOFF_MS;
+        this._backoffMs = after;
+      }
       return {
         ...base,
         status: 'failed',
         created,
         conversionNotes: base.conversionNotes.concat([
-          r('CONV-FAILED', 'The page could not be created: ' + errText(e))
+          r('CONV-FAILED', 'The page could not be created: ' + errText(e)),
+          ...(throttled
+            ? [
+                r(
+                  'CONV-THROTTLED',
+                  'SharePoint asked for fewer requests, so the wave paused before the next page. This page was not retried; any draft it left is in the rollback manifest. Run it again in a later wave.'
+                )
+              ]
+            : [])
         ])
       };
     }

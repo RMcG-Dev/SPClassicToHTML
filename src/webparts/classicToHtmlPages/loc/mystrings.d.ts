@@ -85,6 +85,7 @@ declare interface IClassicToHtmlPagesWebPartStrings {
   CvDownloadsHeading: string;
   CvDownloadsEmpty: string;
   CvManifestRequired: string;
+  CvManifestGate: string;
   CvManifestSaved: string;
   CvDownloadManifest: string;
   CvDownloadFile: string;
@@ -169,6 +170,7 @@ declare interface IClassicToHtmlPagesWebPartStrings {
   CvSetAllowListErrQuery: string;
   CvSetAllowListErrDuplicate: string;
   CvSetAllowListErrTooMany: string;
+  CvSetAllowListErrOutside: string;
   CvSetWaveSizeLabel: string;
   CvSetWaveSizeHelp: string;
   CvSetWaveSizeError: string;

@@ -22,9 +22,11 @@
         administrator with Set-PnPTenantSite -Identity <site> -Owners <account> from the admin
         connection (documented: "Existing administrators will stay"; works when you are a SharePoint
         Administrator but not an admin of that site). If the current administrators cannot be read
-        (you are not an admin of that site), PreviousState is "unknown" and the add still happens:
-        a later Remove with -RespectPriorState then keeps the account, because it cannot prove the
-        account was added by this script.
+        (you are not an admin of that site, the usual case for a SharePoint Administrator), Add
+        REFUSES that site and changes nothing, unless you pass -AllowUnknownPriorState. With that
+        switch the add happens and PreviousState is recorded as "unknown"; a later Remove with
+        -RespectPriorState keeps such sites unless you also pass -RemoveWhereUnknown there (review M5:
+        otherwise the scan account would keep standing admin rights).
     -Action Remove
         Reads the current administrators from a connection to the site (you must be able to read
         them, for example because you are the scan account yourself). Skips sites where the account
@@ -86,6 +88,12 @@
     Required. CSV audit log; rows are appended.
 .PARAMETER RespectPriorState
     With -Action Remove: only remove where the audit log shows this script added the account.
+.PARAMETER AllowUnknownPriorState
+    With -Action Add: also add on sites whose current administrators cannot be read (recorded as
+    PreviousState "unknown"). Without it those sites are refused and nothing changes.
+.PARAMETER RemoveWhereUnknown
+    With -Action Remove -RespectPriorState: also remove where the earlier Add recorded "unknown".
+    Use it when you know the scan account was not an administrator of those sites before the Add.
 
 .EXAMPLE
     ./scripts/SCAN-ACCOUNT-ACCESS.ps1 -Action Add -SiteListPath C:\Projects\c2h-local\scan-sites.txt -Account scan.account@contoso.onmicrosoft.com -AdminUrl https://contoso-admin.sharepoint.com -ClientId 00000000-0000-0000-0000-000000000000 -AuditLogPath C:\Projects\c2h-local\scan-access-audit.csv -WhatIf
@@ -120,7 +128,11 @@ param(
     [ValidateNotNullOrEmpty()]
     [string]$AuditLogPath,
 
-    [switch]$RespectPriorState
+    [switch]$RespectPriorState,
+
+    [switch]$AllowUnknownPriorState,
+
+    [switch]$RemoveWhereUnknown
 )
 
 Set-StrictMode -Version 3.0
@@ -343,6 +355,16 @@ foreach ($site in $siteList) {
                 Add-AuditRow -Site $site -Result 'no-op (already admin)' -PreviousState 'admin'
                 continue
             }
+            if ($prev.State -eq 'unknown') {
+                if ("$($tenantSite.Owner)".Equals($Account, [StringComparison]::OrdinalIgnoreCase)) {
+                    Add-AuditRow -Site $site -Result 'no-op (already primary admin)' -PreviousState 'admin'
+                    continue
+                }
+                if (-not $AllowUnknownPriorState) {
+                    Add-AuditRow -Site $site -Result "refused: could not read the current administrators ($($prev.Note)); nothing changed. Re-run as an administrator of this site, or pass -AllowUnknownPriorState" -PreviousState 'unknown'
+                    continue
+                }
+            }
             if ($PSCmdlet.ShouldProcess($site, "Add $Account as an additional site collection administrator")) {
                 Assert-ListedSite -Site $site
                 Assert-AdminConnection -Connection $adminConn
@@ -375,7 +397,10 @@ foreach ($site in $siteList) {
                 Add-AuditRow -Site $site -Result 'kept (no earlier Add by this script in the audit log)' -PreviousState 'admin'
                 continue
             }
-            if ($prior -ne 'not-admin') {
+            if ($prior -eq 'unknown' -and $RemoveWhereUnknown) {
+                Write-Verbose "$site : earlier Add recorded 'unknown'; removing because -RemoveWhereUnknown was given."
+            }
+            elseif ($prior -ne 'not-admin') {
                 Add-AuditRow -Site $site -Result "kept (state before the earlier Add was '$prior')" -PreviousState 'admin'
                 continue
             }

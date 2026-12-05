@@ -76,7 +76,7 @@ export function createGrant(
   };
 }
 
-export type AllowListErrorCode = 'invalid-url' | 'not-https' | 'off-tenant' | 'has-query' | 'duplicate' | 'too-many';
+export type AllowListErrorCode = 'invalid-url' | 'not-https' | 'off-tenant' | 'has-query' | 'duplicate' | 'too-many' | 'outside-site-collection';
 
 export interface IAllowListError {
   /** 1-based line number in the text the administrator typed. */
@@ -101,7 +101,12 @@ export function allowListLines(text: string): string[] {
  * Validate the target allow-list: one https URL per line, on one of this tenant's SharePoint hosts,
  * no query or fragment, no credentials, no duplicates, at most 20 entries.
  */
-export function validateAllowList(text: string, tenantHosts: ReadonlyArray<string>): IAllowListResult {
+export function validateAllowList(
+  text: string,
+  tenantHosts: ReadonlyArray<string>,
+  siteCollectionUrl?: string
+): IAllowListResult {
+  const scope = (siteCollectionUrl || '').trim() ? comparableUrl(siteCollectionUrl as string) : undefined;
   const hosts = tenantHosts.map((h) => h.trim().toLowerCase()).filter((h) => h);
   const urls: AbsoluteUrl[] = [];
   const seen: string[] = [];
@@ -133,6 +138,11 @@ export function validateAllowList(text: string, tenantHosts: ReadonlyArray<strin
       return;
     }
     const cmp = comparableUrl(u.protocol + '//' + u.host + u.pathname);
+    // D-052: every target must sit inside the site collection typed to switch Convert mode on.
+    if (scope && cmp !== scope && cmp.indexOf(scope + '/') !== 0) {
+      errors.push({ line, value, code: 'outside-site-collection' });
+      return;
+    }
     if (seen.indexOf(cmp) >= 0) {
       errors.push({ line, value, code: 'duplicate' });
       return;

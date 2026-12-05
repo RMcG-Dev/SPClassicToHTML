@@ -50,7 +50,8 @@ const ERROR_TEXT: Record<AllowListErrorCode, () => string> = {
   'off-tenant': () => strings.CvSetAllowListErrTenant,
   'has-query': () => strings.CvSetAllowListErrQuery,
   duplicate: () => strings.CvSetAllowListErrDuplicate,
-  'too-many': () => format(strings.CvSetAllowListErrTooMany, ALLOW_LIST_MAX)
+  'too-many': () => format(strings.CvSetAllowListErrTooMany, ALLOW_LIST_MAX),
+  'outside-site-collection': () => strings.CvSetAllowListErrOutside
 };
 
 const defaultNow = (): IsoDateTime => new Date().toISOString();
@@ -67,7 +68,7 @@ export const ConvertModeSettings: React.FC<IConvertModeSettingsProps> = (props) 
   const [typed, setTyped] = React.useState<string>('');
   const [mismatch, setMismatch] = React.useState<boolean>(false);
 
-  const allow = React.useMemo(() => validateAllowList(allowText, tenantHosts), [allowText, tenantHosts]);
+  const allow = React.useMemo(() => validateAllowList(allowText, tenantHosts, siteCollectionUrl), [allowText, tenantHosts, siteCollectionUrl]);
   const expected = expectedConfirmationUrl(siteCollectionUrl, allow.urls);
   const n = React.useId().replace(/[^A-Za-z0-9_-]/g, '');
   const ids = { warning: 'c2h-cv-warn-' + n, expected: 'c2h-cv-exp-' + n, errors: 'c2h-cv-err-' + n, note: 'c2h-cv-note-' + n };
@@ -116,7 +117,7 @@ export const ConvertModeSettings: React.FC<IConvertModeSettingsProps> = (props) 
   const onAllowChange = (_e: unknown, text?: string): void => {
     const t = text || '';
     setAllowText(t);
-    const r = validateAllowList(t, tenantHosts);
+    const r = validateAllowList(t, tenantHosts, siteCollectionUrl);
     emit({ settings: { ...settings, targetAllowList: r.urls }, grant: value.grant });
   };
 
