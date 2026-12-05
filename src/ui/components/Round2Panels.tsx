@@ -26,7 +26,6 @@ function useLoaded<T>(load: () => Promise<T>, key: unknown): { value?: T; error?
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return state;
 }

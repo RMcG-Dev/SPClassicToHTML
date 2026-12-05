@@ -125,7 +125,7 @@ export function createAssessmentService(options: IAssessmentServiceOptions): IAs
  * pages grouped by creator, and pages that will not render correctly in the sandbox.
  */
 export function createReportWriters(getChecks: () => IHtmlCheckReport[] = () => []): IReportWriters {
-  const extras = (r: IAssessmentResult) => buildHtmlReportExtras(r.htmlPages, getChecks());
+  const extras = (r: IAssessmentResult): ReturnType<typeof buildHtmlReportExtras> => buildHtmlReportExtras(r.htmlPages, getChecks());
   return {
     json: writeJsonReport,
     csv: (r) => (r.htmlPages.length ? { ...writeCsvReports(r), ...writeHtmlExtrasCsv(extras(r)) } : writeCsvReports(r)),

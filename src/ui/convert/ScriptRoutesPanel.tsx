@@ -138,7 +138,7 @@ export const ScriptRoutesPanel: React.FC<IScriptRoutesPanelProps> = ({ service, 
           <TextField label={strings.CvRoutesUploadWeb} value={webUrl} onChange={(_e, v) => setWebUrl(v || '')} />
           <Checkbox label={strings.CvRoutesApprove} checked={approved} onChange={(_e, c) => setApproved(!!c)} />
           <Checkbox label={strings.CvRoutesAttest} checked={attested} onChange={(_e, c) => setAttested(!!c)} />
-          <PrimaryButton text={strings.CvRoutesUpload} disabled={!approved || busy} onClick={() => void upload()} />
+          <PrimaryButton text={strings.CvRoutesUpload} disabled={!approved || busy} onClick={() => { upload().catch(() => undefined); }} />
           {created && (
             <MessageBar messageBarType={MessageBarType.success} data-testid="starter-created">
               {strings.CvRoutesUploaded} <UrlText url={created.url} />
