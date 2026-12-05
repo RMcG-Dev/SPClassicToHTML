@@ -1,31 +1,56 @@
-CLASSIC TO HTML PAGES - LIVE RUN COMMANDS (Round 1)
-====================================================
+CLASSIC TO HTML PAGES - LIVE RUN COMMANDS (Round 1 and Round 2)
+=================================================================
 Commands for the owner to run on Windows PowerShell 7+ (pwsh). Nothing here was run by the build agent;
-no agent session ever contacts a tenant.
+no agent session ever contacts a tenant. Round 1 steps are L-0 to L-9; Round 2 steps are L-10 to L-17.
 
 Every step heading is labelled:
   LOCAL      - runs only on your machine (no tenant access)
   READ-ONLY  - signs in to SharePoint and only reads
-  WRITE      - changes something in Entra ID, the app catalog, a page or a site (said plainly in the step)
+  WRITE      - changes something in Entra ID, GitHub, the app catalog, a page or a site (said plainly in the step)
+Inside a step, each command block that differs from the heading is labelled again.
 
-Placeholders (fill in once, at the top of your PowerShell session; never commit real values):
+Placeholders (never commit real values; the repository must not contain tenant names - CLAUDE.md, A6):
   {{TEST_SITE_URL}}        the existing test site you scan, e.g. https://contoso.sharepoint.com/sites/ClassicTest
+  {{SEED_SITE_URL}}        the seed site made by scripts/SEED-TEST-SITE.ps1, e.g. https://contoso.sharepoint.com/sites/ClassicSeed01
   {{TENANT_ADMIN_URL}}     the SharePoint admin centre, e.g. https://contoso-admin.sharepoint.com
   {{ENTRA_APP_CLIENT_ID}}  the Application (client) id of your PnP sign-in app (step L-1)
-Decision: this file keeps placeholders instead of the real test site URL, because it lives in the
-repository and the repository must not contain tenant names (CLAUDE.md, A6).
+  {{SCAN_ACCOUNT_UPN}}     the account that runs the scan, e.g. scan.account@contoso.onmicrosoft.com (L-16)
+Decision (D-028): this file keeps placeholders instead of real values, because it lives in the repository.
 
-Run this block first in every new PowerShell window (LOCAL, sets variables only):
+Keep your real values in a local variables file OUTSIDE the repository, for example
+C:\Projects\c2h-local-vars.ps1, and dot-source it at the start of every PowerShell window (LOCAL):
 
+    . C:\Projects\c2h-local-vars.ps1
+
+Template for C:\Projects\c2h-local-vars.ps1 (LOCAL; copy it, replace the placeholders, never commit it):
+
+    # c2h-local-vars.ps1 - Classic to HTML Pages live run values. Keep outside the repository.
     $TestSiteUrl = '{{TEST_SITE_URL}}'
+    $SeedSiteUrl = '{{SEED_SITE_URL}}'
     $AdminUrl    = '{{TENANT_ADMIN_URL}}'
     $ClientId    = '{{ENTRA_APP_CLIENT_ID}}'
+    $ScanAccount = '{{SCAN_ACCOUNT_UPN}}'
     $RepoRoot    = 'C:\Projects\SPClassicToHTML'
+    $LocalDir    = 'C:\Projects\c2h-local'      # seed manifests, logs, exports (outside the repository)
+    # Derived from $SeedSiteUrl (no need to edit):
+    $SeedTenant  = ([uri]$SeedSiteUrl).Host.Split('.')[0]
+    $SeedSite    = ([uri]$SeedSiteUrl).AbsolutePath.TrimEnd('/').Split('/')[-1]
+    New-Item -ItemType Directory -Force -Path $LocalDir | Out-Null
+
+If you prefer not to use the file, run this block first in every new PowerShell window (LOCAL, sets variables only):
+
+    $TestSiteUrl = '{{TEST_SITE_URL}}'
+    $SeedSiteUrl = '{{SEED_SITE_URL}}'
+    $AdminUrl    = '{{TENANT_ADMIN_URL}}'
+    $ClientId    = '{{ENTRA_APP_CLIENT_ID}}'
+    $ScanAccount = '{{SCAN_ACCOUNT_UPN}}'
+    $RepoRoot    = 'C:\Projects\SPClassicToHTML'
+    $LocalDir    = 'C:\Projects\c2h-local'
 
 
-L-0  Get the code onto the development machine (LOCAL ONLY, no tenant access)
-----------------------------------------------------------------------------
-# PowerShell
+L-0  Get the code onto the development machine (LOCAL; the tag push in 0d is a WRITE to GitHub)
+----------------------------------------------------------------------------------------------
+# 0a  LOCAL - clone, or pull main into C:\Projects\SPClassicToHTML.
 if (Test-Path 'C:\Projects\SPClassicToHTML\.git') {
     Set-Location 'C:\Projects\SPClassicToHTML'
     git fetch origin --tags
@@ -37,15 +62,32 @@ if (Test-Path 'C:\Projects\SPClassicToHTML\.git') {
     Set-Location 'C:\Projects\SPClassicToHTML'
 }
 
-# The build agent's environment refused to push tags, so the tag contracts-v1 may be missing on origin.
-# Create it locally on the contracts commit and (optional, WRITE to GitHub) push it.
+# 0b  LOCAL - the build agent's environment refuses tag pushes (D-029, D-047), so the tags contracts-v1 and
+#     contracts-v2 may be missing on origin. Create each one locally on its contracts commit if missing.
+git cat-file -t 34575cf852709c6388fb263a1052745e14fc9a6b     # expect: commit
+git cat-file -t 65c9215435c8350b4d16b284cefa21006d5e346c     # expect: commit (needs the pull in 0a)
 if (-not (git tag --list 'contracts-v1')) {
     git tag -a contracts-v1 34575cf852709c6388fb263a1052745e14fc9a6b -m "Contracts v1 (Round 1)"
-    git push origin contracts-v1     # WRITE to GitHub (your repository) - optional
+}
+if (-not (git tag --list 'contracts-v2')) {
+    git tag -a contracts-v2 65c9215435c8350b4d16b284cefa21006d5e346c -m "Contracts v2 (Round 2)"
 }
 git show --no-patch --format='%H %s' contracts-v1
+git show --no-patch --format='%H %s' contracts-v2
 
-# Optional: check local prerequisites (PowerShell, PnP.PowerShell, Node, npm, git). LOCAL, read-only.
+# 0c  READ-ONLY (GitHub) - which of the two tags already exist on origin? (no output line = missing)
+git ls-remote --tags origin refs/tags/contracts-v1 refs/tags/contracts-v2
+
+# 0d  WRITE to GitHub (your repository) - push each tag only if it is missing on origin.
+#     This publishes the tag; it changes no code. Check 0b printed the expected commits first.
+foreach ($tag in @('contracts-v1', 'contracts-v2')) {
+    if (-not (git ls-remote --tags origin "refs/tags/$tag")) {
+        git push origin "refs/tags/$tag"
+    }
+}
+git ls-remote --tags origin refs/tags/contracts-v1 refs/tags/contracts-v2   # READ-ONLY: both listed now
+
+# 0e  LOCAL, read-only - check local prerequisites (PowerShell, PnP.PowerShell, Node, npm, git).
 pwsh -File .\scripts\CHECK-PREREQS.ps1
 
 
@@ -232,7 +274,8 @@ $SeedOwner  = 'admin@contoso.onmicrosoft.com'   # replace with your UPN
 .\scripts\SEED-TEST-SITE.ps1 -TenantName $SeedTenant -SiteName $SeedSite -Owner $SeedOwner -ClientId $ClientId
 
 # 8c  READ-ONLY - scan the seed site: set the control-centre web part scope to the seed site URL
-#     (https://<tenant>.sharepoint.com/sites/<SeedSite>), run L-6 and L-7 against it, and compare with:
+#     (https://<tenant>.sharepoint.com/sites/<SeedSite>), run L-6 and L-7 against it, and compare with the table.
+#     S10-S15 are Round 2 items (added by L-12 to an existing seed site, or created with a new one):
 
   | #  | Item                                               | Location (under the site)                          | Expected detection                                                    | Expected disposition                 |
   |----|----------------------------------------------------|----------------------------------------------------|-----------------------------------------------------------------------|--------------------------------------|
@@ -245,6 +288,12 @@ $SeedOwner  = 'admin@contoso.onmicrosoft.com'   # replace with your UPN
   | S7 | Content Editor with ContentLink loading jQuery     | /SitePages/Seed-CEWP.aspx, /SiteAssets/seed-cewp.html | carrier ContentEditorContentLink, profile third-party-library      | RebuildSPFx                          |
   | S8 | Uploaded HTML pages (only if HTML pages feature on)| /SitePages/seed-clean.html, seed-external.html, seed-chart.html | HtmlPageFinding: low / high / medium risk                | (HTML report)                        |
   | S9 | Custom list SeedTasks with 3 items                 | /Lists/SeedTasks                                   | used by S2 and S6                                                     | -                                    |
+  | S10 | Two-column wiki page (links to S1 and S11)        | /SitePages/Seed-TwoColumns.aspx                    | WikiPage, two-column layout                                           | AutoConvert (Two column section)     |
+  | S11 | Web part page, zones Header/LeftColumn/Body       | /Shared Documents/Seed-WebPartZones.aspx           | WebPartPage, 3 web parts (2 Content Editor, 1 list view)              | AutoConvert or AssistedConvert       |
+  | S12 | Publishing page with page fields (ArticleLeft)    | /publishing/Pages/Seed-PublishingFields.aspx       | PublishingPage; Title, PublishingPageContent, RollupImage, ByLine     | AssistedConvert                      |
+  | S13 | Wiki page with an XML web part                    | /SitePages/Seed-Unsupported.aspx                   | WikiPage with XmlWebPart (not transformed, FINDINGS F-09)             | AssistedConvert (unmapped web part)  |
+  | S14 | Empty wiki page, linked from S1 and Quick Launch  | /SitePages/Seed-EmptyLinked.aspx (+ Seed-EmptyWelcome.aspx with -SetEmptyWelcomePage) | WikiPage, empty; navigation link; welcome page | ManualReview (linked / default page), not Retire |
+  | S15 | Pages linking to each other (S1 <-> S10 <-> S11)  | S1, S10, S11                                       | inbound links between seed pages                                      | used by reconciliation and redirect map |
 
 # Report back: the manifest file, the script's summary table, and any row where the scan disagrees.
 
@@ -271,3 +320,284 @@ Get-PnPTenantSite -Identity $SeedSiteUrl -Connection $admin | Select-Object Url,
 Remove-PnPTenantSite -Url $SeedSiteUrl -Connection $admin
 
 # 9d  LOCAL - delete exported scan files and seed manifests from your machine when no longer needed.
+
+
+==========================================================================================================
+ROUND 2 (Convert, HTML Toolkit, live kit). Run L-0 first (pull main, tags), then L-10 onwards.
+Run Convert and any toolkit upload on the SEED site only until the results have been reviewed.
+==========================================================================================================
+
+
+L-10  Fetch the tenant's own HTML page guidance (READ-ONLY, browser; saves files locally)
+---------------------------------------------------------------------------------------
+# FINDINGS F-10: the tenant serves authoritative, tenant-specific guidance for HTML pages. It is not under
+# /_api, so the simplest safe way is the browser you are already signed in with. Nothing is changed.
+$TenantRoot = 'https://' + ([uri]$TestSiteUrl).Host
+"$TenantRoot/_html"                # human-readable guidance
+"$TenantRoot/_html/llms.txt"       # generated from the live viewer source ("When they disagree, trust /_html/llms.txt")
+"$TenantRoot/_html/help.json"
+# LOCAL - open the three pages in your default browser (read-only GETs, signed in as you):
+Start-Process "$TenantRoot/_html"
+Start-Process "$TenantRoot/_html/llms.txt"
+Start-Process "$TenantRoot/_html/help.json"
+# Manual steps:
+#   1. If a page does not load at the tenant root, try the test site instead: "$TestSiteUrl/_html" (and the
+#      same two sub-paths). Record which form worked.
+#   2. Save each page (Ctrl+S, or "Save as") into $LocalDir as html-guidance.html, llms.txt and help.json.
+#   3. Create (or update) LIVE-RESULTS-R1.md in your local folder (NOT in the repository) and paste:
+#        - the date and which URL form worked;
+#        - the full text of llms.txt and help.json (they describe the platform, not your content);
+#        - anything they say about: allowed <script src>, library manifests (ka-lib-manifest), the LiveData
+#          manifest (ka-livedata-manifest), CSP, size limits, and supported libraries and versions.
+#      Remove anything that looks like a tenant name, a person's name, a token or an id before sharing it.
+#   4. Report back: LIVE-RESULTS-R1.md (shared privately). The templates and checks are re-checked against it.
+
+
+L-11  Capability probes for Round 2 (READ-ONLY; one optional WRITE on the SEED site in 11b)
+------------------------------------------------------------------------------------------
+$seed = Connect-PnPOnline -Url $SeedSiteUrl -Interactive -ClientId $ClientId -ReturnConnection
+
+# 11a  READ-ONLY - Site Pages list, its properties and its root folder properties as JSON (FINDINGS F-12):
+#      is "Allow HTML files" readable anywhere? Saved to files so 11b can compare.
+$probe = [ordered]@{
+    List           = "/_api/web/lists/getbytitle('Site Pages')?`$select=*"
+    ListProperties = "/_api/web/lists/getbytitle('Site Pages')/Properties"
+    RootFolderProps = "/_api/web/lists/getbytitle('Site Pages')/RootFolder/Properties"
+}
+foreach ($name in $probe.Keys) {
+    Invoke-PnPSPRestMethod -Method Get -Url $probe[$name] -Connection $seed | ConvertTo-Json -Depth 5 |
+        Set-Content -LiteralPath (Join-Path $LocalDir "sitepages-$name-before.json") -Encoding utf8
+}
+# Note in LIVE-RESULTS-R1.md whether "Allow HTML files" is currently ON or OFF for the seed site's Site Pages
+# (Site Pages > Library settings, the "Allow HTML files" option; FINDINGS F-02).
+
+# 11b  (Optional) WRITE - seed site only, by hand in the browser: switch "Allow HTML files" to the other
+#      state, re-run the loop below (READ-ONLY), then switch it BACK to the original state.
+#      This changes one library setting on the SEED site; never do this on another site.
+foreach ($name in $probe.Keys) {
+    Invoke-PnPSPRestMethod -Method Get -Url $probe[$name] -Connection $seed | ConvertTo-Json -Depth 5 |
+        Set-Content -LiteralPath (Join-Path $LocalDir "sitepages-$name-after.json") -Encoding utf8
+}
+# LOCAL - compare the two states (lines that differ):
+foreach ($name in $probe.Keys) {
+    "---- $name"
+    Compare-Object (Get-Content (Join-Path $LocalDir "sitepages-$name-before.json")) (Get-Content (Join-Path $LocalDir "sitepages-$name-after.json"))
+}
+# Report: any property that changes with the toggle (name, both values), or "no difference".
+
+# 11c  READ-ONLY - HTML-related features by name, web and site scope (DisplayName may be blank; see L-1 1d).
+Get-PnPFeature -Scope Web -Connection $seed | Where-Object { $_.DisplayName -like '*html*' } | Select-Object DisplayName, DefinitionId
+Get-PnPFeature -Scope Site -Connection $seed | Where-Object { $_.DisplayName -like '*html*' } | Select-Object DisplayName, DefinitionId
+Get-PnPFeature -Scope Web -Connection $seed | Where-Object { $_.DefinitionId -eq 'b35f1374-dbc0-454a-973c-2a0ab62d5afa' } | Select-Object DisplayName, DefinitionId
+
+# 11d  READ-ONLY - custom script safe domains on the seed site.
+#      This endpoint may not exist; an error is a valid result - report the error text.
+Invoke-PnPSPRestMethod -Method Get -Url '/_api/site/CustomScriptSafeDomains' -Connection $seed | ConvertTo-Json -Depth 3
+
+# Report back: the 11b comparison, 11c output and the 11d output or full error text.
+
+
+L-12  Re-seed the SEED site with the Round 2 items (WRITE - seed site only; dry run first)
+-----------------------------------------------------------------------------------------
+# WRITE: scripts/SEED-TEST-SITE.ps1 -ExistingSeedSite adds the missing seed items (S10-S15, and any S1-S9 item
+# that is missing) to the EXISTING seed site. It refuses any site without the seed marker in its description;
+# a Round 1 seed site (no marker yet) is accepted only with its title "Classic seed <name>" AND its Round 1
+# seed manifest (-PriorManifestPath), and the marker is then added. Existing items are skipped, never
+# overwritten. Custom script is allowed on the seed site for the run and set back at the end.
+# Needs the SharePoint Administrator role. Publishing items (S3, S12) are refused from 2027-03-01: add
+# -SkipPublishing then. -SetEmptyWelcomePage (optional) makes an empty page the SEED site's welcome page.
+Set-Location $LocalDir      # the new seed manifest is written to the current folder
+$SeedOwner = $ScanAccount   # required parameter; not used with -ExistingSeedSite (no site is created)
+$PriorManifest = Join-Path $LocalDir 'seed-manifest-<SeedSite>-<time>.local.json'   # the Round 1 manifest from L-8
+
+# 12a  Dry run - signs in, checks the marker and lists every write as "What if:". Nothing is changed.
+& (Join-Path $RepoRoot 'scripts\SEED-TEST-SITE.ps1') -TenantName $SeedTenant -SiteName $SeedSite -Owner $SeedOwner -ClientId $ClientId -ExistingSeedSite -PriorManifestPath $PriorManifest -WhatIf
+
+# 12b  WRITE - for real (type the site name, then answer A = Yes to All once happy). Writes a new seed manifest
+#      seed-manifest-<SeedSite>-<time>.local.json into $LocalDir: keep it, RESET-SEED-SITE.ps1 (L-17) needs it.
+& (Join-Path $RepoRoot 'scripts\SEED-TEST-SITE.ps1') -TenantName $SeedTenant -SiteName $SeedSite -Owner $SeedOwner -ClientId $ClientId -ExistingSeedSite -PriorManifestPath $PriorManifest
+
+# 12c  (Optional) WRITE - also make an empty page the SEED site's welcome page (F3 "default page" test).
+#      The previous welcome page is recorded in the manifest; RESET (L-17) restores it.
+# & (Join-Path $RepoRoot 'scripts\SEED-TEST-SITE.ps1') -TenantName $SeedTenant -SiteName $SeedSite -Owner $SeedOwner -ClientId $ClientId -ExistingSeedSite -SetEmptyWelcomePage
+
+# 12d  READ-ONLY - check the new items and the marker.
+$seed = Connect-PnPOnline -Url $SeedSiteUrl -Interactive -ClientId $ClientId -ReturnConnection
+(Get-PnPWeb -Includes Title, Description -Connection $seed) | Select-Object Title, Description
+Get-PnPListItem -List 'Site Pages' -PageSize 500 -Fields 'FileLeafRef' -Connection $seed | ForEach-Object { $_.FieldValues['FileLeafRef'] }
+Get-PnPNavigationNode -Location QuickLaunch -Connection $seed | Select-Object Id, Title, Url
+Get-PnPHomePage -Connection $seed
+# Then scan the seed site (L-6) and compare with the S1-S15 table in L-8.
+# Report back: the summary table printed by the script, the manifest, and any row where the scan disagrees.
+
+
+L-13  Deploy the Round 2 package (WRITE - uploads and deploys an app to the tenant app catalog)
+----------------------------------------------------------------------------------------------
+# WRITE to the tenant app catalog, same as L-3: replaces classic-to-html-pages.sppkg with the Round 2 build.
+# Round 2 still requests NO Entra API permissions (PERMISSIONS.md); the write features are off by default and
+# run as the signed-in user only after Convert mode is switched on per session (D-036).
+# 13a  LOCAL - build (L-2).
+Set-Location $RepoRoot
+git pull --ff-only origin main
+npm ci
+npm test
+npm run build
+# 13b  READ-ONLY then WRITE - reuse L-3 3a and 3b exactly (Add-PnPApp ... -Overwrite).
+$admin = Connect-PnPOnline -Url $AdminUrl -Interactive -ClientId $ClientId -ReturnConnection
+$appCatalogUrl = Get-PnPTenantAppCatalogUrl -Connection $admin
+$catalog = Connect-PnPOnline -Url $appCatalogUrl -Interactive -ClientId $ClientId -ReturnConnection
+Add-PnPApp -Path (Join-Path $RepoRoot 'sharepoint\solution\classic-to-html-pages.sppkg') -Scope Tenant -Publish -SkipFeatureDeployment -Overwrite -Connection $catalog
+# 13c  READ-ONLY - confirm the version and that no API permission request is pending (L-4).
+Get-PnPApp -Scope Tenant -Connection $catalog | Where-Object { $_.Title -like 'classic-to-html-pages*' } | Select-Object Title, AppCatalogVersion, Deployed
+Get-PnPTenantServicePrincipalPermissionRequests -Connection $admin
+# 13d  WRITE (creates one page on the SEED site) - put a control-centre page on the seed site too, using L-5
+#      with $TestSiteUrl replaced by $SeedSiteUrl, so Convert can be run from the seed site itself.
+
+
+L-14  Convert recipe on the SEED site only (WRITE - creates pages on the seed site; READ-ONLY checks)
+---------------------------------------------------------------------------------------------------
+# WRITE: Convert creates NEW modern pages (<name>-modern.aspx, drafts by default, D-035/D-037) next to the
+# originals on the SEED site. It never modifies or deletes an original and never overwrites (CLAUDE.md W1-W8).
+$seed = Connect-PnPOnline -Url $SeedSiteUrl -Interactive -ClientId $ClientId -ReturnConnection
+
+# Helper (LOCAL definition; the calls below only read): snapshot of pages in Site Pages and Shared Documents.
+function Get-SeedPageSnapshot {
+    param($Connection)
+    foreach ($list in @('Site Pages', 'Documents')) {
+        Get-PnPListItem -List $list -PageSize 500 -Fields 'FileRef', 'UniqueId', '_UIVersionString', 'Modified' -Connection $Connection |
+            Where-Object { "$($_.FieldValues['FileRef'])" -like '*.aspx' } |
+            ForEach-Object { [pscustomobject]@{ File = "$($_.FieldValues['FileRef'])"; UniqueId = "$($_.FieldValues['UniqueId'])"; Version = "$($_.FieldValues['_UIVersionString'])"; Modified = "$($_.FieldValues['Modified'])" } }
+    }
+}
+
+# 14a  READ-ONLY - baseline of the originals BEFORE converting.
+$before = @(Get-SeedPageSnapshot -Connection $seed)
+$before | Export-Csv (Join-Path $LocalDir 'seed-pages-before.csv') -NoTypeInformation -Encoding utf8
+$before | Format-Table -AutoSize
+
+# 14b  In the browser (control-centre page on the seed site, L-13d):
+#   1. Settings > Convert mode: type the seed site collection URL exactly to switch it on (per session, D-036).
+#   2. Settings > allow-list for this run: the SEED site URL only. Leave "publish pages" off (drafts).
+#   3. Run Assess on the seed site (scope: seed site only), then CONVERT > plan a wave with the AutoConvert
+#      pages (expected S1 Seed-Wiki, S10 Seed-TwoColumns; S2/S11 if classified AutoConvert). Wave size <= 10.
+#   4. Review the dry run diff for every page (READ-ONLY). Stop here if anything targets another site.
+#   5. Run the wave (WRITE). When it finishes, DOWNLOAD the rollback manifest JSON into $LocalDir (required)
+#      and the wave report. Check the results and the reconciliation panel (links S1 <-> S10 <-> S11 from S15).
+
+# 14c  READ-ONLY - originals unchanged? Compare the snapshot after the wave with the baseline.
+$after = @(Get-SeedPageSnapshot -Connection $seed)
+$after | Export-Csv (Join-Path $LocalDir 'seed-pages-after-wave1.csv') -NoTypeInformation -Encoding utf8
+Compare-Object $before $after -Property File, UniqueId, Version, Modified | Sort-Object File | Format-Table -AutoSize
+# Expected: only "=>" rows, all for new *-modern.aspx files. ANY "<=" row means an original changed: stop and report.
+
+# 14d  READ-ONLY - the created pages.
+$created = $after | Where-Object { $_.File -like '*-modern.aspx' }
+$created | Format-Table File, Version, Modified -AutoSize          # drafts: version 0.x unless publish was on
+foreach ($c in $created) {
+    $name = [System.IO.Path]::GetFileNameWithoutExtension($c.File)
+    Get-PnPPage -Identity $name -Connection $seed | Select-Object Name, PageTitle, LayoutType
+}
+
+# 14e  Repeat the same wave in the browser (W7: a repeated completed wave creates nothing), then READ-ONLY:
+$again = @(Get-SeedPageSnapshot -Connection $seed)
+Compare-Object $after $again -Property File, UniqueId, Version, Modified | Format-Table -AutoSize
+# Expected: no output (nothing new created, nothing changed).
+
+# 14f  Modified-page test, then rollback:
+#   1. WRITE (browser, seed site): open ONE created *-modern.aspx page, edit a word, Save as draft. Note its name.
+#   2. In CONVERT, open Rollback for the wave, preview it (READ-ONLY): the edited page must be listed as
+#      "manual" (modified since the run); the others as "recycle".
+#   3. WRITE: run the rollback. It recycles only the unmodified created pages and refuses the edited one.
+
+# 14g  READ-ONLY - only created pages went to the recycle bin; originals untouched.
+Get-PnPRecycleBinItem -FirstStage -Connection $seed | Where-Object { $_.LeafName -like '*-modern.aspx' } | Select-Object LeafName, DirName, DeletedDate
+$afterRollback = @(Get-SeedPageSnapshot -Connection $seed)
+Compare-Object $before $afterRollback -Property File, UniqueId, Version, Modified | Sort-Object File | Format-Table -AutoSize
+# Expected: one "=>" row only (the page you edited in 14f); no "<=" rows; the recycle bin lists the others.
+# The edited page stays for a person to decide; L-17 can recycle it with -RollbackManifestPath -IncludeModified.
+# Report back: the CSV files from $LocalDir, the rollback manifest, the wave report and anything unexpected.
+
+
+L-15  HTML Toolkit checks (LOCAL in the browser; one optional WRITE upload to the SEED site)
+-------------------------------------------------------------------------------------------
+# 15a  LOCAL (in the browser, nothing is written): on the control-centre page open HTML TOOLKIT.
+#   1. Generate each template in turn: landing, article, card-gallery, kpi. Note the theme source shown
+#      (site-theme / partial / fallback).
+#   2. Download each generated file into $LocalDir.
+#   3. Run "Check" on each downloaded file (accessibility, brand and sandbox rules). Record the findings.
+#   4. Compare each template with LIVE-RESULTS-R1.md (L-10): anything the tenant guidance forbids?
+# 15b  (Optional) WRITE - seed site only, ONLY if "Allow HTML files" is ON for the seed site's Site Pages (L-11a).
+#   Upload ONE generated file from the toolkit (per-file approval, content-hash bound; the upload never
+#   overwrites). Then READ-ONLY:
+$seed = Connect-PnPOnline -Url $SeedSiteUrl -Interactive -ClientId $ClientId -ReturnConnection
+Get-PnPListItem -List 'Site Pages' -PageSize 500 -Fields 'FileLeafRef', 'File_x0020_Type', 'UniqueId', '_UIVersionString' -Connection $seed |
+    Where-Object { $_.FieldValues['File_x0020_Type'] -in @('html', 'htm') } |
+    ForEach-Object { '{0}  {1}  {2}' -f $_.FieldValues['FileLeafRef'], $_.FieldValues['UniqueId'], $_.FieldValues['_UIVersionString'] }
+#   Open the uploaded page in the browser and note whether it renders as the check predicted.
+# 15c  READ-ONLY - check an EXISTING HTML page: in the toolkit choose "Site Pages" as the source and check
+#   seed-clean.html (S8) or any HTML page found by the scan. Nothing is changed.
+# Report back: the check results per template, the upload outcome (if done) and differences from L-10.
+
+
+L-16  Give the scanning account access for an assessment, and take it away (WRITE - site collection admins)
+-----------------------------------------------------------------------------------------------------------
+# WHY: the scan runs as the signed-in user and must be a site collection administrator of each site in scope
+# to see everything (otherwise the coverage statement reports partial or access-denied sites). Grant access
+# only for the assessment, REMOVE it afterwards, and keep the audit CSV as the record of both.
+# WRITE: scripts/SCAN-ACCOUNT-ACCESS.ps1 adds or removes ONE account as an additional site collection
+# administrator on an explicit list of sites only. It refuses an empty list, wildcards and URLs on another
+# tenant, reads the current administrators first, skips no-ops, asks you to type the number of sites and
+# appends every action (also -WhatIf) to the audit CSV. Needs the SharePoint Administrator role.
+
+# 16a  LOCAL - the explicit site list (one URL per line; # lines are comments). Keep it outside the repository.
+$SiteList = Join-Path $LocalDir 'scan-sites.txt'
+Set-Content -LiteralPath $SiteList -Encoding utf8 -Value @($TestSiteUrl, $SeedSiteUrl)
+$AuditLog = Join-Path $LocalDir 'scan-access-audit.csv'
+Get-Content $SiteList
+
+# 16b  Dry run of Add (reads only; writes "would add" rows to the audit CSV).
+& (Join-Path $RepoRoot 'scripts\SCAN-ACCOUNT-ACCESS.ps1') -Action Add -SiteListPath $SiteList -Account $ScanAccount -AdminUrl $AdminUrl -ClientId $ClientId -AuditLogPath $AuditLog -WhatIf
+
+# 16c  WRITE - add the account as site collection administrator on the listed sites.
+& (Join-Path $RepoRoot 'scripts\SCAN-ACCOUNT-ACCESS.ps1') -Action Add -SiteListPath $SiteList -Account $ScanAccount -AdminUrl $AdminUrl -ClientId $ClientId -AuditLogPath $AuditLog
+
+# ... run the scan (L-6) signed in as the scanning account ...
+
+# 16d  Dry run of Remove, respecting the state before the Add (keeps the account where it was already admin).
+& (Join-Path $RepoRoot 'scripts\SCAN-ACCOUNT-ACCESS.ps1') -Action Remove -RespectPriorState -SiteListPath $SiteList -Account $ScanAccount -AdminUrl $AdminUrl -ClientId $ClientId -AuditLogPath $AuditLog -WhatIf
+
+# 16e  WRITE - remove the access again. Run it signed in as someone who can read the site collection
+#      administrators of each site (for example the scanning account itself); sites it cannot read are
+#      reported as failed and left unchanged.
+& (Join-Path $RepoRoot 'scripts\SCAN-ACCOUNT-ACCESS.ps1') -Action Remove -RespectPriorState -SiteListPath $SiteList -Account $ScanAccount -AdminUrl $AdminUrl -ClientId $ClientId -AuditLogPath $AuditLog
+
+# 16f  LOCAL - review the audit trail. It names an account (personal data): keep it in-tenant, not in the repository.
+Import-Csv $AuditLog | Format-Table TimestampUtc, Action, Site, Result, PreviousState, WhatIf -AutoSize
+
+
+L-17  Reset the SEED site content (WRITE - recycle bin; seed site only; dry run first)
+-------------------------------------------------------------------------------------
+# WRITE: scripts/RESET-SEED-SITE.ps1 moves to the recycle bin ONLY the objects listed in seed manifest(s)
+# written by SEED-TEST-SITE.ps1 for this site (and, optionally, pages the Convert module created there, from
+# a rollback manifest). It refuses unless the manifest's site URL equals -SiteUrl, the site carries the seed
+# marker, and you type the site name. It checks each object's unique id before removing it, never deletes
+# the site itself (that is L-9c), keeps subsites unless -IncludeSubsites, and writes a CSV log.
+# Round 1 seed manifests cannot drive a reset (no unique ids); use the manifests from L-12 or later.
+$SeedManifests = @(Get-ChildItem -LiteralPath $LocalDir -Filter "seed-manifest-$SeedSite-*.local.json" | ForEach-Object FullName)
+$SeedManifests
+$RollbackManifests = @(Get-ChildItem -LiteralPath $LocalDir -Filter '*rollback*.json' | ForEach-Object FullName)   # optional, from L-14
+$RollbackManifests
+
+# 17a  Dry run - reads only and writes the log with "would-..." actions. Nothing is changed.
+& (Join-Path $RepoRoot 'scripts\RESET-SEED-SITE.ps1') -SiteUrl $SeedSiteUrl -ManifestPath $SeedManifests -RollbackManifestPath $RollbackManifests -ClientId $ClientId -WhatIf
+
+# 17b  WRITE - for real (type the site name; answer A = Yes to All once happy). Add -IncludeSubsites to also
+#      remove the /publishing and /blog subsites the seed created; add -IncludeModified only after checking the
+#      pages listed as modified in 17a.
+& (Join-Path $RepoRoot 'scripts\RESET-SEED-SITE.ps1') -SiteUrl $SeedSiteUrl -ManifestPath $SeedManifests -RollbackManifestPath $RollbackManifests -ClientId $ClientId
+
+# 17c  READ-ONLY - what went to the recycle bin, and what is left.
+$seed = Connect-PnPOnline -Url $SeedSiteUrl -Interactive -ClientId $ClientId -ReturnConnection
+Get-PnPRecycleBinItem -FirstStage -Connection $seed | Select-Object LeafName, DirName, DeletedDate | Sort-Object DeletedDate -Descending | Select-Object -First 40
+Get-PnPListItem -List 'Site Pages' -PageSize 500 -Fields 'FileLeafRef' -Connection $seed | ForEach-Object { $_.FieldValues['FileLeafRef'] }
+# Report back: the reset log CSV (it holds URLs only) and anything listed as manual, failed or refused.
