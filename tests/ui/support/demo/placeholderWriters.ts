@@ -5,8 +5,8 @@
  * CSV fields are quoted and neutralise spreadsheet formulas; HTML escapes every string
  * and contains no script.
  */
-import type { IAssessmentResult, WriteCsvReports, WriteHtmlReport, WriteJsonReport } from '../../contracts';
-import type { IReportWriters } from '../types';
+import type { IAssessmentResult, WriteCsvReports, WriteHtmlReport, WriteJsonReport } from '../../../../src/contracts';
+import type { IReportWriters } from '../../../../src/ui/types';
 
 export const placeholderJson: WriteJsonReport = (result: IAssessmentResult): string =>
   JSON.stringify(result, undefined, 2);

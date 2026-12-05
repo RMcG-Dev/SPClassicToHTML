@@ -93,7 +93,15 @@ export type BuildConversionPlan = (
 export type PriceWorkItems = (
   items: IWorkItem[],
   rateCard: IRateCard,
-  context: { sitesInScope: number }
+  context: {
+    sitesInScope: number;
+    /** Optional findings lookup (contracts 1.1). Without it, conservative default rates are used. */
+    findings?: {
+      classicPages: IClassicPageFinding[];
+      scriptCustomisations: IScriptCustomisationFinding[];
+      htmlPages: IHtmlPageFinding[];
+    };
+  }
 ) => { items: IWorkItem[]; summary: ICostSummary };
 
 export type WriteJsonReport = (result: IAssessmentResult) => string;

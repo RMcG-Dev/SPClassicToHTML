@@ -154,6 +154,7 @@ export interface IListItemRecord {
   modified?: IsoDateTime;
   sizeBytes?: number;
   /** Requested fields by internal name. Lookups and URLs are flattened to strings. */
+  // eslint-disable-next-line @rushstack/no-new-null -- JSON null / Web Storage API
   fields: Record<string, string | number | boolean | null>;
 }
 
@@ -175,6 +176,7 @@ export interface IWebPartRecord {
   isClosed?: boolean;
   hidden?: boolean;
   /** Scalar web part properties (untrusted), for example Content, ContentLink. */
+  // eslint-disable-next-line @rushstack/no-new-null -- JSON null / Web Storage API
   properties: Record<string, string | number | boolean | null>;
 }
 

@@ -221,6 +221,7 @@ export function computeTotals(sites: ISiteCoverage[]): IScanRun['totals'] {
     sitesScanned: count('scanned'),
     sitesPartial: count('partial'),
     sitesSkipped: count('skipped') + count('cancelled'),
+    sitesCancelled: count('cancelled'),
     sitesAccessDenied: count('access-denied'),
     sitesError: count('error'),
     pagesInspected: sites.reduce((n, c) => n + c.pagesInspected, 0)

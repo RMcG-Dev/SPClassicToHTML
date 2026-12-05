@@ -1,6 +1,6 @@
 import type { ScanProgressEvent } from '../../src/contracts';
-import { DemoAssessmentService } from '../../src/ui/demo/DemoAssessmentService';
-import { DEMO_SITE_ORDER } from '../../src/ui/demo/demoResult';
+import { DemoAssessmentService } from './support/demo/DemoAssessmentService';
+import { DEMO_SITE_ORDER } from './support/demo/demoResult';
 import { buildScanSettings } from '../../src/ui/settings';
 import {
   createAssessmentService,
@@ -80,11 +80,52 @@ test('cancel saves a checkpoint, reports cancelled sites honestly, and can be re
   expect(finishedBefore).toBeGreaterThan(0);
 });
 
-test('factory: demo returns the demo service; live is not wired and never contacts a tenant', async () => {
-  expect(createAssessmentService({ dataSource: 'demo' })).toBeInstanceOf(DemoAssessmentService);
-  const live = createAssessmentService({ dataSource: 'live' });
-  await expect(live.start(settings)).rejects.toThrow(/not available/);
-  expect(live.hasCheckpoint()).toBe(false);
+test('factory: demo runs the engine over the demo tenant only; live uses SPHttpClient through LiveProvider', async () => {
+  jest.useRealTimers();
+  const demo = createAssessmentService({ dataSource: 'demo' });
+  await demo.start(settings);
+  const result = demo.getResult()!;
+  // The demo ignores the configured scope and scans only the fictitious demo sites.
+  expect(
+    result.run.sites.every((x) => x.siteUrl.indexOf('https://contoso.sharepoint.com/sites/') === 0)
+  ).toBe(true);
+  expect(result.run.sites.some((x) => x.status === 'access-denied')).toBe(true);
+  const requests: string[] = [];
+  const fakeClient = {
+    get: (url: string) => {
+      requests.push('GET ' + url);
+      return Promise.resolve({
+        status: 403,
+        headers: { get: () => null },
+        text: () => Promise.resolve('{}')
+      });  
+    },
+    post: (url: string) => {
+      requests.push('POST ' + url);
+      return Promise.resolve({
+        status: 403,
+        headers: { get: () => null },
+        text: () => Promise.resolve('{}')
+      });  
+    }
+  };
+  const live = createAssessmentService({
+    dataSource: 'live',
+    context: {
+      spHttpClient: fakeClient,
+      pageContext: { web: { absoluteUrl: 'https://contoso.sharepoint.com/sites/intranet' } }
+    }
+  });
+  await live.start(settings);
+  expect(live.getRun()!.sites[0].status).toBe('access-denied');
+  expect(requests.length).toBeGreaterThan(0);
+  expect(
+    requests.every(
+      (r) =>
+        r.indexOf('GET https://contoso.sharepoint.com/sites/intranet/_api/') === 0 ||
+        r.indexOf('/_api/search/postquery') > 0
+    )
+  ).toBe(true);
   const w = createReportWriters();
   expect(typeof w.json).toBe('function');
   expect(createReportWriters()).toBe(w);

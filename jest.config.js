@@ -12,6 +12,7 @@ module.exports = {
   },
   moduleNameMapper: {
     '\\.(scss|css)$': '<rootDir>/tests/support/styleMock.js',
+    '^@microsoft/sp-http$': '<rootDir>/tests/support/spHttpMock.js',
     '^ClassicToHtmlPagesWebPartStrings$': '<rootDir>/src/webparts/classicToHtmlPages/loc/en-us.js'
   },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'json'],

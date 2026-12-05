@@ -1,71 +1,109 @@
 /**
- * Seam between the web part and the assessment engine.
+ * Seam between the web part and the assessment engine (Phase 2 wiring).
  *
- * PHASE 2 (main agent): replace the 'live' branch with the engine-backed service
- * (LiveProvider + runner + scanners + classify/convert/costing) built from `context`,
- * and let 'demo' use the engine over MockProvider if preferred. The UI only depends on
- * IAssessmentService, so nothing else needs to change.
+ * - 'demo': the real engine over MockProvider and the fictitious contoso demo tenant.
+ *   It never contacts a tenant; the scope is always the demo sites.
+ * - 'live': the real engine over LiveProvider and SPHttpClient, read-only, as the signed-in user.
  */
+import type { WebPartContext } from '@microsoft/sp-webpart-base';
 import type {
   IAssessmentResult,
   IAssessmentService,
+  IKeyValueStore,
   IScanRun,
   IScanSettings,
   ScanProgressEvent
 } from '../../contracts';
-import * as strings from 'ClassicToHtmlPagesWebPartStrings';
-import { DemoAssessmentService } from '../../ui/demo/DemoAssessmentService';
+import {
+  DEMO_SITE_URLS,
+  EngineAssessmentService,
+  LiveProvider,
+  MockProvider,
+  createDemoTenant,
+  writeCsvReports,
+  writeHtmlReport,
+  writeJsonReport
+} from '../../engine';
 import type { DataSource } from '../../ui/settings';
 import type { IReportWriters } from '../../ui/types';
-import { placeholderWriters } from '../../ui/demo/placeholderWriters';
+import { createSpHttpAdapter } from './spHttpAdapter';
 
 export interface IAssessmentServiceOptions {
   dataSource: DataSource;
-  /** The web part context (WebPartContext); typed loosely so this seam stays engine-agnostic. */
+  /** The web part context (WebPartContext); required for 'live'. */
   context?: unknown;
 }
 
-/** Placeholder for the live data source until Phase 2 wires the engine. It never contacts a tenant. */
-class LiveNotWiredService implements IAssessmentService {
-  public start(_settings: IScanSettings): Promise<void> {
-    return Promise.reject(new Error(strings.LiveNotAvailable));
+/** Browser storage for checkpoints; failures (private mode, quota) degrade to no checkpointing. */
+function browserStore(prefix: string): IKeyValueStore | undefined {
+  try {
+    const ls = window.localStorage;
+    return {
+      getItem: (k) => ls.getItem(prefix + k),
+      setItem: (k, v) => ls.setItem(prefix + k, v),
+      removeItem: (k) => ls.removeItem(prefix + k)
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+/** Demo wrapper: whatever the property pane says, the demo scans only the fictitious demo sites. */
+class DemoEngineService implements IAssessmentService {
+  private readonly _inner: EngineAssessmentService;
+  public constructor() {
+    this._inner = new EngineAssessmentService({
+      provider: new MockProvider(createDemoTenant()),
+      checkpointStore: browserStore('c2h-demo:')
+    });
+  }
+  public start(settings: IScanSettings): Promise<void> {
+    return this._inner.start(DemoEngineService.demoSettings(settings));
   }
   public pause(): void {
-    /* nothing running */
+    this._inner.pause();
   }
   public resume(): Promise<void> {
-    return Promise.reject(new Error(strings.LiveNotAvailable));
+    return this._inner.resume();
   }
   public cancel(): void {
-    /* nothing running */
+    this._inner.cancel();
   }
   public hasCheckpoint(): boolean {
-    return false;
+    return this._inner.hasCheckpoint();
   }
-  public onProgress(_listener: (e: ScanProgressEvent) => void): () => void {
-    return () => undefined;
+  public onProgress(listener: (e: ScanProgressEvent) => void): () => void {
+    return this._inner.onProgress(listener);
   }
   public getRun(): IScanRun | undefined {
-    return undefined;
+    return this._inner.getRun();
   }
   public getResult(): IAssessmentResult | undefined {
-    return undefined;
+    return this._inner.getResult();
+  }
+  private static demoSettings(s: IScanSettings): IScanSettings {
+    return {
+      ...s,
+      scope: { mode: 'sites', siteUrls: DEMO_SITE_URLS.slice(), includeSubwebs: true }
+    };
   }
 }
 
 export function createAssessmentService(options: IAssessmentServiceOptions): IAssessmentService {
   if (options.dataSource === 'live') {
-    // PHASE 2: return the engine-backed service here.
-    return new LiveNotWiredService();
+    const ctx = options.context as WebPartContext;
+    const provider = new LiveProvider({
+      http: createSpHttpAdapter(ctx.spHttpClient),
+      homeSiteUrl: ctx.pageContext.web.absoluteUrl
+    });
+    return new EngineAssessmentService({ provider, checkpointStore: browserStore('c2h-live:') });
   }
-  return new DemoAssessmentService();
+  return new DemoEngineService();
 }
 
-/**
- * Report writers used by the export buttons.
- * PHASE 2 (main agent): return { json: writeJsonReport, csv: writeCsvReports, html: writeHtmlReport }
- * from src/engine/report (WS-D). Return a stable object (module constant) to avoid needless re-renders.
- */
+const WRITERS: IReportWriters = { json: writeJsonReport, csv: writeCsvReports, html: writeHtmlReport };
+
+/** Report writers used by the export buttons (WS-D engine writers). */
 export function createReportWriters(): IReportWriters {
-  return placeholderWriters;
+  return WRITERS;
 }

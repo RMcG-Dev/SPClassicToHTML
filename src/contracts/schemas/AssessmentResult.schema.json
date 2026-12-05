@@ -141,6 +141,10 @@
             "sitesError": {
               "type": "number"
             },
+            "sitesCancelled": {
+              "type": "number",
+              "description": "Sites not reached because the run was cancelled (contracts 1.1; also counted in sitesSkipped)."
+            },
             "pagesInspected": {
               "type": "number"
             }
@@ -1668,7 +1672,8 @@
           "type": "number"
         },
         "totalAmount": {
-          "type": "number"
+          "type": "number",
+          "description": "Work-item amounts plus contingency. Excludes assessmentFee, which is reported separately."
         },
         "contingencyAmount": {
           "type": "number"

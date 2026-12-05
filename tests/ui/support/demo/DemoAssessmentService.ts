@@ -11,7 +11,7 @@ import type {
   ISiteCoverage,
   ScanProgressEvent,
   ScanRunStatus
-} from '../../contracts';
+} from '../../../../src/contracts';
 import { createDemoResult, DEMO_SITE_ORDER, demoTotals } from './demoResult';
 
 export interface IDemoServiceOptions {

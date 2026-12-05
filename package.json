@@ -15,12 +15,14 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,json}\" \"tests/**/*.{ts,tsx}\"",
     "test": "jest",
     "verify": "npm run lint && npm test && npm run build",
-    "schemas": "node scripts/dev/generate-schemas.js"
+    "schemas": "node scripts/dev/generate-schemas.js",
+    "demo-tenant": "node scripts/dev/build-demo-tenant.js"
   },
   "dependencies": {
     "@fluentui/react": "^8.106.4",
     "@microsoft/sp-component-base": "1.24.2",
     "@microsoft/sp-core-library": "1.24.2",
+    "@microsoft/sp-http": "1.24.2",
     "@microsoft/sp-lodash-subset": "1.24.2",
     "@microsoft/sp-office-ui-fabric-core": "1.24.2",
     "@microsoft/sp-property-pane": "1.24.2",

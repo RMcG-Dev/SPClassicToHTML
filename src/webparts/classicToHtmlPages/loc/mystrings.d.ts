@@ -183,7 +183,6 @@ declare interface IClassicToHtmlPagesWebPartStrings {
   'Issue_no-sites': string;
   PersonalDataHeading: string;
   PersonalDataNotice: string;
-  LiveNotAvailable: string;
 }
 
 declare module 'ClassicToHtmlPagesWebPartStrings' {

@@ -14,6 +14,7 @@ export interface ICostSummary {
   rateCardId: string;
   provisional: boolean;
   totalHours: number;
+  /** Work-item amounts plus contingency. Excludes assessmentFee, which is reported separately. */
   totalAmount: number;
   contingencyAmount: number;
   assessmentFee: number;

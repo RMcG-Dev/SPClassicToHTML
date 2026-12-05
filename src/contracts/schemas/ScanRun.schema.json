@@ -66,6 +66,10 @@
             "sitesError": {
               "type": "number"
             },
+            "sitesCancelled": {
+              "type": "number",
+              "description": "Sites not reached because the run was cancelled (contracts 1.1; also counted in sitesSkipped)."
+            },
             "pagesInspected": {
               "type": "number"
             }

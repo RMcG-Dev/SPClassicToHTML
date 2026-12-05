@@ -122,7 +122,7 @@ ul.reasons{margin:0;padding-left:1.1rem}
 <body>
 <a class="skip" href="#coverage">Skip to the coverage statement</a>
 <header><h1>Classic pages and HTML pages assessment</h1>
-<p>Generated 2026-12-04T10:30:00Z. Run run-20261204-0001, contracts version 1.0.0.</p>
+<p>Generated 2026-12-04T10:30:00Z. Run run-20261204-0001, contracts version 1.1.0.</p>
 </header>
 <main>
 <section id="coverage" aria-labelledby="coverage-h"><h2 id="coverage-h">Coverage statement</h2><p>Sites in scope: 3. Scanned: 1. Partial: 1. Skipped: 0. Access denied: 1. Error: 0. Cancelled: 0. Not reached: 0.</p><p class="notice incomplete"><strong>This scan is incomplete. The findings, counts and costs in this report cover only the content that was read; they are not a complete picture of the sites in scope.</strong></p><p>Run status: Completed. Started 2026-12-04T10:00:00Z; finished 2026-12-04T10:28:41Z. Pages inspected: 13.</p><p>Scope: the configured sites only.</p><p>The scan ran as Patti Fernandez, with that account’s permissions.</p><table><caption>Coverage by site</caption><thead><tr><th scope="col">Site</th><th scope="col">Title</th><th scope="col">Status</th><th scope="col">Discovered by</th><th scope="col" class="num">Pages inspected</th><th scope="col" class="num">Findings</th><th scope="col">Reasons</th></tr></thead><tbody><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/intranet</span></th><td>Contoso Intranet</td><td>Scanned</td><td>configured</td><td class="num">9</td><td class="num">13</td><td><ul class="reasons"><li>All lists and libraries in scope were read.</li><li>Inferred from the scanning account’s permissions.</li></ul></td></tr><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/news</span></th><td>Contoso News</td><td>Partial</td><td>configured</td><td class="num">4</td><td class="num">6</td><td><ul class="reasons"><li>One subsite could not be read (access denied); its pages are not included.</li><li>The scanning account is not a site owner, so the custom script setting could not be read.</li></ul></td></tr><tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/finance</span></th><td></td><td>Access denied</td><td>configured</td><td class="num">0</td><td class="num">0</td><td><ul class="reasons"><li>The scanning account has no access to this site (HTTP 403). Nothing was read.</li></ul></td></tr></tbody></table><h3>Limitations of this run</h3><ul><li>The scan runs as the signed-in user; sites and content that user cannot read are recorded as access denied, not scanned.</li><li>Script Editor content may be only partly exposed through REST; script analysis is best effort.</li><li>The scan reads SharePoint with the permissions of the signed-in account. Content that account cannot read is not included.</li></ul></section>
@@ -143,11 +143,11 @@ ul.reasons{margin:0;padding-left:1.1rem}
 exports[`JSON report matches the snapshot 1`] = `
 "{
   "schema": "classic-to-html-pages/assessment",
-  "contractsVersion": "1.0.0",
+  "contractsVersion": "1.1.0",
   "generatedAt": "2026-12-04T10:30:00Z",
   "run": {
     "runId": "run-20261204-0001",
-    "contractsVersion": "1.0.0",
+    "contractsVersion": "1.1.0",
     "engineVersion": "0.0.1",
     "startedAt": "2026-12-04T10:00:00Z",
     "finishedAt": "2026-12-04T10:28:41Z",

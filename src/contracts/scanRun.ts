@@ -92,6 +92,8 @@ export interface IScanRun {
     sitesSkipped: number;
     sitesAccessDenied: number;
     sitesError: number;
+    /** Sites not reached because the run was cancelled (contracts 1.1; also counted in sitesSkipped). */
+    sitesCancelled?: number;
     pagesInspected: number;
   };
   limitations: ICoverageLimitation[];

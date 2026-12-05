@@ -14,7 +14,7 @@ import type {
   ISiteCoverage,
   IWorkItem,
   IPublishingSiteFinding
-} from '../../contracts';
+} from '../../../../src/contracts';
 
 const HOST = 'https://contoso.sharepoint.com';
 export const DEMO_SITES = {

@@ -1,10 +1,10 @@
 {
   "schema": "classic-to-html-pages/assessment",
-  "contractsVersion": "1.0.0",
+  "contractsVersion": "1.1.0",
   "generatedAt": "2026-12-04T10:30:00Z",
   "run": {
     "runId": "run-20261204-0001",
-    "contractsVersion": "1.0.0",
+    "contractsVersion": "1.1.0",
     "engineVersion": "0.0.1",
     "startedAt": "2026-12-04T10:00:00Z",
     "finishedAt": "2026-12-04T10:28:41Z",

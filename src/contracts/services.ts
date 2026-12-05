@@ -10,6 +10,7 @@ export interface IHtmlParser {
 
 /** Minimal key-value storage for checkpoints (browser: localStorage or sessionStorage wrapper). */
 export interface IKeyValueStore {
+  // eslint-disable-next-line @rushstack/no-new-null -- JSON null / Web Storage API
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem(key: string): void;

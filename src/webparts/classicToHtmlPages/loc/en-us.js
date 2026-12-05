@@ -199,6 +199,5 @@
     "Issue_no-sites": "No valid site URLs remain.",
     "PersonalDataHeading": "Personal data",
     "PersonalDataNotice": "Scan results include the names of people who created and edited pages. This is personal data: keep results and exports in-tenant, and delete them when they are no longer needed.",
-    "LiveNotAvailable": "Live scanning is not available in this build yet. Switch the data source to Demo in the property pane."
   };
 });

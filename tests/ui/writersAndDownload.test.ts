@@ -3,8 +3,8 @@ import {
   placeholderCsv,
   placeholderHtml,
   placeholderJson
-} from '../../src/ui/demo/placeholderWriters';
-import { createDemoResult } from '../../src/ui/demo/demoResult';
+} from './support/demo/placeholderWriters';
+import { createDemoResult } from './support/demo/demoResult';
 import { buildScanSettings } from '../../src/ui/settings';
 import { datedFileName, downloadText, MIME, safeFileName } from '../../src/ui/download';
 

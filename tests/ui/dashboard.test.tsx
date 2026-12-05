@@ -13,9 +13,9 @@ import {
   type IRendered
 } from './helpers';
 import { Dashboard } from '../../src/ui/components/Dashboard';
-import { createDemoResult, DEMO_SITES } from '../../src/ui/demo/demoResult';
+import { createDemoResult, DEMO_SITES } from './support/demo/demoResult';
 import { buildScanSettings, type IScanSettingsInput } from '../../src/ui/settings';
-import { placeholderWriters } from '../../src/ui/demo/placeholderWriters';
+import { placeholderWriters } from './support/demo/placeholderWriters';
 import type { IReportWriters } from '../../src/ui/types';
 import type { IAssessmentResult } from '../../src/contracts';
 

@@ -38,6 +38,7 @@ export interface IWebPartInstance {
   isClosed?: boolean;
   isHidden?: boolean;
   /** Selected scalar properties, untrusted strings. Never rendered as HTML. */
+  // eslint-disable-next-line @rushstack/no-new-null -- JSON null / Web Storage API
   properties?: Record<string, string | number | boolean | null>;
 }
 
