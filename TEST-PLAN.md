@@ -1,7 +1,34 @@
 # TEST-PLAN
 
 ## Round 2
-Status: in progress (Phase 0 done). Filled in at the end of Phase 2.
+Round 2 status: **2,010 tests in 81 suites passing, 1 skipped** (`npm test`, 2026-12-05). The skipped test is by design: LiveWriteProvider never knows "Allow HTML files" is off, because no API exposes it (D-041). `npm run lint`: 0 errors (warnings only, in tests). `npm run build` produces `sharepoint/solution/classic-to-html-pages.sppkg` and `scripts/dev/check-bundle-boundary.js` confirms the entry bundle carries no write code (the write marker is only in the lazy `c2h-write-engine` and `c2h-toolkit-publish` chunks).
+
+### Tested against fixtures and mocks (automated, Round 2 additions)
+| Area (tests/...) | Tests | What is covered |
+|---|---|---|
+| boundary | 20 | F4: no Round 1 file imports write code; only `src/ui/lazyWrite.ts` loads it, and refuses without a grant; the built entry bundle has no write marker |
+| contract-write | 229 | One contract suite for MockWriteProvider and LiveWriteProvider: grant and allow-list refusals (including targets outside the confirmed site collection, D-052), off-tenant, never overwrite, server rename, originals never modified, rollback of unchanged and refusal of modified objects, recycle only of own objects (D-055), unverified drafts recorded (D-053); request policy (GET/POST only, endpoint allow-list, encoded traversal); canvas content; dry-run diff |
+| write-convert | 112 | Every layout and web part mapping rule, sanitiser, wave items, executor (approval bound to content and target, wave limit, pause/resume/cancel, throttling pause D-054, repeated wave creates nothing), rollback manifest and executor, seed fixtures |
+| write-reconcile | 129 | Every reconciliation check, wave summary, redirect map and inbound links CSV/JSON, reconciliation report (escaped, CSP) |
+| write-routes | 66 | HTML starter files and SPFx scaffolds (snapshots), upload approval bound to the content hash |
+| toolkit-templates | 223 | Theme tokens, contrast checks for every template and palette, template generation (snapshots), hostile parameters |
+| toolkit-checks | 185 | Every accessibility and brand rule, sanitise-for-audit (scripts, handlers, frames, base, meta refresh, `javascript:` and more), audit document CSP and nonce, axe message parsing, HTML report extras |
+| ui-convert | 64 | Convert mode settings (off by default, typed confirmation, allow-list validation), Convert tab flow, manifest gate (D-056), hostile strings as text, SPHttpClient write adapter |
+| ui-toolkit | 50 | Toolkit tab, sandbox frame (`allow-scripts` only, origin and source checks), upload to Site Pages |
+| ui | 54 | Round 1 tabs unchanged without Round 2; Toolkit tab; Convert tab hidden until the site collection URL is typed |
+| integration | 23 | Round 2 end to end over the demo tenant: plan, dry run reads only, approve and run, side-by-side pages reconciled with originals untouched, manifest and downloads, repeated wave creates nothing, rollback, never overwrite, allow-list refusal, script routes, toolkit theme to template to check |
+| scripts | 97 | Static checks on all PowerShell scripts (ShouldProcess around every write, target assertions, typed confirmation, labels, no tenant names) |
+
+### Needs a live tenant run (steps in LIVE-RUN-COMMANDS.txt)
+- L-10, L-11: tenant HTML page guidance (`/_html/llms.txt`), whether "Allow HTML files" is readable anywhere, HTML-related features, CustomScriptSafeDomains.
+- L-12: re-seed the SEED site with Round 2 items (dry run first).
+- L-13: deploy the Round 2 package.
+- L-14: Convert on the SEED site only: page creation through `/_api/sitepages/pages` (UNVERIFIED on Learn, F-07), exact rights needed, server renames, CanvasContent1 accepted as generated, publish, reconciliation on real pages, rollback, repeated wave.
+- L-15: Toolkit checks in the browser (axe in the sandbox inside SharePoint's own CSP), one optional upload of an .html file.
+- L-16, L-17: scan account access and seed reset.
+- Manual: Convert and Toolkit tabs in Edge and Chrome inside SharePoint, keyboard and screen reader, high contrast and 320 px reflow.
+
+Required proofs (brief section 8) and where they are tested: writes outside the allow-list are refused (contract-write, integration); an existing page name is never overwritten (contract-write, integration); originals are never modified (contract-write, write-convert, integration); rollback of an unchanged page works and a modified page is refused (contract-write, write-convert, integration); a repeated wave creates nothing (write-convert, integration); Convert mode off means no write module loads (boundary, ui).
 
 Required proofs (brief section 8): writes outside the allow-list are refused; an existing page name is never overwritten; originals are never modified; rollback of an unchanged page works and a modified page is refused; a repeated wave creates nothing; Convert mode off means no write module loads (tests/boundary).
 

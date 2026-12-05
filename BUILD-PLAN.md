@@ -3,12 +3,12 @@
 ## Round 2 committed items (six)
 | ID | Item | Phase / workstream | Status |
 |---|---|---|---|
-| R2-1 | Round 1 fixes (F1-F5) and write foundation: contracts v2, writable provider, safety rails, import-boundary tests | Phase 0 + WS-G | in progress |
-| R2-2 | Page converter with rollback, reconciliation and redirect map | WS-H, WS-I | planned |
-| R2-3 | Script routes: HTML starter files and SPFx scaffolds | WS-J | planned |
-| R2-4 | HTML Toolkit engine: theme tokens, templates, pre-publish accessibility and brand checks, report enhancement | WS-M, WS-N | planned |
-| R2-5 | UI: Convert tab and HTML Toolkit tab | WS-K, WS-O | planned |
-| R2-6 | Integration, write-path security review, live kit and documentation | Phase 2 + WS-L | planned |
+| R2-1 | Round 1 fixes (F1-F5) and write foundation: contracts v2, writable provider, safety rails, import-boundary tests | Phase 0 + WS-G | done (fixtures and mocks; live steps in TEST-PLAN) |
+| R2-2 | Page converter with rollback, reconciliation and redirect map | WS-H, WS-I | done (fixtures and mocks; live steps in TEST-PLAN) |
+| R2-3 | Script routes: HTML starter files and SPFx scaffolds | WS-J | done (fixtures and mocks; live steps in TEST-PLAN) |
+| R2-4 | HTML Toolkit engine: theme tokens, templates, pre-publish accessibility and brand checks, report enhancement | WS-M, WS-N | done (fixtures and mocks; live steps in TEST-PLAN) |
+| R2-5 | UI: Convert tab and HTML Toolkit tab | WS-K, WS-O | done (fixtures and mocks; live steps in TEST-PLAN) |
+| R2-6 | Integration, write-path security review, live kit and documentation | Phase 2 + WS-L | done (fixtures and mocks; live steps in TEST-PLAN) |
 
 ## Round 2 phases
 - **Phase 0 (main agent, sequential):** research (FINDINGS F-07 to F-13); fixes F1-F5; contracts v2 (`src/contracts/write.ts`, `conversion.ts`, `toolkit.ts`, `modulesV2.ts`), tag `contracts-v2` (local, D-047); minimal MockWriteProvider and guard; lazy gate and boundary tests; documents.
