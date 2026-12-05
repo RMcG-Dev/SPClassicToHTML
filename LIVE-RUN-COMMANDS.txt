@@ -137,7 +137,7 @@ Add-PnPPage -Name 'Classic-to-HTML-Control-Centre' -LayoutType Article -Connecti
 # 5b  READ-ONLY - find the web part component. The title is "Classic to HTML Pages" (older builds:
 #     "ClassicToHtmlPages"); its manifest id is 4f9ca698-f654-4c2d-a3f3-de407180af51.
 $component = Get-PnPPageComponent -Page 'Classic-to-HTML-Control-Centre' -ListAvailable -Connection $site |
-    Where-Object { $_.Id -eq '4f9ca698-f654-4c2d-a3f3-de407180af51' -or $_.Name -in @('Classic to HTML Pages', 'ClassicToHtmlPages') } |
+    Where-Object { $_.Id -eq '4f9ca698-f654-4c2d-a3f3-de407180af51' -or $_.Name -in @('Classic to HTML Pages assessment', 'Classic to HTML Pages', 'ClassicToHtmlPages') } |
     Select-Object -First 1
 $component | Select-Object Name, Id
 
@@ -146,7 +146,7 @@ Add-PnPPageWebPart -Page 'Classic-to-HTML-Control-Centre' -Component $component 
 Set-PnPPage -Identity 'Classic-to-HTML-Control-Centre' -Publish -Connection $site
 
 # Manual alternative (same WRITE): on the test site, New > Page > Blank > name it
-# "Classic-to-HTML-Control-Centre" > + > search "Classic to HTML Pages" > add > Publish.
+# "Classic-to-HTML-Control-Centre" > + > search "Classic to HTML Pages assessment" > add > Publish.
 
 # 5d  Configure (WRITE to the page's web part properties only): open the page > Edit > select the web part >
 #     Edit properties (pencil). Set: Data source = Live; Scope (site URL) = your test site URL;

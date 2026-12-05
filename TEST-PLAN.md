@@ -1,6 +1,6 @@
 # TEST-PLAN
 
-Round 1 status: **797 tests in 35 suites, all passing** (`npm test`, 2026-12-05). `npm run lint` clean; `npm run build` produces `sharepoint/solution/classic-to-html-pages.sppkg`.
+Round 1 status: **800 tests in 35 suites, all passing** (`npm test`, 2026-12-05). `npm run lint` clean; `npm run build` produces `sharepoint/solution/classic-to-html-pages.sppkg`.
 
 ## Tested against fixtures (automated)
 | Area (tests/...) | Tests | What is covered |
@@ -14,7 +14,7 @@ Round 1 status: **797 tests in 35 suites, all passing** (`npm test`, 2026-12-05)
 | costing | 51 | Every rate card component, rounding, contingency, assessment fee, provisional flag, validation, default card equals fixture and schema |
 | report | 168 | **Snapshot tests** (JSON, 7 CSVs, HTML), schema validation, **XSS test feeding 19 hostile payloads into every string field of every writer**, CSV formula-injection protection, CSP, coverage statement first, personal-data label |
 | ui | 46 | Six tabs, keyboard tab switching, scan state machine, live-region progress, coverage panel, exports and MIME types, hostile strings render as text, settings builder (single-site default, tenant toggle off, URL validation), engine wiring of demo and live data sources |
-| integration | 9 | Full pipeline over the demo tenant: coverage with an access-denied site, seed dispositions, HTML risk ratings, costing, plans, schema-valid JSON, script-free HTML report, cancel then resume equals uninterrupted run, scope refusal, resume guard |
+| integration | 12 | Full pipeline over the demo tenant: coverage with an access-denied site, seed dispositions, HTML risk ratings, costing, plans, schema-valid JSON, script-free HTML report, cancel then resume equals uninterrupted run, scope refusal, resume guard, seed HTML content identical to analysed fixtures |
 | scripts | 36 | Static checks on SEED-TEST-SITE.ps1 (every write inside ShouldProcess with a target assertion, protected-site refusal, existing-site refusal, publishing date guard, no tenant names) and LIVE-RUN-COMMANDS.txt labels |
 | shared | 4 | URL helpers and deterministic ids |
 

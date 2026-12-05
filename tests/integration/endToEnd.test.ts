@@ -188,3 +188,18 @@ describe('end-to-end over the demo tenant (MockProvider, no tenant contact)', ()
     await expect(other.resume()).rejects.toThrow(/no saved scan/);
   });
 });
+
+describe('seed content alignment', () => {
+  it.each(['seed-clean.html', 'seed-external.html', 'seed-chart.html'])(
+    'scripts/seed-content/%s matches the analysed fixture, so live results match expectations',
+    (f) => {
+      const a = fs
+        .readFileSync(path.join(__dirname, '../../scripts/seed-content', f), 'utf8')
+        .replace(/\r\n/g, '\n');
+      const b = fs
+        .readFileSync(path.join(__dirname, '../../fixtures/html', f), 'utf8')
+        .replace(/\r\n/g, '\n');
+      expect(a).toBe(b);
+    }
+  );
+});
