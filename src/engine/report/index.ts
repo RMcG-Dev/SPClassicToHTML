@@ -5,3 +5,4 @@ export { escapeHtml, escapeCsvCell, neutraliseText, toCsv, toText, CSV_BOM, CSV_
 export { formatAmount, formatMoney, formatHours, formatLongDate } from './format';
 export { REPORT_STRINGS } from './strings';
 export type { ReportStrings } from './strings';
+export { noSitesScanned } from './coverage';

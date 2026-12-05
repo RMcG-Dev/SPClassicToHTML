@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Icon } from '@fluentui/react';
+import { Icon, MessageBar, MessageBarType } from '@fluentui/react';
 import * as strings from 'ClassicToHtmlPagesWebPartStrings';
 import type { IScanRun } from '../../contracts';
 import { format } from '../format';
@@ -12,6 +12,17 @@ export function incompleteSiteCount(run: IScanRun): number {
 }
 
 /**
+ * F2: true when a run says 'completed' but no site was scanned (fully or partly), or nothing was in
+ * scope. Such a result says nothing about the tenant's content and must not read as "all clear".
+ */
+export function noSitesScanned(run: IScanRun): boolean {
+  if (run.status !== 'completed') return false;
+  const t = run.totals;
+  if (!t) return run.sites.filter((s) => s.status === 'scanned' || s.status === 'partial').length === 0;
+  return t.sitesInScope === 0 || (t.sitesScanned || 0) + (t.sitesPartial || 0) === 0;
+}
+
+/**
  * Coverage panel (A5): per-site status with reasons and the run's known limitations.
  * It never implies completeness: it states the scope and says when the scan is incomplete.
  */
@@ -19,10 +30,19 @@ export const CoveragePanel: React.FC<{ run: IScanRun }> = ({ run }) => {
   const total = run.sites.length;
   const incomplete = incompleteSiteCount(run);
   const runUnfinished = run.status !== 'completed';
+  const nothingScanned = noSitesScanned(run);
   const headingId = React.useId();
   return (
     <section className={styles.section} aria-labelledby={headingId}>
       <h3 id={headingId}>{strings.CoverageHeading}</h3>
+      {/* F2: not delayed, so the warning is present at once (and in print); role status via the warning type. */}
+      {nothingScanned && (
+        <div data-testid="coverage-no-sites">
+          <MessageBar messageBarType={MessageBarType.warning} delayedRender={false} isMultiline={true}>
+            <strong>{strings.CoverageNoSitesScanned}</strong>
+          </MessageBar>
+        </div>
+      )}
       <p>{format(strings.CoverageStatement, total)}</p>
       {/* Plain text (not a delayed MessageBar) so the statement is always present, including in print. */}
       {incomplete > 0 && (

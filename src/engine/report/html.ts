@@ -15,6 +15,7 @@ import { RETIREMENT_DATES } from '../shared/constants';
 import { escapeHtml } from './escape';
 import { formatHours, formatLongDate, formatMoney } from './format';
 import { REPORT_STRINGS as S } from './strings';
+import { noSitesScanned } from './coverage';
 
 export const REPORT_CSP =
   "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
@@ -142,6 +143,8 @@ function siteKey(u: string): string {
 interface ICoverageFacts {
   incomplete: boolean;
   inScope: number;
+  /** F2: the run completed but no site was scanned (fully or partly), or nothing was in scope. */
+  noSitesScanned: boolean;
 }
 
 function coverageFacts(
@@ -171,13 +174,16 @@ function coverageFacts(
     notReached > 0 ||
     counts.scanned !== sites.length ||
     sites.length === 0;
-  return { counts, notReached, inScope, incomplete };
+  return { counts, notReached, inScope, incomplete, noSitesScanned: noSitesScanned(run) };
 }
 
 function coverageSection(r: IAssessmentResult, facts: ReturnType<typeof coverageFacts>): string {
   const run = r.run;
   const c = facts.counts;
-  let body = para(
+  let body = facts.noSitesScanned
+    ? para('<strong>' + fill(S.coverageNoSitesScanned) + '</strong>', 'notice incomplete')
+    : '';
+  body += para(
     fill(S.coverageCounts, {
       inScope: facts.inScope,
       scanned: c.scanned,

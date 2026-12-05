@@ -4,6 +4,8 @@
  */
 import type { IAssessmentResult, IPersonRef, IReason, WriteCsvReports } from '../../contracts';
 import { toCsv } from './escape';
+import { noSitesScanned } from './coverage';
+import { REPORT_STRINGS } from './strings';
 
 export const CSV_FILE_NAMES = [
   'worklist.csv',
@@ -326,6 +328,25 @@ function coverage(r: IAssessmentResult): string {
     s.finishedAt,
     reasonsText(s.reasons)
   ]);
+  if (noSitesScanned(r.run)) {
+    // F2: say so in the file itself, so an empty table never reads as "nothing to do".
+    rows.push([
+      '',
+      'Coverage statement',
+      'no-sites-scanned',
+      '',
+      '',
+      '',
+      0,
+      0,
+      '',
+      '',
+      '',
+      r.run.startedAt,
+      r.run.finishedAt,
+      REPORT_STRINGS.coverageNoSitesScanned
+    ]);
+  }
   return toCsv(header, rows);
 }
 

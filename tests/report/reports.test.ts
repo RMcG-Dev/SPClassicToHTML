@@ -215,6 +215,54 @@ describe('HTML report', () => {
     expect(t).toContain('Not reached: 2.');
   });
 
+  it('F2: a completed run with no site scanned says so first, and the result says nothing about content', () => {
+    const r = clone(sample);
+    r.run.status = 'completed';
+    r.run.sites = [];
+    r.run.totals = {
+      ...r.run.totals,
+      sitesInScope: 0,
+      sitesScanned: 0,
+      sitesPartial: 0,
+      sitesAccessDenied: 0
+    };
+    const html = new DOMParser().parseFromString(writeHtmlReport(r), 'text/html');
+    const first = html.querySelector('#coverage p')!;
+    expect(first.textContent).toBe(
+      'The scan completed but no sites were scanned. Check the scope and your access; this result says nothing about the tenant\u2019s content.'
+    );
+    expect(html.getElementById('coverage')!.textContent).toContain('This scan is incomplete.');
+    const rows = parseCsv(writeCsvReports(r)['coverage.csv']);
+    expect(rows).toHaveLength(2);
+    expect(rows[1][2]).toBe('no-sites-scanned');
+    expect(rows[1][13]).toContain('no sites were scanned');
+  });
+
+  it('F2: every site access denied in a completed run also gets the no-sites warning', () => {
+    const r = clone(sample);
+    r.run.status = 'completed';
+    r.run.sites.forEach((s) => (s.status = 'access-denied'));
+    r.run.totals = {
+      ...r.run.totals,
+      sitesScanned: 0,
+      sitesPartial: 0,
+      sitesAccessDenied: r.run.sites.length
+    };
+    expect(writeHtmlReport(r)).toContain('no sites were scanned');
+    const rows = parseCsv(writeCsvReports(r)['coverage.csv']);
+    expect(rows[rows.length - 1][2]).toBe('no-sites-scanned');
+  });
+
+  it('F2: no warning when at least one site was scanned or partly scanned, or the run did not complete', () => {
+    expect(writeHtmlReport(sample)).not.toContain('no sites were scanned');
+    expect(writeCsvReports(sample)['coverage.csv']).not.toContain('no-sites-scanned');
+    const r = clone(sample);
+    r.run.status = 'cancelled';
+    r.run.sites = [];
+    r.run.totals = { ...r.run.totals, sitesInScope: 0, sitesScanned: 0, sitesPartial: 0 };
+    expect(writeHtmlReport(r)).not.toContain('no sites were scanned');
+  });
+
   it('carries the personal-data label', () => {
     expect(doc.getElementById('personal-data')!.textContent).toContain(
       'Contains author and editor names (personal data). Keep this report within your Microsoft 365 tenant.'
