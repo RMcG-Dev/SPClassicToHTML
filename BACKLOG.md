@@ -41,3 +41,4 @@ Each round is capped at six committed items. Everything here is design notes onl
 - **B-28** `lazyWrite.requireGrant` checks the grant exists only; the provider and service validate it. Add `grantMatches` there too.
 - **B-29** `SEED-TEST-SITE.ps1 -ExistingSeedSite` rewrites S1 content and always sets custom script back to "deny"; record the prior state or fix the wording in L-12.
 - **B-30** `RESET-SEED-SITE.ps1` should reject `..` segments and compare `modifiedAt` as well as the version label (the UniqueId check already protects).
+- **B-31** If SharePoint's page CSP blocks axe in the `srcdoc` sandbox (F-13a, L-15), move the audit document to a Blob URL or a packaged asset, keeping `sandbox="allow-scripts"` without same-origin.
