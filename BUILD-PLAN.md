@@ -3,12 +3,12 @@
 ## Committed items (six)
 | ID | Item | Phase / workstream | Status |
 |---|---|---|---|
-| R1-1 | Foundation: scaffold, contracts, providers, runner | Phase 0 + WS-A | in progress |
-| R1-2 | Classic and script scanner with classification | WS-B | planned |
-| R1-3 | HTML page inventory and dependency analysis | WS-C | planned |
-| R1-4 | Dry-run conversion plan, costed work list and assessment reports | WS-D | planned |
-| R1-5 | Admin dashboard web part | WS-E | planned |
-| R1-6 | Integration, packaging, test and security review, documentation, seeding script and live-run recipe | Phase 2 + WS-F | planned |
+| R1-1 | Foundation: scaffold, contracts, providers, runner | Phase 0 + WS-A | done |
+| R1-2 | Classic and script scanner with classification | WS-B | done |
+| R1-3 | HTML page inventory and dependency analysis | WS-C | done |
+| R1-4 | Dry-run conversion plan, costed work list and assessment reports | WS-D | done |
+| R1-5 | Admin dashboard web part | WS-E | done |
+| R1-6 | Integration, packaging, test and security review, documentation, seeding script and live-run recipe | Phase 2 + WS-F | done (live run pending, owner) |
 
 ## Phases
 - **Phase 0 (sequential, main agent):** 0.1 FINDINGS.md; 0.2 SPFx 1.24.2 scaffold with lint, prettier, Jest, .gitignore, CLAUDE.md; 0.3 contracts and JSON schemas, tag `contracts-v1`; 0.4 document skeletons.

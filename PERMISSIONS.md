@@ -21,7 +21,10 @@ Why none is needed: the web part calls SharePoint REST and SharePoint Search on 
 | Add the web part to a page on the control-centre site | Site owner of that site |
 
 ## Requests made (all read)
-`GET /_api/web`, `/_api/site`, `/_api/web/webs`, `/_api/web/lists`, `/_api/web/lists(guid)/items`, `/_api/web/features`, `/_api/site/features`, `/_api/web/effectiveBasePermissions`, `/_api/web/GetFileByServerRelativePath(...)/$value`, `/_api/web/GetFileByServerRelativePath(...)/GetLimitedWebPartManager(scope=1)/WebParts`, and `POST /_api/search/postquery` (a read-only query; POST is required for long queries). The LiveProvider enforces an allow-list of HTTP methods and endpoint patterns (see `src/engine/providers`).
+`GET /_api/web`, `/_api/site`, `/_api/web/webs`, `/_api/web/lists`, `/_api/web/lists(guid)/items`, `/_api/web/features`, `/_api/site/features`, `/_api/web/effectiveBasePermissions`, `/_api/web/currentuser`, `/_api/site/CustomScriptSafeDomains`, `/_api/web/lists(guid)/fields`, `/_api/web/GetFileByServerRelativePath(...)/$value`, `/_api/web/GetFileByServerRelativePath(...)/GetLimitedWebPartManager(scope=1)/WebParts`, and `POST /_api/search/postquery` (a read-only query; POST is required for long queries). The LiveProvider enforces an allow-list of HTTP methods, endpoint patterns and hosts (only this tenant's SharePoint hosts) before any request is sent (`src/engine/providers/live/requestPolicy.ts`).
+
+## Data kept in the browser
+Scan checkpoints (used for pause, cancel and resume) contain findings, including author and editor names. They are kept in **sessionStorage** only, keyed by the hosting site and user, and disappear when the browser tab closes (D-024). Exports are files the user downloads; label and keep them in-tenant (A10).
 
 ## Future rounds
 Round 2 conversion needs write access (create pages side by side). It will be a separate permission set and a separate provider interface (BACKLOG B-01).
