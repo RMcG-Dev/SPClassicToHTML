@@ -93,6 +93,16 @@ export interface IWebInfo {
   lastItemModified?: IsoDateTime;
   /** HTML Field Security allow list (CustomScriptSafeDomains) when readable. */
   htmlFieldSecurityDomains?: string[];
+  /**
+   * Contracts 2.0 (F3): server-relative URL of the web's welcome (default) page, from
+   * RootFolder/WelcomePage, when readable. Undefined when it could not be read.
+   */
+  welcomePage?: ServerRelativeUrl;
+  /**
+   * Contracts 2.0 (F3): link targets in the web's Quick Launch and top navigation (two levels),
+   * exactly as returned (untrusted). Undefined when navigation could not be read; [] when empty.
+   */
+  navigationUrls?: string[];
 }
 
 export type FeatureScope = 'site' | 'web';
@@ -164,6 +174,11 @@ export interface IFileText {
   text: string;
   truncated: boolean;
   sizeBytes?: number;
+  /**
+   * Contracts 2.0 (F1): true when the provider learned the file size first and did NOT download
+   * the file because it is larger than maxBytes. text is then '' and truncated is true.
+   */
+  notDownloaded?: boolean;
 }
 
 /** Web part as exposed by the limited web part manager (read-only view). */
@@ -219,7 +234,12 @@ export interface ISharePointProvider {
     page: IPageRequest
   ): Promise<IPage<IListItemRecord>>;
 
-  /** Read a file's stored content as text (no rendering, no execution). */
+  /**
+   * Read a file's stored content as text (no rendering, no execution).
+   * Contracts 2.0 (F1): the provider checks the file size before downloading; a file larger than
+   * maxBytes is not downloaded (notDownloaded: true). When the size cannot be learned first, the
+   * file is downloaded and cut to maxBytes as in contracts 1.x.
+   */
   getFileText(webUrl: AbsoluteUrl, serverRelativeUrl: ServerRelativeUrl, maxBytes: number): Promise<IFileText>;
 
   /** Read web parts on a classic page through the limited web part manager (read-only). */

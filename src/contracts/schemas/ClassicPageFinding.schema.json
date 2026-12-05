@@ -82,6 +82,21 @@
           },
           "description": "Ids of ScriptCustomisationFindings found on this page."
         },
+        "isWelcomePage": {
+          "type": "boolean",
+          "description": "Contracts 2.0 (F3): true when this page is its web's welcome (default) page. Undefined = not known."
+        },
+        "inSiteNavigation": {
+          "type": "boolean",
+          "description": "Contracts 2.0 (F3): true when the web's navigation links to this page. Undefined = navigation not readable."
+        },
+        "outboundLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AbsoluteUrl"
+          },
+          "description": "Contracts 2.0 (F3, WS-I): absolute URLs of links found in the page's authored content (same tenant only, fragments removed, de-duplicated, at most 500). Untrusted strings."
+        },
         "notes": {
           "type": "array",
           "items": {

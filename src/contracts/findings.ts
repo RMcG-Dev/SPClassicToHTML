@@ -66,6 +66,15 @@ export interface IClassicPageFinding {
   modified?: IsoDateTime;
   /** Ids of ScriptCustomisationFindings found on this page. */
   scriptFindingIds: FindingId[];
+  /** Contracts 2.0 (F3): true when this page is its web's welcome (default) page. Undefined = not known. */
+  isWelcomePage?: boolean;
+  /** Contracts 2.0 (F3): true when the web's navigation links to this page. Undefined = navigation not readable. */
+  inSiteNavigation?: boolean;
+  /**
+   * Contracts 2.0 (F3, WS-I): absolute URLs of links found in the page's authored content
+   * (same tenant only, fragments removed, de-duplicated, at most 500). Untrusted strings.
+   */
+  outboundLinks?: AbsoluteUrl[];
   /** Detection notes and parse problems, plain language. */
   notes: IReason[];
 }
