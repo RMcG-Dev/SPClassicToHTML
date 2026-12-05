@@ -12,7 +12,7 @@ module.exports = [
     }
   },
   {
-    files: ['tests/**/*.ts', 'tests/**/*.tsx'],
+    files: ['tests/**/*.ts', 'tests/**/*.tsx', 'fixtures/**/*.ts'],
     languageOptions: {
       parserOptions: {
         tsconfigRootDir: __dirname,

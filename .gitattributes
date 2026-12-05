@@ -1,0 +1,4 @@
+* text=auto
+*.snap text eol=lf
+fixtures/** text eol=lf
+*.png binary
