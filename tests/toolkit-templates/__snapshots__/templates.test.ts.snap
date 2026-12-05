@@ -1,0 +1,1108 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`snapshots with the Fluent default theme article 1`] = `
+"<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team news &amp; updates</title>
+<style>
+:root {
+  --c2h-bg: #ffffff;
+  --c2h-text: #323130;
+  --c2h-subtext: #605e5c;
+  --c2h-link: #0078d4;
+  --c2h-link-hover: #004578;
+  --c2h-heading: #005a9e;
+  --c2h-primary: #0078d4;
+  --c2h-on-primary: #ffffff;
+  --c2h-card-bg: #ffffff;
+  --c2h-card-text: #323130;
+  --c2h-card-link: #0078d4;
+  --c2h-card-focus: #605e5c;
+  --c2h-focus: #605e5c;
+  --c2h-divider: #edebe9;
+  --c2h-footer-bg: #f3f2f1;
+  --c2h-footer-text: #605e5c;
+  --c2h-accent: #0078d4;
+  --c2h-font-body: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
+  --c2h-font-heading: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
+  --c2h-font-mono: "Consolas", "Courier New", monospace;
+  --c2h-size-small: 12px;
+  --c2h-size-medium: 14px;
+  --c2h-size-large: 18px;
+  --c2h-size-xlarge: 20px;
+  --c2h-size-section: 24px;
+  --c2h-size-xxlarge: 28px;
+  --c2h-size-super: 42px;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--c2h-bg);
+  color: var(--c2h-text);
+  font-family: var(--c2h-font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3 { font-family: var(--c2h-font-heading); line-height: 1.25; margin: 0 0 0.5em; }
+h1 { font-size: clamp(var(--c2h-size-xxlarge), 6vw, var(--c2h-size-super)); font-weight: 600; }
+h2 { font-size: var(--c2h-size-section); font-weight: 600; color: var(--c2h-heading); }
+h3 { font-size: var(--c2h-size-large); font-weight: 600; }
+p { margin: 0 0 1em; }
+a { color: var(--c2h-link); text-decoration: underline; text-underline-offset: 0.15em; transition: color 0.15s ease-in-out; }
+a:hover { color: var(--c2h-link-hover); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--c2h-focus); outline-offset: 2px; }
+.c2h-wrap { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+.c2h-skip {
+  position: absolute; left: 0.5rem; top: -100%; z-index: 10; padding: 0.5rem 1rem;
+  background: var(--c2h-bg); color: var(--c2h-link); border: 2px solid var(--c2h-focus);
+}
+.c2h-skip:focus, .c2h-skip:focus-visible { top: 0.5rem; }
+.c2h-visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.c2h-header { background: var(--c2h-primary); color: var(--c2h-on-primary); padding: 2rem 0 1.5rem; }
+.c2h-header h1, .c2h-header p { color: var(--c2h-on-primary); }
+.c2h-subtitle { font-size: var(--c2h-size-large); margin: 0; }
+.c2h-logo { display: block; max-height: 4rem; max-width: 12rem; height: auto; margin: 0 0 1rem; }
+main { display: block; padding: 2rem 0; }
+main:focus { outline: none; }
+main:focus-visible { outline: 3px solid var(--c2h-focus); outline-offset: -3px; }
+.c2h-section { margin: 0 0 2rem; }
+.c2h-section p, .c2h-lead { color: var(--c2h-text); }
+.c2h-lead { font-size: var(--c2h-size-large); color: var(--c2h-subtext); }
+.c2h-grid, .c2h-cards, .c2h-kpis {
+  list-style: none; margin: 0 0 2rem; padding: 0; display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+.c2h-card {
+  background: var(--c2h-card-bg); color: var(--c2h-card-text);
+  border: 1px solid var(--c2h-divider); border-radius: 4px; padding: 1rem;
+}
+.c2h-card h2, .c2h-card h3 { color: var(--c2h-card-text); font-size: var(--c2h-size-large); }
+.c2h-card p { color: var(--c2h-card-text); }
+.c2h-card a { color: var(--c2h-card-link); }
+.c2h-card a:hover { color: var(--c2h-card-link); text-decoration-thickness: 2px; }
+.c2h-card :focus-visible { outline-color: var(--c2h-card-focus); }
+.c2h-kpi-value { font-size: var(--c2h-size-xxlarge); font-weight: 600; margin: 0; }
+.c2h-kpi-note { font-size: var(--c2h-size-medium); margin: 0.25rem 0 0; }
+.c2h-chart { margin: 0 0 1.5rem; }
+.c2h-bar-row { display: grid; grid-template-columns: minmax(6rem, 1fr) 3fr auto; gap: 0.5rem; align-items: center; margin: 0 0 0.5rem; }
+.c2h-bar-track { display: block; height: 1rem; }
+.c2h-bar-fill { display: block; height: 100%; background: var(--c2h-accent); min-width: 2px; }
+.c2h-table-wrap { overflow-x: auto; margin: 0 0 2rem; }
+table { border-collapse: collapse; min-width: 100%; }
+caption { text-align: left; font-weight: 600; padding: 0 0 0.5rem; }
+th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--c2h-divider); }
+.c2h-footer { background: var(--c2h-footer-bg); color: var(--c2h-footer-text); padding: 1rem 0; font-size: var(--c2h-size-medium); }
+.c2h-footer p { margin: 0; color: var(--c2h-footer-text); }
+
+@media (max-width: 40rem) {
+  .c2h-bar-row { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+  .c2h-header, .c2h-footer { border-block: 1px solid CanvasText; }
+  .c2h-card { border: 1px solid CanvasText; }
+  a, .c2h-card a { color: LinkText; }
+  :focus-visible, .c2h-card :focus-visible { outline: 3px solid Highlight; }
+  .c2h-skip { border-color: CanvasText; }
+  .c2h-bar-fill { forced-color-adjust: none; background: Highlight; border: 1px solid CanvasText; }
+  .c2h-logo { forced-color-adjust: auto; }
+}
+@media print {
+  .c2h-skip { display: none; }
+  .c2h-header, .c2h-footer { background: none; color: inherit; }
+}
+</style>
+</head>
+<body>
+<a class="c2h-skip" href="#main">Skip to main content</a>
+<header class="c2h-header">
+<div class="c2h-wrap">
+<img class="c2h-logo" src="/sites/intranet/SiteAssets/logo.png" alt="Facilities team logo">
+<h1>Team news &amp; updates</h1>
+<p class="c2h-subtitle">What the facilities team is working on this quarter</p>
+</div>
+</header>
+<main id="main" tabindex="-1">
+<div class="c2h-wrap">
+<article>
+<section class="c2h-section" aria-labelledby="c2h-section-1">
+<h2 id="c2h-section-1">Office moves</h2>
+<p>The third floor moves in March.</p>
+<p>Desks are booked through the usual tool.</p>
+</section>
+<section class="c2h-section" aria-labelledby="c2h-section-2">
+<h2 id="c2h-section-2">Accessibility</h2>
+<p>Ramps are being added at the north entrance.<br>Work starts in April.</p>
+</section>
+</article>
+</div>
+</main>
+<footer class="c2h-footer">
+<div class="c2h-wrap">
+<p>Created from the Article template. This page is self-contained and loads no external files.</p>
+</div>
+</footer>
+</body>
+</html>
+"
+`;
+
+exports[`snapshots with the Fluent default theme article 2`] = `
+{
+  "contrast": [
+    {
+      "background": "#ffffff",
+      "foreground": "#323130",
+      "pair": "bodyText on bodyBackground (--c2h-text on --c2h-bg)",
+      "passes": true,
+      "ratio": 12.98,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#605e5c",
+      "pair": "bodySubtext on bodyBackground (--c2h-subtext on --c2h-bg)",
+      "passes": true,
+      "ratio": 6.45,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#0078d4",
+      "pair": "link on bodyBackground (--c2h-link on --c2h-bg)",
+      "passes": true,
+      "ratio": 4.52,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#004578",
+      "pair": "linkHovered on bodyBackground (--c2h-link-hover on --c2h-bg)",
+      "passes": true,
+      "ratio": 9.89,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#005a9e",
+      "pair": "section heading (large text, 24px) on bodyBackground (--c2h-heading on --c2h-bg)",
+      "passes": true,
+      "ratio": 7.1,
+      "required": 3,
+    },
+    {
+      "background": "#0078d4",
+      "foreground": "#ffffff",
+      "pair": "header text on header background (primaryButtonText on primaryButtonBackground) (--c2h-on-primary on --c2h-primary)",
+      "passes": true,
+      "ratio": 4.52,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#605e5c",
+      "pair": "focus indicator on bodyBackground (--c2h-focus on --c2h-bg)",
+      "passes": true,
+      "ratio": 6.45,
+      "required": 3,
+    },
+    {
+      "background": "#f3f2f1",
+      "foreground": "#605e5c",
+      "pair": "footer text on footer background (--c2h-footer-text on --c2h-footer-bg)",
+      "passes": true,
+      "ratio": 5.77,
+      "required": 4.5,
+    },
+  ],
+  "fileName": "team-news-updates.html",
+  "warnings": [
+    {
+      "ruleId": "TPL-LOGO-SANDBOX",
+      "text": "HTML pages run in a sandbox that only loads embedded (data:) images, so the logo may not display. Consider embedding the image as a data URI before uploading.",
+    },
+    {
+      "ruleId": "TPL-PARAM-IGNORED",
+      "text": "The article template does not use cards, so they were left out.",
+    },
+    {
+      "ruleId": "TPL-PARAM-IGNORED",
+      "text": "The article template does not use key figures, so they were left out.",
+    },
+  ],
+}
+`;
+
+exports[`snapshots with the Fluent default theme card-gallery 1`] = `
+"<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team news &amp; updates</title>
+<style>
+:root {
+  --c2h-bg: #ffffff;
+  --c2h-text: #323130;
+  --c2h-subtext: #605e5c;
+  --c2h-link: #0078d4;
+  --c2h-link-hover: #004578;
+  --c2h-heading: #005a9e;
+  --c2h-primary: #0078d4;
+  --c2h-on-primary: #ffffff;
+  --c2h-card-bg: #ffffff;
+  --c2h-card-text: #323130;
+  --c2h-card-link: #0078d4;
+  --c2h-card-focus: #605e5c;
+  --c2h-focus: #605e5c;
+  --c2h-divider: #edebe9;
+  --c2h-footer-bg: #f3f2f1;
+  --c2h-footer-text: #605e5c;
+  --c2h-accent: #0078d4;
+  --c2h-font-body: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
+  --c2h-font-heading: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
+  --c2h-font-mono: "Consolas", "Courier New", monospace;
+  --c2h-size-small: 12px;
+  --c2h-size-medium: 14px;
+  --c2h-size-large: 18px;
+  --c2h-size-xlarge: 20px;
+  --c2h-size-section: 24px;
+  --c2h-size-xxlarge: 28px;
+  --c2h-size-super: 42px;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--c2h-bg);
+  color: var(--c2h-text);
+  font-family: var(--c2h-font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3 { font-family: var(--c2h-font-heading); line-height: 1.25; margin: 0 0 0.5em; }
+h1 { font-size: clamp(var(--c2h-size-xxlarge), 6vw, var(--c2h-size-super)); font-weight: 600; }
+h2 { font-size: var(--c2h-size-section); font-weight: 600; color: var(--c2h-heading); }
+h3 { font-size: var(--c2h-size-large); font-weight: 600; }
+p { margin: 0 0 1em; }
+a { color: var(--c2h-link); text-decoration: underline; text-underline-offset: 0.15em; transition: color 0.15s ease-in-out; }
+a:hover { color: var(--c2h-link-hover); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--c2h-focus); outline-offset: 2px; }
+.c2h-wrap { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+.c2h-skip {
+  position: absolute; left: 0.5rem; top: -100%; z-index: 10; padding: 0.5rem 1rem;
+  background: var(--c2h-bg); color: var(--c2h-link); border: 2px solid var(--c2h-focus);
+}
+.c2h-skip:focus, .c2h-skip:focus-visible { top: 0.5rem; }
+.c2h-visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.c2h-header { background: var(--c2h-primary); color: var(--c2h-on-primary); padding: 2rem 0 1.5rem; }
+.c2h-header h1, .c2h-header p { color: var(--c2h-on-primary); }
+.c2h-subtitle { font-size: var(--c2h-size-large); margin: 0; }
+.c2h-logo { display: block; max-height: 4rem; max-width: 12rem; height: auto; margin: 0 0 1rem; }
+main { display: block; padding: 2rem 0; }
+main:focus { outline: none; }
+main:focus-visible { outline: 3px solid var(--c2h-focus); outline-offset: -3px; }
+.c2h-section { margin: 0 0 2rem; }
+.c2h-section p, .c2h-lead { color: var(--c2h-text); }
+.c2h-lead { font-size: var(--c2h-size-large); color: var(--c2h-subtext); }
+.c2h-grid, .c2h-cards, .c2h-kpis {
+  list-style: none; margin: 0 0 2rem; padding: 0; display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+.c2h-card {
+  background: var(--c2h-card-bg); color: var(--c2h-card-text);
+  border: 1px solid var(--c2h-divider); border-radius: 4px; padding: 1rem;
+}
+.c2h-card h2, .c2h-card h3 { color: var(--c2h-card-text); font-size: var(--c2h-size-large); }
+.c2h-card p { color: var(--c2h-card-text); }
+.c2h-card a { color: var(--c2h-card-link); }
+.c2h-card a:hover { color: var(--c2h-card-link); text-decoration-thickness: 2px; }
+.c2h-card :focus-visible { outline-color: var(--c2h-card-focus); }
+.c2h-kpi-value { font-size: var(--c2h-size-xxlarge); font-weight: 600; margin: 0; }
+.c2h-kpi-note { font-size: var(--c2h-size-medium); margin: 0.25rem 0 0; }
+.c2h-chart { margin: 0 0 1.5rem; }
+.c2h-bar-row { display: grid; grid-template-columns: minmax(6rem, 1fr) 3fr auto; gap: 0.5rem; align-items: center; margin: 0 0 0.5rem; }
+.c2h-bar-track { display: block; height: 1rem; }
+.c2h-bar-fill { display: block; height: 100%; background: var(--c2h-accent); min-width: 2px; }
+.c2h-table-wrap { overflow-x: auto; margin: 0 0 2rem; }
+table { border-collapse: collapse; min-width: 100%; }
+caption { text-align: left; font-weight: 600; padding: 0 0 0.5rem; }
+th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--c2h-divider); }
+.c2h-footer { background: var(--c2h-footer-bg); color: var(--c2h-footer-text); padding: 1rem 0; font-size: var(--c2h-size-medium); }
+.c2h-footer p { margin: 0; color: var(--c2h-footer-text); }
+
+@media (max-width: 40rem) {
+  .c2h-bar-row { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+  .c2h-header, .c2h-footer { border-block: 1px solid CanvasText; }
+  .c2h-card { border: 1px solid CanvasText; }
+  a, .c2h-card a { color: LinkText; }
+  :focus-visible, .c2h-card :focus-visible { outline: 3px solid Highlight; }
+  .c2h-skip { border-color: CanvasText; }
+  .c2h-bar-fill { forced-color-adjust: none; background: Highlight; border: 1px solid CanvasText; }
+  .c2h-logo { forced-color-adjust: auto; }
+}
+@media print {
+  .c2h-skip { display: none; }
+  .c2h-header, .c2h-footer { background: none; color: inherit; }
+}
+</style>
+</head>
+<body>
+<a class="c2h-skip" href="#main">Skip to main content</a>
+<header class="c2h-header">
+<div class="c2h-wrap">
+<img class="c2h-logo" src="/sites/intranet/SiteAssets/logo.png" alt="Facilities team logo">
+<h1>Team news &amp; updates</h1>
+<p class="c2h-subtitle">What the facilities team is working on this quarter</p>
+</div>
+</header>
+<main id="main" tabindex="-1">
+<div class="c2h-wrap">
+<ul class="c2h-cards">
+<li class="c2h-card">
+<h2><a href="/sites/intranet/SitePages/Desks.aspx">Book a desk</a></h2>
+<p>Reserve a desk for the day.</p>
+</li>
+<li class="c2h-card">
+<h2><a href="https://contoso.sharepoint.com/sites/facilities">Report an issue</a></h2>
+<p>Tell us about a fault.</p>
+</li>
+<li class="c2h-card">
+<h2>Opening hours</h2>
+<p>Weekdays 7:00 to 19:00.</p>
+</li>
+</ul>
+</div>
+</main>
+<footer class="c2h-footer">
+<div class="c2h-wrap">
+<p>Created from the Card gallery template. This page is self-contained and loads no external files.</p>
+</div>
+</footer>
+</body>
+</html>
+"
+`;
+
+exports[`snapshots with the Fluent default theme card-gallery 2`] = `
+{
+  "contrast": [
+    {
+      "background": "#ffffff",
+      "foreground": "#323130",
+      "pair": "bodyText on bodyBackground (--c2h-text on --c2h-bg)",
+      "passes": true,
+      "ratio": 12.98,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#605e5c",
+      "pair": "bodySubtext on bodyBackground (--c2h-subtext on --c2h-bg)",
+      "passes": true,
+      "ratio": 6.45,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#0078d4",
+      "pair": "link on bodyBackground (--c2h-link on --c2h-bg)",
+      "passes": true,
+      "ratio": 4.52,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#004578",
+      "pair": "linkHovered on bodyBackground (--c2h-link-hover on --c2h-bg)",
+      "passes": true,
+      "ratio": 9.89,
+      "required": 4.5,
+    },
+    {
+      "background": "#0078d4",
+      "foreground": "#ffffff",
+      "pair": "header text on header background (primaryButtonText on primaryButtonBackground) (--c2h-on-primary on --c2h-primary)",
+      "passes": true,
+      "ratio": 4.52,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#605e5c",
+      "pair": "focus indicator on bodyBackground (--c2h-focus on --c2h-bg)",
+      "passes": true,
+      "ratio": 6.45,
+      "required": 3,
+    },
+    {
+      "background": "#f3f2f1",
+      "foreground": "#605e5c",
+      "pair": "footer text on footer background (--c2h-footer-text on --c2h-footer-bg)",
+      "passes": true,
+      "ratio": 5.77,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#323130",
+      "pair": "card text on cardBackground (--c2h-card-text on --c2h-card-bg)",
+      "passes": true,
+      "ratio": 12.98,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#0078d4",
+      "pair": "card link on cardBackground (--c2h-card-link on --c2h-card-bg)",
+      "passes": true,
+      "ratio": 4.52,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#605e5c",
+      "pair": "focus indicator on cardBackground (--c2h-card-focus on --c2h-card-bg)",
+      "passes": true,
+      "ratio": 6.45,
+      "required": 3,
+    },
+  ],
+  "fileName": "team-news-updates.html",
+  "warnings": [
+    {
+      "ruleId": "TPL-LOGO-SANDBOX",
+      "text": "HTML pages run in a sandbox that only loads embedded (data:) images, so the logo may not display. Consider embedding the image as a data URI before uploading.",
+    },
+    {
+      "ruleId": "TPL-PARAM-IGNORED",
+      "text": "The card gallery template does not use sections, so they were left out.",
+    },
+    {
+      "ruleId": "TPL-PARAM-IGNORED",
+      "text": "The card gallery template does not use key figures, so they were left out.",
+    },
+  ],
+}
+`;
+
+exports[`snapshots with the Fluent default theme kpi 1`] = `
+"<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team news &amp; updates</title>
+<style>
+:root {
+  --c2h-bg: #ffffff;
+  --c2h-text: #323130;
+  --c2h-subtext: #605e5c;
+  --c2h-link: #0078d4;
+  --c2h-link-hover: #004578;
+  --c2h-heading: #005a9e;
+  --c2h-primary: #0078d4;
+  --c2h-on-primary: #ffffff;
+  --c2h-card-bg: #ffffff;
+  --c2h-card-text: #323130;
+  --c2h-card-link: #0078d4;
+  --c2h-card-focus: #605e5c;
+  --c2h-focus: #605e5c;
+  --c2h-divider: #edebe9;
+  --c2h-footer-bg: #f3f2f1;
+  --c2h-footer-text: #605e5c;
+  --c2h-accent: #0078d4;
+  --c2h-font-body: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
+  --c2h-font-heading: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
+  --c2h-font-mono: "Consolas", "Courier New", monospace;
+  --c2h-size-small: 12px;
+  --c2h-size-medium: 14px;
+  --c2h-size-large: 18px;
+  --c2h-size-xlarge: 20px;
+  --c2h-size-section: 24px;
+  --c2h-size-xxlarge: 28px;
+  --c2h-size-super: 42px;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--c2h-bg);
+  color: var(--c2h-text);
+  font-family: var(--c2h-font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3 { font-family: var(--c2h-font-heading); line-height: 1.25; margin: 0 0 0.5em; }
+h1 { font-size: clamp(var(--c2h-size-xxlarge), 6vw, var(--c2h-size-super)); font-weight: 600; }
+h2 { font-size: var(--c2h-size-section); font-weight: 600; color: var(--c2h-heading); }
+h3 { font-size: var(--c2h-size-large); font-weight: 600; }
+p { margin: 0 0 1em; }
+a { color: var(--c2h-link); text-decoration: underline; text-underline-offset: 0.15em; transition: color 0.15s ease-in-out; }
+a:hover { color: var(--c2h-link-hover); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--c2h-focus); outline-offset: 2px; }
+.c2h-wrap { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+.c2h-skip {
+  position: absolute; left: 0.5rem; top: -100%; z-index: 10; padding: 0.5rem 1rem;
+  background: var(--c2h-bg); color: var(--c2h-link); border: 2px solid var(--c2h-focus);
+}
+.c2h-skip:focus, .c2h-skip:focus-visible { top: 0.5rem; }
+.c2h-visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.c2h-header { background: var(--c2h-primary); color: var(--c2h-on-primary); padding: 2rem 0 1.5rem; }
+.c2h-header h1, .c2h-header p { color: var(--c2h-on-primary); }
+.c2h-subtitle { font-size: var(--c2h-size-large); margin: 0; }
+.c2h-logo { display: block; max-height: 4rem; max-width: 12rem; height: auto; margin: 0 0 1rem; }
+main { display: block; padding: 2rem 0; }
+main:focus { outline: none; }
+main:focus-visible { outline: 3px solid var(--c2h-focus); outline-offset: -3px; }
+.c2h-section { margin: 0 0 2rem; }
+.c2h-section p, .c2h-lead { color: var(--c2h-text); }
+.c2h-lead { font-size: var(--c2h-size-large); color: var(--c2h-subtext); }
+.c2h-grid, .c2h-cards, .c2h-kpis {
+  list-style: none; margin: 0 0 2rem; padding: 0; display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+.c2h-card {
+  background: var(--c2h-card-bg); color: var(--c2h-card-text);
+  border: 1px solid var(--c2h-divider); border-radius: 4px; padding: 1rem;
+}
+.c2h-card h2, .c2h-card h3 { color: var(--c2h-card-text); font-size: var(--c2h-size-large); }
+.c2h-card p { color: var(--c2h-card-text); }
+.c2h-card a { color: var(--c2h-card-link); }
+.c2h-card a:hover { color: var(--c2h-card-link); text-decoration-thickness: 2px; }
+.c2h-card :focus-visible { outline-color: var(--c2h-card-focus); }
+.c2h-kpi-value { font-size: var(--c2h-size-xxlarge); font-weight: 600; margin: 0; }
+.c2h-kpi-note { font-size: var(--c2h-size-medium); margin: 0.25rem 0 0; }
+.c2h-chart { margin: 0 0 1.5rem; }
+.c2h-bar-row { display: grid; grid-template-columns: minmax(6rem, 1fr) 3fr auto; gap: 0.5rem; align-items: center; margin: 0 0 0.5rem; }
+.c2h-bar-track { display: block; height: 1rem; }
+.c2h-bar-fill { display: block; height: 100%; background: var(--c2h-accent); min-width: 2px; }
+.c2h-table-wrap { overflow-x: auto; margin: 0 0 2rem; }
+table { border-collapse: collapse; min-width: 100%; }
+caption { text-align: left; font-weight: 600; padding: 0 0 0.5rem; }
+th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--c2h-divider); }
+.c2h-footer { background: var(--c2h-footer-bg); color: var(--c2h-footer-text); padding: 1rem 0; font-size: var(--c2h-size-medium); }
+.c2h-footer p { margin: 0; color: var(--c2h-footer-text); }
+.c2h-bar-1 { width: 100%; }
+.c2h-bar-2 { width: 7.5%; }
+.c2h-bar-3 { width: 0.3%; }
+@media (max-width: 40rem) {
+  .c2h-bar-row { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+  .c2h-header, .c2h-footer { border-block: 1px solid CanvasText; }
+  .c2h-card { border: 1px solid CanvasText; }
+  a, .c2h-card a { color: LinkText; }
+  :focus-visible, .c2h-card :focus-visible { outline: 3px solid Highlight; }
+  .c2h-skip { border-color: CanvasText; }
+  .c2h-bar-fill { forced-color-adjust: none; background: Highlight; border: 1px solid CanvasText; }
+  .c2h-logo { forced-color-adjust: auto; }
+}
+@media print {
+  .c2h-skip { display: none; }
+  .c2h-header, .c2h-footer { background: none; color: inherit; }
+}
+</style>
+</head>
+<body>
+<a class="c2h-skip" href="#main">Skip to main content</a>
+<header class="c2h-header">
+<div class="c2h-wrap">
+<img class="c2h-logo" src="/sites/intranet/SiteAssets/logo.png" alt="Facilities team logo">
+<h1>Team news &amp; updates</h1>
+<p class="c2h-subtitle">What the facilities team is working on this quarter</p>
+</div>
+</header>
+<main id="main" tabindex="-1">
+<div class="c2h-wrap">
+<section class="c2h-section" aria-labelledby="c2h-kpi-heading">
+<h2 id="c2h-kpi-heading">Key figures</h2>
+<ul class="c2h-kpis">
+<li class="c2h-card">
+<h3>Tickets closed</h3>
+<p class="c2h-kpi-value">1,234</p>
+<p class="c2h-kpi-note">Last 90 days</p>
+</li>
+<li class="c2h-card">
+<h3>Satisfaction</h3>
+<p class="c2h-kpi-value">92%</p>
+</li>
+<li class="c2h-card">
+<h3>Average response</h3>
+<p class="c2h-kpi-value">3.5 hours</p>
+</li>
+<li class="c2h-card">
+<h3>Status</h3>
+<p class="c2h-kpi-value">On track</p>
+</li>
+</ul>
+</section>
+<section class="c2h-section" aria-labelledby="c2h-chart-heading">
+<h2 id="c2h-chart-heading">Chart</h2>
+<figure class="c2h-chart" aria-labelledby="c2h-chart-caption">
+<div class="c2h-bars" role="img" aria-label="Bar chart of key figures. Tickets closed: 1,234; Satisfaction: 92%; Average response: 3.5 hours.">
+<div class="c2h-bar-row"><span class="c2h-bar-label">Tickets closed</span><span class="c2h-bar-track"><span class="c2h-bar-fill c2h-bar-1"></span></span><span class="c2h-bar-value">1,234</span></div>
+<div class="c2h-bar-row"><span class="c2h-bar-label">Satisfaction</span><span class="c2h-bar-track"><span class="c2h-bar-fill c2h-bar-2"></span></span><span class="c2h-bar-value">92%</span></div>
+<div class="c2h-bar-row"><span class="c2h-bar-label">Average response</span><span class="c2h-bar-track"><span class="c2h-bar-fill c2h-bar-3"></span></span><span class="c2h-bar-value">3.5 hours</span></div>
+</div>
+<figcaption id="c2h-chart-caption">Bars are scaled to the largest value. The table below lists every value.</figcaption>
+</figure>
+<div class="c2h-table-wrap" role="region" aria-labelledby="c2h-kpi-table-caption" tabindex="0">
+<table>
+<caption id="c2h-kpi-table-caption">Key figures as a table</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col">Value</th><th scope="col">Note</th></tr></thead>
+<tbody>
+<tr><th scope="row">Tickets closed</th><td>1,234</td><td>Last 90 days</td></tr>
+<tr><th scope="row">Satisfaction</th><td>92%</td><td></td></tr>
+<tr><th scope="row">Average response</th><td>3.5 hours</td><td></td></tr>
+<tr><th scope="row">Status</th><td>On track</td><td></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="c2h-section" aria-labelledby="c2h-section-1">
+<h2 id="c2h-section-1">Office moves</h2>
+<p>The third floor moves in March.</p>
+<p>Desks are booked through the usual tool.</p>
+</section>
+<section class="c2h-section" aria-labelledby="c2h-section-2">
+<h2 id="c2h-section-2">Accessibility</h2>
+<p>Ramps are being added at the north entrance.<br>Work starts in April.</p>
+</section>
+</div>
+</main>
+<footer class="c2h-footer">
+<div class="c2h-wrap">
+<p>Created from the Key figures template. This page is self-contained and loads no external files.</p>
+</div>
+</footer>
+</body>
+</html>
+"
+`;
+
+exports[`snapshots with the Fluent default theme kpi 2`] = `
+{
+  "contrast": [
+    {
+      "background": "#ffffff",
+      "foreground": "#323130",
+      "pair": "bodyText on bodyBackground (--c2h-text on --c2h-bg)",
+      "passes": true,
+      "ratio": 12.98,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#605e5c",
+      "pair": "bodySubtext on bodyBackground (--c2h-subtext on --c2h-bg)",
+      "passes": true,
+      "ratio": 6.45,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#0078d4",
+      "pair": "link on bodyBackground (--c2h-link on --c2h-bg)",
+      "passes": true,
+      "ratio": 4.52,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#004578",
+      "pair": "linkHovered on bodyBackground (--c2h-link-hover on --c2h-bg)",
+      "passes": true,
+      "ratio": 9.89,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#005a9e",
+      "pair": "section heading (large text, 24px) on bodyBackground (--c2h-heading on --c2h-bg)",
+      "passes": true,
+      "ratio": 7.1,
+      "required": 3,
+    },
+    {
+      "background": "#0078d4",
+      "foreground": "#ffffff",
+      "pair": "header text on header background (primaryButtonText on primaryButtonBackground) (--c2h-on-primary on --c2h-primary)",
+      "passes": true,
+      "ratio": 4.52,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#605e5c",
+      "pair": "focus indicator on bodyBackground (--c2h-focus on --c2h-bg)",
+      "passes": true,
+      "ratio": 6.45,
+      "required": 3,
+    },
+    {
+      "background": "#f3f2f1",
+      "foreground": "#605e5c",
+      "pair": "footer text on footer background (--c2h-footer-text on --c2h-footer-bg)",
+      "passes": true,
+      "ratio": 5.77,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#323130",
+      "pair": "card text on cardBackground (--c2h-card-text on --c2h-card-bg)",
+      "passes": true,
+      "ratio": 12.98,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#0078d4",
+      "pair": "card link on cardBackground (--c2h-card-link on --c2h-card-bg)",
+      "passes": true,
+      "ratio": 4.52,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#605e5c",
+      "pair": "focus indicator on cardBackground (--c2h-card-focus on --c2h-card-bg)",
+      "passes": true,
+      "ratio": 6.45,
+      "required": 3,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#0078d4",
+      "pair": "chart bar (graphic) on bodyBackground (--c2h-accent on --c2h-bg)",
+      "passes": true,
+      "ratio": 4.52,
+      "required": 3,
+    },
+  ],
+  "fileName": "team-news-updates.html",
+  "warnings": [
+    {
+      "ruleId": "TPL-LOGO-SANDBOX",
+      "text": "HTML pages run in a sandbox that only loads embedded (data:) images, so the logo may not display. Consider embedding the image as a data URI before uploading.",
+    },
+    {
+      "ruleId": "TPL-PARAM-IGNORED",
+      "text": "The key figures template does not use cards, so they were left out.",
+    },
+    {
+      "ruleId": "TPL-KPI-NOT-NUMERIC",
+      "text": "The value of "Status" does not start with a number, so it is not drawn in the chart.",
+    },
+  ],
+}
+`;
+
+exports[`snapshots with the Fluent default theme landing 1`] = `
+"<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team news &amp; updates</title>
+<style>
+:root {
+  --c2h-bg: #ffffff;
+  --c2h-text: #323130;
+  --c2h-subtext: #605e5c;
+  --c2h-link: #0078d4;
+  --c2h-link-hover: #004578;
+  --c2h-heading: #005a9e;
+  --c2h-primary: #0078d4;
+  --c2h-on-primary: #ffffff;
+  --c2h-card-bg: #ffffff;
+  --c2h-card-text: #323130;
+  --c2h-card-link: #0078d4;
+  --c2h-card-focus: #605e5c;
+  --c2h-focus: #605e5c;
+  --c2h-divider: #edebe9;
+  --c2h-footer-bg: #f3f2f1;
+  --c2h-footer-text: #605e5c;
+  --c2h-accent: #0078d4;
+  --c2h-font-body: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
+  --c2h-font-heading: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
+  --c2h-font-mono: "Consolas", "Courier New", monospace;
+  --c2h-size-small: 12px;
+  --c2h-size-medium: 14px;
+  --c2h-size-large: 18px;
+  --c2h-size-xlarge: 20px;
+  --c2h-size-section: 24px;
+  --c2h-size-xxlarge: 28px;
+  --c2h-size-super: 42px;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--c2h-bg);
+  color: var(--c2h-text);
+  font-family: var(--c2h-font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3 { font-family: var(--c2h-font-heading); line-height: 1.25; margin: 0 0 0.5em; }
+h1 { font-size: clamp(var(--c2h-size-xxlarge), 6vw, var(--c2h-size-super)); font-weight: 600; }
+h2 { font-size: var(--c2h-size-section); font-weight: 600; color: var(--c2h-heading); }
+h3 { font-size: var(--c2h-size-large); font-weight: 600; }
+p { margin: 0 0 1em; }
+a { color: var(--c2h-link); text-decoration: underline; text-underline-offset: 0.15em; transition: color 0.15s ease-in-out; }
+a:hover { color: var(--c2h-link-hover); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--c2h-focus); outline-offset: 2px; }
+.c2h-wrap { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+.c2h-skip {
+  position: absolute; left: 0.5rem; top: -100%; z-index: 10; padding: 0.5rem 1rem;
+  background: var(--c2h-bg); color: var(--c2h-link); border: 2px solid var(--c2h-focus);
+}
+.c2h-skip:focus, .c2h-skip:focus-visible { top: 0.5rem; }
+.c2h-visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.c2h-header { background: var(--c2h-primary); color: var(--c2h-on-primary); padding: 2rem 0 1.5rem; }
+.c2h-header h1, .c2h-header p { color: var(--c2h-on-primary); }
+.c2h-subtitle { font-size: var(--c2h-size-large); margin: 0; }
+.c2h-logo { display: block; max-height: 4rem; max-width: 12rem; height: auto; margin: 0 0 1rem; }
+main { display: block; padding: 2rem 0; }
+main:focus { outline: none; }
+main:focus-visible { outline: 3px solid var(--c2h-focus); outline-offset: -3px; }
+.c2h-section { margin: 0 0 2rem; }
+.c2h-section p, .c2h-lead { color: var(--c2h-text); }
+.c2h-lead { font-size: var(--c2h-size-large); color: var(--c2h-subtext); }
+.c2h-grid, .c2h-cards, .c2h-kpis {
+  list-style: none; margin: 0 0 2rem; padding: 0; display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+.c2h-card {
+  background: var(--c2h-card-bg); color: var(--c2h-card-text);
+  border: 1px solid var(--c2h-divider); border-radius: 4px; padding: 1rem;
+}
+.c2h-card h2, .c2h-card h3 { color: var(--c2h-card-text); font-size: var(--c2h-size-large); }
+.c2h-card p { color: var(--c2h-card-text); }
+.c2h-card a { color: var(--c2h-card-link); }
+.c2h-card a:hover { color: var(--c2h-card-link); text-decoration-thickness: 2px; }
+.c2h-card :focus-visible { outline-color: var(--c2h-card-focus); }
+.c2h-kpi-value { font-size: var(--c2h-size-xxlarge); font-weight: 600; margin: 0; }
+.c2h-kpi-note { font-size: var(--c2h-size-medium); margin: 0.25rem 0 0; }
+.c2h-chart { margin: 0 0 1.5rem; }
+.c2h-bar-row { display: grid; grid-template-columns: minmax(6rem, 1fr) 3fr auto; gap: 0.5rem; align-items: center; margin: 0 0 0.5rem; }
+.c2h-bar-track { display: block; height: 1rem; }
+.c2h-bar-fill { display: block; height: 100%; background: var(--c2h-accent); min-width: 2px; }
+.c2h-table-wrap { overflow-x: auto; margin: 0 0 2rem; }
+table { border-collapse: collapse; min-width: 100%; }
+caption { text-align: left; font-weight: 600; padding: 0 0 0.5rem; }
+th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--c2h-divider); }
+.c2h-footer { background: var(--c2h-footer-bg); color: var(--c2h-footer-text); padding: 1rem 0; font-size: var(--c2h-size-medium); }
+.c2h-footer p { margin: 0; color: var(--c2h-footer-text); }
+
+@media (max-width: 40rem) {
+  .c2h-bar-row { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+  .c2h-header, .c2h-footer { border-block: 1px solid CanvasText; }
+  .c2h-card { border: 1px solid CanvasText; }
+  a, .c2h-card a { color: LinkText; }
+  :focus-visible, .c2h-card :focus-visible { outline: 3px solid Highlight; }
+  .c2h-skip { border-color: CanvasText; }
+  .c2h-bar-fill { forced-color-adjust: none; background: Highlight; border: 1px solid CanvasText; }
+  .c2h-logo { forced-color-adjust: auto; }
+}
+@media print {
+  .c2h-skip { display: none; }
+  .c2h-header, .c2h-footer { background: none; color: inherit; }
+}
+</style>
+</head>
+<body>
+<a class="c2h-skip" href="#main">Skip to main content</a>
+<header class="c2h-header">
+<div class="c2h-wrap">
+<img class="c2h-logo" src="/sites/intranet/SiteAssets/logo.png" alt="Facilities team logo">
+<h1>Team news &amp; updates</h1>
+<p class="c2h-subtitle">What the facilities team is working on this quarter</p>
+</div>
+</header>
+<main id="main" tabindex="-1">
+<div class="c2h-wrap">
+<section class="c2h-section" aria-labelledby="c2h-section-1">
+<h2 id="c2h-section-1">Office moves</h2>
+<p>The third floor moves in March.</p>
+<p>Desks are booked through the usual tool.</p>
+</section>
+<section class="c2h-section" aria-labelledby="c2h-section-2">
+<h2 id="c2h-section-2">Accessibility</h2>
+<p>Ramps are being added at the north entrance.<br>Work starts in April.</p>
+</section>
+<section class="c2h-section" aria-labelledby="c2h-links-heading">
+<h2 id="c2h-links-heading">Quick links</h2>
+<ul class="c2h-cards">
+<li class="c2h-card">
+<h3><a href="/sites/intranet/SitePages/Desks.aspx">Book a desk</a></h3>
+<p>Reserve a desk for the day.</p>
+</li>
+<li class="c2h-card">
+<h3><a href="https://contoso.sharepoint.com/sites/facilities">Report an issue</a></h3>
+<p>Tell us about a fault.</p>
+</li>
+<li class="c2h-card">
+<h3>Opening hours</h3>
+<p>Weekdays 7:00 to 19:00.</p>
+</li>
+</ul>
+</section>
+</div>
+</main>
+<footer class="c2h-footer">
+<div class="c2h-wrap">
+<p>Created from the Landing page template. This page is self-contained and loads no external files.</p>
+</div>
+</footer>
+</body>
+</html>
+"
+`;
+
+exports[`snapshots with the Fluent default theme landing 2`] = `
+{
+  "contrast": [
+    {
+      "background": "#ffffff",
+      "foreground": "#323130",
+      "pair": "bodyText on bodyBackground (--c2h-text on --c2h-bg)",
+      "passes": true,
+      "ratio": 12.98,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#605e5c",
+      "pair": "bodySubtext on bodyBackground (--c2h-subtext on --c2h-bg)",
+      "passes": true,
+      "ratio": 6.45,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#0078d4",
+      "pair": "link on bodyBackground (--c2h-link on --c2h-bg)",
+      "passes": true,
+      "ratio": 4.52,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#004578",
+      "pair": "linkHovered on bodyBackground (--c2h-link-hover on --c2h-bg)",
+      "passes": true,
+      "ratio": 9.89,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#005a9e",
+      "pair": "section heading (large text, 24px) on bodyBackground (--c2h-heading on --c2h-bg)",
+      "passes": true,
+      "ratio": 7.1,
+      "required": 3,
+    },
+    {
+      "background": "#0078d4",
+      "foreground": "#ffffff",
+      "pair": "header text on header background (primaryButtonText on primaryButtonBackground) (--c2h-on-primary on --c2h-primary)",
+      "passes": true,
+      "ratio": 4.52,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#605e5c",
+      "pair": "focus indicator on bodyBackground (--c2h-focus on --c2h-bg)",
+      "passes": true,
+      "ratio": 6.45,
+      "required": 3,
+    },
+    {
+      "background": "#f3f2f1",
+      "foreground": "#605e5c",
+      "pair": "footer text on footer background (--c2h-footer-text on --c2h-footer-bg)",
+      "passes": true,
+      "ratio": 5.77,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#323130",
+      "pair": "card text on cardBackground (--c2h-card-text on --c2h-card-bg)",
+      "passes": true,
+      "ratio": 12.98,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#0078d4",
+      "pair": "card link on cardBackground (--c2h-card-link on --c2h-card-bg)",
+      "passes": true,
+      "ratio": 4.52,
+      "required": 4.5,
+    },
+    {
+      "background": "#ffffff",
+      "foreground": "#605e5c",
+      "pair": "focus indicator on cardBackground (--c2h-card-focus on --c2h-card-bg)",
+      "passes": true,
+      "ratio": 6.45,
+      "required": 3,
+    },
+  ],
+  "fileName": "team-news-updates.html",
+  "warnings": [
+    {
+      "ruleId": "TPL-LOGO-SANDBOX",
+      "text": "HTML pages run in a sandbox that only loads embedded (data:) images, so the logo may not display. Consider embedding the image as a data URI before uploading.",
+    },
+    {
+      "ruleId": "TPL-PARAM-IGNORED",
+      "text": "The landing template does not use key figures, so they were left out.",
+    },
+  ],
+}
+`;
