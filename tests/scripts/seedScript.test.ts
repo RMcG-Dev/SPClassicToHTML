@@ -1,11 +1,13 @@
 /**
  * Static checks on scripts/SEED-TEST-SITE.ps1, scripts/CHECK-PREREQS.ps1 and LIVE-RUN-COMMANDS.txt.
+ * RESET-SEED-SITE.ps1 and SCAN-ACCOUNT-ACCESS.ps1 are checked in liveKitScripts.test.ts.
  * PowerShell is not available in the build environment, so these tests read the script text and check
  * its safety structure: every write cmdlet sits inside an `if ($PSCmdlet.ShouldProcess(...)) { }` block,
  * is preceded by a target assertion in that block, and passes an explicit -Connection.
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { WRITE_CMDLET, IWriteSite, toCodeLines, findWrites } from './psStatic';
 
 const root = path.join(__dirname, '../..');
 const seedPath = path.join(root, 'scripts/SEED-TEST-SITE.ps1');
@@ -16,94 +18,6 @@ const seedContentDir = path.join(root, 'scripts/seed-content');
 const seedText = fs.readFileSync(seedPath, 'utf8');
 const prereqText = fs.readFileSync(prereqPath, 'utf8');
 const liveRunText = fs.readFileSync(liveRunPath, 'utf8');
-
-const WRITE_CMDLET = /\b(?:(?:New|Add|Set|Enable|Disable|Remove|Install|Uninstall|Publish|Invoke|Submit|Copy|Move|Rename|Clear|Grant|Revoke|Approve|Deny|Register)-PnP\w+|Register-\w+)/;
-
-interface ICodeLine {
-  lineNo: number;
-  raw: string;
-  code: string;
-}
-
-/** Removes block comments, line comments and the contents of quoted strings, line by line. */
-function toCodeLines(text: string): ICodeLine[] {
-  const lines = text.split(/\r?\n/);
-  const out: ICodeLine[] = [];
-  let inBlockComment = false;
-  lines.forEach((raw, i) => {
-    let line = raw;
-    if (inBlockComment) {
-      const end = line.indexOf('#>');
-      if (end < 0) {
-        out.push({ lineNo: i + 1, raw, code: '' });
-        return;
-      }
-      line = line.slice(end + 2);
-      inBlockComment = false;
-    }
-    const start = line.indexOf('<#');
-    if (start >= 0) {
-      const end = line.indexOf('#>', start + 2);
-      if (end < 0) {
-        inBlockComment = true;
-        line = line.slice(0, start);
-      } else {
-        line = line.slice(0, start) + line.slice(end + 2);
-      }
-    }
-    // Strip string contents (leftmost match first), then line comments.
-    let code = line.replace(/"(?:[^"`]|`.)*"|'[^']*'/g, '""');
-    const hash = code.indexOf('#');
-    if (hash >= 0) {
-      code = code.slice(0, hash);
-    }
-    out.push({ lineNo: i + 1, raw, code });
-  });
-  return out;
-}
-
-interface IBlock {
-  openerLine: number;
-  isShouldProcess: boolean;
-}
-
-interface IWriteSite {
-  lineNo: number;
-  raw: string;
-  guardLine: number | undefined;
-}
-
-/** Walks the code tracking braces and returns every write cmdlet with its innermost ShouldProcess guard. */
-function findWrites(text: string): IWriteSite[] {
-  const lines = toCodeLines(text);
-  const stack: IBlock[] = [];
-  const writes: IWriteSite[] = [];
-  lines.forEach((l) => {
-    const isGuard = /if\s*\(\s*\$PSCmdlet\.ShouldProcess\(/.test(l.raw);
-    if (WRITE_CMDLET.test(l.code)) {
-      let guard: number | undefined;
-      for (let i = stack.length - 1; i >= 0; i--) {
-        if (stack[i].isShouldProcess) {
-          guard = stack[i].openerLine;
-          break;
-        }
-      }
-      writes.push({ lineNo: l.lineNo, raw: l.raw, guardLine: guard });
-    }
-    for (let c = 0; c < l.code.length; c++) {
-      const ch = l.code.charAt(c);
-      if (ch === '{') {
-        stack.push({ openerLine: l.lineNo, isShouldProcess: isGuard });
-      } else if (ch === '}') {
-        stack.pop();
-      }
-    }
-  });
-  if (stack.length !== 0) {
-    throw new Error('Unbalanced braces in script; the static check cannot be trusted.');
-  }
-  return writes;
-}
 
 describe('scripts/SEED-TEST-SITE.ps1', () => {
   const writes = findWrites(seedText);
@@ -198,6 +112,68 @@ describe('scripts/SEED-TEST-SITE.ps1', () => {
     expect(seedText).toContain('"https://$TenantName-admin.sharepoint.com"');
   });
 
+  it('adds the Round 2 seed items S10-S15 with the verified cmdlets', () => {
+    const names = writes.map((w) => (WRITE_CMDLET.exec(w.raw) || [''])[0]);
+    ['Set-PnPWikiPageContent', 'Set-PnPListItem', 'Set-PnPFileCheckedIn', 'Add-PnPNavigationNode', 'Set-PnPHomePage', 'Set-PnPWeb']
+      .forEach((n) => expect(names).toContain(n));
+    expect(seedText).toMatch(/Add-PnPWikiPage -ServerRelativePageUrl \$s10Url -Layout TwoColumns /);
+    ["-ZoneId 'Header'", "-ZoneId 'LeftColumn'", "-ZoneId 'Body'"].forEach((z) => expect(seedText).toContain(z));
+    ['Title', 'PublishingPageContent', 'PublishingRollupImage', 'ArticleByLine'].forEach((f) => expect(seedText).toContain(`                        ${f} = `));
+    expect(seedText).toContain("Get-SeedContent 's13-xml.dwp'");
+    expect(fs.readFileSync(path.join(seedContentDir, 's13-xml.dwp'), 'utf8')).toContain('Microsoft.SharePoint.WebPartPages.XmlWebPart');
+    expect(seedText).toContain('Add-PnPNavigationNode -Location QuickLaunch');
+    ['S10', 'S11', 'S12', 'S13', 'S14', 'S15'].forEach((s) => expect(seedText).toContain(`-Step '${s}'`));
+  });
+
+  it('keeps the 2027-03-01 guard on the S12 publishing page', () => {
+    const w = writes.filter((x) => x.raw.indexOf('Add-PnPPublishingPage') >= 0);
+    expect(w.length).toBe(2);
+    w.forEach((x) => {
+      const between = rawLines.slice(x.lineNo - 9, x.lineNo - 1).join('\n');
+      expect(between).toContain('Assert-PublishingAllowed');
+    });
+    expect(seedText).toMatch(/if \(-not \$SkipPublishing\) \{\s*\n\s*if \(\$PSCmdlet\.ShouldProcess\(\(ConvertTo-AbsoluteUrl \$s12Url\)/);
+  });
+
+  it('changes the welcome page only with -SetEmptyWelcomePage (default off) and records the previous one', () => {
+    expect(seedText).toMatch(/\[switch\]\$SetEmptyWelcomePage/);
+    const home = writes.find((x) => x.raw.indexOf('Set-PnPHomePage') >= 0) as IWriteSite;
+    const before = rawLines.slice(0, home.lineNo).join('\n');
+    expect(before.lastIndexOf('if ($SetEmptyWelcomePage) {')).toBeGreaterThan(before.lastIndexOf('# S14 (optional)'));
+    expect(seedText).toContain('PreviousHomePage = $previousHome');
+    expect(home.raw).toContain("-RootFolderRelativeUrl 'SitePages/Seed-EmptyWelcome.aspx'");
+  });
+
+  it('sets the seed marker and refuses an existing site without it', () => {
+    expect(seedText).toContain("$SeedMarker = 'Classic to HTML Pages seed site - safe to delete'");
+    expect(seedText).toMatch(/Set-PnPWeb -Description \$SeedMarker -Connection \$siteConn/);
+    expect(seedText).toMatch(/throw "Refused: \$SiteUrl does not carry the seed marker/);
+    expect(seedText).toMatch(/\[switch\]\$ExistingSeedSite/);
+    expect(seedText).toContain('Test-PriorManifest -Path $PriorManifestPath');
+  });
+
+  it('skips existing items in -ExistingSeedSite mode instead of overwriting them', () => {
+    expect(seedText).toMatch(/function Test-AlreadyPresent/);
+    expect(seedText).toMatch(/if \(-not \$ExistingSeedSite -or \$null -eq \$Connection\) \{\s*\n\s*return \$false/);
+    const fileWrites = writes.filter((w) => /Add-PnPFile|Add-PnPWikiPage|New-PnPList|New-PnPWeb|Add-PnPPublishingPage|Add-PnPNavigationNode/.test(w.raw));
+    const unchecked = fileWrites.filter((w) => {
+      const before = rawLines.slice(Math.max(0, w.guardLine as number - 3), w.lineNo).join('\n');
+      return !/Test-AlreadyPresent/.test(before);
+    }).map((w) => `${w.lineNo}: ${w.raw.trim()}`);
+    expect(unchecked).toEqual([]);
+  });
+
+  it('writes a version 2 seed manifest with run id, object types and unique ids, even after a failure', () => {
+    expect(seedText).toContain("$ManifestSchema = 'classic-to-html-pages/seed-manifest'");
+    expect(seedText).toContain('manifestVersion = 2');
+    expect(seedText).toContain('seedRunId = $SeedRunId');
+    expect(seedText).toContain('siteCreatedBySeed = $true');
+    ['ObjectType', 'ServerRelativeUrl', 'UniqueId', 'SeedRunId', 'NavigationNodeId', 'ListId', 'WebId'].forEach((k) => expect(seedText).toContain(`${k} = `));
+    const finallyAt = seedText.indexOf('\nfinally {');
+    expect(finallyAt).toBeGreaterThan(0);
+    expect(seedText.indexOf("Write local JSON seed manifest")).toBeGreaterThan(finallyAt);
+  });
+
   it('records which cmdlets were verified', () => {
     expect(seedText).toContain('CMDLET VERIFICATION');
     expect(seedText).toContain('https://raw.githubusercontent.com/pnp/powershell/dev/documentation/');
@@ -208,7 +184,7 @@ describe('no hard-coded tenant host', () => {
   const allowed = (token: string): boolean =>
     token.indexOf('$') >= 0 || token.indexOf('<') >= 0 || token.indexOf('{{') >= 0 || /^(contoso|contoso-admin)$/i.test(token);
 
-  const files: string[] = [seedPath, prereqPath, liveRunPath].concat(
+  const files: string[] = [seedPath, prereqPath, liveRunPath, path.join(root, 'scripts/RESET-SEED-SITE.ps1'), path.join(root, 'scripts/SCAN-ACCOUNT-ACCESS.ps1')].concat(
     fs.readdirSync(seedContentDir).map((f) => path.join(seedContentDir, f))
   );
 
@@ -277,7 +253,55 @@ describe('LIVE-RUN-COMMANDS.txt', () => {
     expect(step).toContain('This endpoint may not exist; an error is a valid result - report the error text.');
   });
 
-  it('includes the seed expectations table S1-S9', () => {
-    ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9'].forEach((s) => expect(liveRunText).toContain(`| ${s} |`));
+  it('is titled for Round 1 and Round 2 and has steps L-10 to L-17', () => {
+    expect(liveRunText.split(/\r?\n/)[0]).toBe('CLASSIC TO HTML PAGES - LIVE RUN COMMANDS (Round 1 and Round 2)');
+    for (let i = 10; i <= 17; i++) {
+      expect(headings.some((h) => h.indexOf(`L-${i} `) === 0)).toBe(true);
+    }
+  });
+
+  it('pulls main into C:\\Projects\\SPClassicToHTML and creates and pushes both contracts tags', () => {
+    expect(liveRunText).toContain("Set-Location 'C:\\Projects\\SPClassicToHTML'");
+    expect(liveRunText).toContain('git pull --ff-only origin main');
+    expect(liveRunText).toContain('git tag -a contracts-v1 34575cf852709c6388fb263a1052745e14fc9a6b -m "Contracts v1 (Round 1)"');
+    expect(liveRunText).toContain('git tag -a contracts-v2 65c9215435c8350b4d16b284cefa21006d5e346c -m "Contracts v2 (Round 2)"');
+    expect(liveRunText).toContain("foreach ($tag in @('contracts-v1', 'contracts-v2'))");
+    expect(liveRunText).toContain('git push origin "refs/tags/$tag"');
+    const step = liveRunText.slice(liveRunText.indexOf('# 0d'), liveRunText.indexOf('# 0e'));
+    expect(step).toContain('WRITE to GitHub');
+  });
+
+  it('uses only the agreed placeholders and the local variables file', () => {
+    ['{{TEST_SITE_URL}}', '{{SEED_SITE_URL}}', '{{TENANT_ADMIN_URL}}', '{{ENTRA_APP_CLIENT_ID}}', '{{SCAN_ACCOUNT_UPN}}']
+      .forEach((p) => expect(liveRunText).toContain(p));
+    const placeholders = liveRunText.match(/\{\{[A-Z_]+\}\}/g) || [];
+    const unknown = placeholders.filter((p) => ['{{TEST_SITE_URL}}', '{{SEED_SITE_URL}}', '{{TENANT_ADMIN_URL}}', '{{ENTRA_APP_CLIENT_ID}}', '{{SCAN_ACCOUNT_UPN}}'].indexOf(p) < 0);
+    expect(unknown).toEqual([]);
+    expect(liveRunText).toContain('. C:\\Projects\\c2h-local-vars.ps1');
+  });
+
+  it('runs the Round 2 scripts with -WhatIf before the real run', () => {
+    [['L-12', 'SEED-TEST-SITE.ps1'], ['L-16', 'SCAN-ACCOUNT-ACCESS.ps1'], ['L-17', 'RESET-SEED-SITE.ps1']].forEach(([step, script]) => {
+      const start = liveRunText.indexOf(`\n${step} `);
+      const next = liveRunText.indexOf('\nL-', start + 4);
+      const section = liveRunText.slice(start, next < 0 ? undefined : next);
+      const calls = section.split(/\r?\n/).filter((l) => l.indexOf(script) >= 0 && /^&/.test(l));
+      expect(calls.length).toBeGreaterThanOrEqual(2);
+      expect(calls[0]).toMatch(/-WhatIf$/);
+    });
+  });
+
+  it('covers the Round 2 probes and recipes (L-10, L-11, L-14)', () => {
+    ['/_html', '/_html/llms.txt', '/_html/help.json', 'LIVE-RESULTS-R1.md'].forEach((s) => expect(liveRunText).toContain(s));
+    const l11 = liveRunText.slice(liveRunText.indexOf('\nL-11 '), liveRunText.indexOf('\nL-12 '));
+    expect(l11).toContain("getbytitle('Site Pages')");
+    expect(l11).toContain('CustomScriptSafeDomains');
+    expect(l11).toContain('an error is a valid result');
+    const l14 = liveRunText.slice(liveRunText.indexOf('\nL-14 '), liveRunText.indexOf('\nL-15 '));
+    ['Compare-Object $before $after', 'Get-PnPRecycleBinItem', 'Get-PnPPage', '_UIVersionString', 'W7', 'rollback manifest'].forEach((s) => expect(l14).toContain(s));
+  });
+
+  it('includes the seed expectations table S1-S15', () => {
+    ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15'].forEach((s) => expect(liveRunText).toContain(`| ${s} |`));
   });
 });

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WebPart xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/WebPart/v2">
+  <Title>Seed XML web part</Title>
+  <FrameType>Default</FrameType>
+  <Assembly>Microsoft.SharePoint, Version=16.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c</Assembly>
+  <TypeName>Microsoft.SharePoint.WebPartPages.XmlWebPart</TypeName>
+  <XMLLink xmlns="http://schemas.microsoft.com/WebPart/v2/Xml" />
+  <XML xmlns="http://schemas.microsoft.com/WebPart/v2/Xml"><![CDATA[<items><item>Seed item one</item><item>Seed item two</item></items>]]></XML>
+  <XSLLink xmlns="http://schemas.microsoft.com/WebPart/v2/Xml" />
+  <XSL xmlns="http://schemas.microsoft.com/WebPart/v2/Xml"><![CDATA[<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><ul><xsl:for-each select="items/item"><li><xsl:value-of select="."/></li></xsl:for-each></ul></xsl:template></xsl:stylesheet>]]></XSL>
+  <PartStorage xmlns="http://schemas.microsoft.com/WebPart/v2/Xml" />
+</WebPart>
