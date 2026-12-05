@@ -42,3 +42,10 @@ Each round is capped at six committed items. Everything here is design notes onl
 - **B-29** `SEED-TEST-SITE.ps1 -ExistingSeedSite` rewrites S1 content and always sets custom script back to "deny"; record the prior state or fix the wording in L-12.
 - **B-30** `RESET-SEED-SITE.ps1` should reject `..` segments and compare `modifiedAt` as well as the version label (the UniqueId check already protects).
 - **B-31** If SharePoint's page CSP blocks axe in the `srcdoc` sandbox (F-13a, L-15), move the audit document to a Blob URL or a packaged asset, keeping `sandbox="allow-scripts"` without same-origin.
+
+## Round 3 (from the WS-T read-through; not committed items)
+- **B-32** Convert: changing the allow-list, wave size or publish setting after planning starts a fresh, empty run (`loadConvert` caches by grant plus settings). Warn before the change, or keep the plan.
+- **B-33** Convert: the "manifest downloaded" flag is component state in `ConvertTab` and is lost on a tab switch, so the manifest gate can ask again. Keep it with the run.
+- **B-34** Costing: `htmlPageReviewHours.low` is never used because low-risk HTML pages create no work item. Use it or remove it.
+- **B-35** Rate card: the property pane only selects `default-aud`; calibrated rates need a code change and redeploy. Add an editable or importable rate card (keep commercial rates out of the repository).
+- **B-36** Accessibility "watch" items from ACCESSIBILITY-CHECKLIST.md: toggle shows On while the typed confirmation is pending; no announcement when the Convert tab appears; Toolkit headings skip from h3 to h5; disabled-button hints not linked with `aria-describedby`; repeated button names per row ("Show checks", "Generate…"); `role="status"` regions inserted with their text; scrollable table wrappers not keyboard-focusable; no reduced-motion handling in our styles.
