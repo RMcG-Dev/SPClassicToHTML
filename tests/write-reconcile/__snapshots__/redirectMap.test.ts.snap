@@ -1,0 +1,16 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`redirect map CSV writes entries and inbound links as RFC 4180 CSV (snapshot): entries 1`] = `
+"﻿old_url,new_url,page_id,run_id,wave_id,created_at
+https://contoso.sharepoint.com/sites/intranet/SitePages/Team News.aspx,https://contoso.sharepoint.com/sites/intranet/SitePages/Team News-modern.aspx,cp-news,run-1,wave-1,2026-12-01T10:00:01Z
+https://contoso.sharepoint.com/sites/intranet/blog/Lists/Posts/Post.aspx?ID=3,https://contoso.sharepoint.com/sites/intranet/blog/SitePages/Welcome-post-modern.aspx,cp-blog-3,run-1,wave-1,2026-12-01T10:05:00Z
+"
+`;
+
+exports[`redirect map CSV writes entries and inbound links as RFC 4180 CSV (snapshot): inbound 1`] = `
+"﻿from_page_url,from_page_id,links_to,replace_with
+https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx,cp-home,https://CONTOSO.sharepoint.com/sites/intranet/SitePages/Team%20News.aspx#latest,https://contoso.sharepoint.com/sites/intranet/SitePages/Team News-modern.aspx
+https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx,cp-home,https://contoso.sharepoint.com/sites/intranet/blog/Lists/Posts/Post.aspx?ID=3&Source=home,https://contoso.sharepoint.com/sites/intranet/blog/SitePages/Welcome-post-modern.aspx
+https://contoso.sharepoint.com/sites/intranet/SitePages/Policies.aspx,cp-policies,https://contoso.sharepoint.com/sites/intranet/SitePages/Team%20News.aspx,https://contoso.sharepoint.com/sites/intranet/SitePages/Team News-modern.aspx
+"
+`;

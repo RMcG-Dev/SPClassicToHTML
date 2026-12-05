@@ -1,0 +1,97 @@
+[
+  {
+    "kind": "classic-page",
+    "id": "cp-home",
+    "location": {
+      "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx",
+      "serverRelativeUrl": "/sites/intranet/SitePages/Home.aspx"
+    },
+    "pageType": "WikiPage",
+    "title": "Home",
+    "webParts": [],
+    "textLength": 400,
+    "scriptFindingIds": [],
+    "outboundLinks": [
+      "https://CONTOSO.sharepoint.com/sites/intranet/SitePages/Team%20News.aspx#latest",
+      "https://contoso.sharepoint.com/sites/intranet/SitePages/Policies.aspx",
+      "https://contoso.sharepoint.com/sites/intranet/blog/Lists/Posts/Post.aspx?ID=3&Source=home",
+      "https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx"
+    ],
+    "notes": []
+  },
+  {
+    "kind": "classic-page",
+    "id": "cp-news",
+    "location": {
+      "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Team News.aspx",
+      "serverRelativeUrl": "/sites/intranet/SitePages/Team News.aspx"
+    },
+    "pageType": "WikiPage",
+    "title": "Team News",
+    "webParts": [],
+    "textLength": 150,
+    "scriptFindingIds": [],
+    "outboundLinks": [
+      "https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx#top",
+      "https://contoso.sharepoint.com/sites/intranet/SitePages/team%20news.aspx"
+    ],
+    "notes": []
+  },
+  {
+    "kind": "classic-page",
+    "id": "cp-policies",
+    "location": {
+      "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/Policies.aspx",
+      "serverRelativeUrl": "/sites/intranet/SitePages/Policies.aspx"
+    },
+    "pageType": "WikiPage",
+    "title": "Policies",
+    "webParts": [],
+    "textLength": 900,
+    "scriptFindingIds": [],
+    "outboundLinks": [
+      "https://contoso.sharepoint.com/sites/intranet/SitePages/Team%20News.aspx",
+      "https://contoso.sharepoint.com/sites/intranet/SitePages/Team%20News.aspx?Source=x",
+      "https://contoso.sharepoint.com/sites/intranet/blog/Lists/Posts/Post.aspx?ID=4"
+    ],
+    "notes": []
+  },
+  {
+    "kind": "classic-page",
+    "id": "cp-blog-3",
+    "location": {
+      "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "webUrl": "https://contoso.sharepoint.com/sites/intranet/blog",
+      "pageUrl": "https://contoso.sharepoint.com/sites/intranet/blog/Lists/Posts/Post.aspx?ID=3",
+      "serverRelativeUrl": "/sites/intranet/blog/Lists/Posts/Post.aspx"
+    },
+    "pageType": "BlogPage",
+    "title": "Welcome post",
+    "webParts": [],
+    "textLength": 300,
+    "scriptFindingIds": [],
+    "outboundLinks": [
+      "https://contoso.sharepoint.com/sites/intranet/SitePages/Policies.aspx"
+    ],
+    "notes": []
+  },
+  {
+    "kind": "classic-page",
+    "id": "cp-no-links",
+    "location": {
+      "siteUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "webUrl": "https://contoso.sharepoint.com/sites/intranet",
+      "pageUrl": "https://contoso.sharepoint.com/sites/intranet/SitePages/About.aspx"
+    },
+    "pageType": "WebPartPage",
+    "webParts": [],
+    "scriptFindingIds": [],
+    "notes": []
+  }
+]

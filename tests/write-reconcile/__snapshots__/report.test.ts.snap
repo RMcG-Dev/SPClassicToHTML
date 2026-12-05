@@ -1,0 +1,88 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`writeReconciliationReport opens with the keep in-tenant label and a coverage statement, then pages, checks and redirects 1`] = `
+"<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data:; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversion wave reconciliation report</title>
+<style>
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:#1b1b1b;background:#fff;margin:0;line-height:1.5}
+header,main{max-width:1200px;margin:0 auto;padding:0 1rem}
+h1,h2,h3{color:#0b3a6e;line-height:1.25}
+h2{border-bottom:2px solid #0b3a6e;padding-bottom:.25rem;margin-top:2rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem;font-size:.9rem}
+th,td{border:1px solid #6b6b6b;padding:.25rem .4rem;text-align:left;vertical-align:top}
+thead th{background:#e8eef6}
+caption{text-align:left;font-weight:600;padding:.25rem 0}
+.num{text-align:right}
+.url{overflow-wrap:anywhere;word-break:break-word;font-family:Consolas,"Courier New",monospace;font-size:.85em}
+.notice{border:2px solid #0b3a6e;background:#eef3fa;padding:.5rem 1rem;margin:1rem 0}
+.outcome-fail{color:#a4262c;font-weight:600}
+.outcome-note{color:#8a4b00;font-weight:600}
+.outcome-pass{color:#107c10;font-weight:600}
+@media (forced-colors:active){.notice,th,td{border-color:CanvasText}thead th{background:Canvas}}
+@media print{thead{display:table-header-group}tr{break-inside:avoid}.notice{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+<h1>Conversion wave reconciliation report</h1>
+<p class="notice" role="note"><strong>Keep in-tenant: this report lists page addresses from your SharePoint tenant. Share it only inside your organisation.</strong></p>
+</header>
+<main>
+<h2>What this report covers</h2>
+<p>Wave 1 of conversion run run-1 had 5 pages: 1 created, 1 skipped, 1 refused, 1 failed, 0 cancelled and 1 not started.</p>
+<p>Reconciliation of created pages: 0 passed, 1 passed with notes, 0 failed and 0 not checked.</p>
+<p>5 page(s): 1 created, 1 skipped, 1 refused, 1 failed, 0 cancelled, 1 not started. Reconciliation: 0 passed, 1 passed with notes, 0 failed, 0 not checked.</p>
+<p>Reconciliation compares the new page with the plan and the original page finding. It checks at most 50 links per page, does not check links outside the allow-list or outside this tenant, and does not compare the visual layout.</p>
+<p>New pages are side-by-side copies; the original pages were not changed.</p>
+<h2>Pages in this wave</h2>
+<table>
+<caption>Each page in the wave, its conversion status and its reconciliation status</caption>
+<thead><tr><th scope="col">Original page</th><th scope="col">New page</th><th scope="col">Conversion status</th><th scope="col">Reconciliation</th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Team News.aspx</span></th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Team News-modern.aspx</span></td><td>Created</td><td class="outcome-note"><a href="#page-0">Pass with notes</a></td><td><ul><li>Weather needs a person.</li></ul></td></tr>
+<tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/intranet/blog/Lists/Posts/Post.aspx?ID=3</span></th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/blog/SitePages/Welcome-post-modern.aspx</span></td><td>Skipped: already converted</td><td></td><td></td></tr>
+<tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Policies.aspx</span></th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Policies-modern.aspx</span></td><td>Refused</td><td></td><td><ul><li>Refusal reason: target-exists</li></ul></td></tr>
+<tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Home.aspx</span></th><td></td><td>Failed</td><td></td><td><ul><li>Simulated server error (500).</li></ul></td></tr>
+<tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/About.aspx</span></th><td></td><td>Not started</td><td></td><td></td></tr>
+</tbody>
+</table>
+<h2>Reconciliation checks</h2>
+<h3 id="page-0">https://contoso.sharepoint.com/sites/intranet/SitePages/Team News.aspx</h3>
+<p>Reconciliation: <span class="outcome-note">Pass with notes</span>. New page: <span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Team News-modern.aspx</span></p>
+<table>
+<caption>Checks for https://contoso.sharepoint.com/sites/intranet/SitePages/Team News.aspx</caption>
+<thead><tr><th scope="col">Check</th><th scope="col">Outcome</th><th scope="col">Expected</th><th scope="col">Found</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><th scope="row">New page exists <span class="url">(REC-EXISTS)</span></th><td class="outcome-pass">Pass</td><td>exists</td><td>exists</td><td>The new page exists.</td></tr>
+<tr><th scope="row">Web parts <span class="url">(REC-WEBPARTS)</span></th><td class="outcome-pass">Pass</td><td>2</td><td>2</td><td>Every mapped web part is present on the new page.</td></tr>
+<tr><th scope="row">Items needing a person <span class="url">(REC-UNMAPPED)</span></th><td class="outcome-note">Note</td><td>1</td><td>1</td><td>1 item(s) had no automatic mapping and need a person; they are listed in the &quot;Conversion notes&quot; section of the new page.</td></tr>
+<tr><th scope="row">Links <span class="url">(REC-LINKS)</span></th><td class="outcome-note">Note</td><td>5</td><td>3 checked, 3 resolve, 0 broken, 1 not checked</td><td>Every checked link resolves. 1 link(s) were not checked (outside the allow-list, outside this tenant, not a file, over the limit of 50 or not readable).</td></tr>
+<tr><th scope="row">Images <span class="url">(REC-IMAGES)</span></th><td class="outcome-pass">Pass</td><td>1</td><td>1 found, 0 missing, 0 not checked</td><td>Every image file was found.</td></tr>
+<tr><th scope="row">Text length <span class="url">(REC-TEXT)</span></th><td class="outcome-pass">Pass</td><td>150</td><td>155</td><td>The new page has about the same amount of text as the original (within 20%).</td></tr>
+<tr><th scope="row">Headings <span class="url">(REC-HEADINGS)</span></th><td class="outcome-pass">Pass</td><td>2</td><td>2</td><td>The new page has the planned number of headings (levels 2 to 4).</td></tr>
+<tr><th scope="row">Title and metadata <span class="url">(REC-METADATA)</span></th><td class="outcome-note">Note</td><td>Team News</td><td>Team News</td><td>The title was carried over. The original author and created date are not preserved in Round 2 (decision D-033); the &quot;converted from&quot; note on the page records the original address.</td></tr>
+<tr><th scope="row">&quot;Converted from&quot; note <span class="url">(REC-NOTE)</span></th><td class="outcome-pass">Pass</td><td>https://contoso.sharepoint.com/sites/intranet/SitePages/Team News.aspx</td><td>present</td><td>The &quot;converted from&quot; note is present and names the original page address.</td></tr>
+</tbody>
+</table>
+<h2>Redirect map for this wave</h2>
+<table>
+<caption>Old page address and the new page address</caption>
+<thead><tr><th scope="col">Old address</th><th scope="col">New address</th><th scope="col">Created</th></tr></thead>
+<tbody>
+<tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Team News.aspx</span></th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/SitePages/Team News-modern.aspx</span></td><td>2026-12-01T10:00:01Z</td></tr>
+<tr><th scope="row"><span class="url">https://contoso.sharepoint.com/sites/intranet/blog/Lists/Posts/Post.aspx?ID=3</span></th><td><span class="url">https://contoso.sharepoint.com/sites/intranet/blog/SitePages/Welcome-post-modern.aspx</span></td><td>2026-12-01T10:05:00Z</td></tr>
+</tbody>
+</table>
+<p>No automatic redirects are created; update these links or add redirects yourself.</p>
+<p>Generated from run run-1, wave wave-1.</p>
+</main>
+</body>
+</html>
+"
+`;
