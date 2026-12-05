@@ -1,6 +1,6 @@
 # BACKLOG
 
-Round 1 is capped at six committed items (R1-1 to R1-6). Everything here is design notes only: no code in Round 1.
+Each round is capped at six committed items. Everything here is design notes only. Round 2 built B-01 to B-04, B-06, B-10 and B-11 (see BUILD-PLAN.md); the notes below are kept for history and the new items are at the end.
 
 ## Round 2 - CONVERT
 - **B-01 Live conversion, side by side.** Create the modern page next to the original (`<name>-modern.aspx` or a configurable folder); never overwrite or delete the original. Needs the first write scopes: add a separate `IWritableSharePointProvider` interface and a separate, explicitly enabled "Convert" permission set, so the Round 1 read-only guarantee stays testable.
@@ -21,3 +21,16 @@ Round 1 is capped at six committed items (R1-1 to R1-6). Everything here is desi
 - **B-08 Node CLI / Azure Function host** for the engine (A2 already allows it) with app-only Sites.Read.All for complete tenant coverage.
 - **B-09 Purview audit usage** (`ClassicPageViewed`) to prioritise pages by usage (needs audit permissions; out of SPFx scope).
 - **B-14 JS Link, user custom actions and custom master pages** as additional script carriers (contracts already include the carrier names; scanners in Round 1 detect custom master pages and inline page scripts only).
+
+## Deferred from Round 2 (design notes only)
+- **B-15 Site-level conversion** (publishing site to communication site): create a new communication site, map page layouts per site, move navigation. Needs site creation rights and a separate approval flow; not side by side.
+- **B-16 Automatic redirects.** Round 2 produces a redirect map and an inbound-link list only. A later round could replace the classic page body with a link to the new page, or use a redirect page, which modifies originals and needs its own decision.
+- **B-17 Node CLI or Azure Function runner for very large tenants** (also B-08), with app-only permissions and a separate consent.
+- **B-18 XLSX export** (also B-13).
+- **B-19 Checkpoint export and import across browsers** for scans and conversion runs (sessionStorage today, D-024).
+- **B-20 ListView Command Set "Check HTML page"** on the Site Pages library, reusing the WS-N engine (stretch item of WS-O, not built).
+- **B-21 Preserve author and dates (opt-in).** ValidateUpdateListItem with bNewDocumentUpdate after publish, then re-read and report per page (F-08). Needs a live probe of permissions and behaviour.
+- **B-22 Manifest copy in the target site** (W6 optional, OFF by default): one JSON file in Site Assets per wave, recorded in the manifest itself.
+- **B-23 Embed, Hero, Highlighted content, Events and News mappings** once property schemas are confirmed (F-07, D-034).
+- **B-24 Theme capture for other sites** without POST reads (D-038), for example by hosting the web part on each target site or a documented GET if Microsoft adds one.
+

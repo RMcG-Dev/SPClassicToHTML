@@ -1,6 +1,7 @@
 const spfxProfile = require('@microsoft/eslint-config-spfx/lib/flat-profiles/react');
 
 module.exports = [
+  { ignores: ['src/ui/toolkit/axe/axeSource.generated.ts'] },
   ...spfxProfile,
   {
     files: ['src/**/*.ts', 'src/**/*.tsx'],

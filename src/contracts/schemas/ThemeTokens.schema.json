@@ -1,0 +1,277 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IThemeTokens",
+  "definitions": {
+    "IThemeTokens": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "site-theme",
+            "partial",
+            "fallback"
+          ],
+          "description": "'site-theme' when every value came from the site; 'partial' when some fell back; 'fallback' when none did."
+        },
+        "siteUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "capturedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "isInverted": {
+          "type": "boolean"
+        },
+        "palette": {
+          "type": "object",
+          "properties": {
+            "themePrimary": {
+              "type": "string"
+            },
+            "themeLighterAlt": {
+              "type": "string"
+            },
+            "themeLighter": {
+              "type": "string"
+            },
+            "themeLight": {
+              "type": "string"
+            },
+            "themeTertiary": {
+              "type": "string"
+            },
+            "themeSecondary": {
+              "type": "string"
+            },
+            "themeDarkAlt": {
+              "type": "string"
+            },
+            "themeDark": {
+              "type": "string"
+            },
+            "themeDarker": {
+              "type": "string"
+            },
+            "neutralLighterAlt": {
+              "type": "string"
+            },
+            "neutralLighter": {
+              "type": "string"
+            },
+            "neutralLight": {
+              "type": "string"
+            },
+            "neutralQuaternaryAlt": {
+              "type": "string"
+            },
+            "neutralQuaternary": {
+              "type": "string"
+            },
+            "neutralTertiaryAlt": {
+              "type": "string"
+            },
+            "neutralTertiary": {
+              "type": "string"
+            },
+            "neutralSecondary": {
+              "type": "string"
+            },
+            "neutralPrimaryAlt": {
+              "type": "string"
+            },
+            "neutralPrimary": {
+              "type": "string"
+            },
+            "neutralDark": {
+              "type": "string"
+            },
+            "black": {
+              "type": "string"
+            },
+            "white": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "themePrimary",
+            "themeLighterAlt",
+            "themeLighter",
+            "themeLight",
+            "themeTertiary",
+            "themeSecondary",
+            "themeDarkAlt",
+            "themeDark",
+            "themeDarker",
+            "neutralLighterAlt",
+            "neutralLighter",
+            "neutralLight",
+            "neutralQuaternaryAlt",
+            "neutralQuaternary",
+            "neutralTertiaryAlt",
+            "neutralTertiary",
+            "neutralSecondary",
+            "neutralPrimaryAlt",
+            "neutralPrimary",
+            "neutralDark",
+            "black",
+            "white"
+          ],
+          "additionalProperties": false,
+          "description": "Validated colours (#rrggbb)."
+        },
+        "semantic": {
+          "type": "object",
+          "properties": {
+            "bodyBackground": {
+              "type": "string"
+            },
+            "bodyText": {
+              "type": "string"
+            },
+            "bodySubtext": {
+              "type": "string"
+            },
+            "bodyDivider": {
+              "type": "string"
+            },
+            "link": {
+              "type": "string"
+            },
+            "linkHovered": {
+              "type": "string"
+            },
+            "primaryButtonBackground": {
+              "type": "string"
+            },
+            "primaryButtonText": {
+              "type": "string"
+            },
+            "cardBackground": {
+              "type": "string"
+            },
+            "focusBorder": {
+              "type": "string"
+            },
+            "errorText": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "bodyBackground",
+            "bodyText",
+            "bodySubtext",
+            "bodyDivider",
+            "link",
+            "linkHovered",
+            "primaryButtonBackground",
+            "primaryButtonText",
+            "cardBackground",
+            "focusBorder",
+            "errorText"
+          ],
+          "additionalProperties": false
+        },
+        "fonts": {
+          "type": "object",
+          "properties": {
+            "body": {
+              "type": "string"
+            },
+            "heading": {
+              "type": "string"
+            },
+            "monospace": {
+              "type": "string"
+            },
+            "sizes": {
+              "type": "object",
+              "properties": {
+                "small": {
+                  "type": "string"
+                },
+                "medium": {
+                  "type": "string"
+                },
+                "large": {
+                  "type": "string"
+                },
+                "xLarge": {
+                  "type": "string"
+                },
+                "xxLarge": {
+                  "type": "string"
+                },
+                "superLarge": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "small",
+                "medium",
+                "large",
+                "xLarge",
+                "xxLarge",
+                "superLarge"
+              ],
+              "additionalProperties": false,
+              "description": "CSS sizes, for example '14px'."
+            }
+          },
+          "required": [
+            "body",
+            "heading",
+            "monospace",
+            "sizes"
+          ],
+          "additionalProperties": false
+        },
+        "unavailable": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          },
+          "description": "Values that were unavailable and fell back, in plain language."
+        }
+      },
+      "required": [
+        "source",
+        "capturedAt",
+        "isInverted",
+        "palette",
+        "semantic",
+        "fonts",
+        "unavailable"
+      ],
+      "additionalProperties": false
+    },
+    "AbsoluteUrl": {
+      "type": "string",
+      "description": "Absolute URL string (https://...)."
+    },
+    "IsoDateTime": {
+      "type": "string",
+      "description": "ISO 8601 date-time string, for example 2026-12-04T23:12:26Z."
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/ThemeTokens.schema.json"
+}

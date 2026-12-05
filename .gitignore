@@ -46,3 +46,6 @@ config/local.json
 # Scan outputs may contain personal data (A10): never commit
 scan-output/
 *.scan.json
+
+# Generated from node_modules/axe-core before build/test (D-039)
+src/ui/toolkit/axe/axeSource.generated.ts

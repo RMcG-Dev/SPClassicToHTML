@@ -1,0 +1,141 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IRedirectMap",
+  "definitions": {
+    "IRedirectMap": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "classic-to-html-pages/redirect-map"
+        },
+        "contractsVersion": {
+          "type": "string"
+        },
+        "runId": {
+          "type": "string"
+        },
+        "generatedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IRedirectMapEntry"
+          }
+        },
+        "inboundLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IInboundLinkToUpdate"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        }
+      },
+      "required": [
+        "schema",
+        "contractsVersion",
+        "runId",
+        "generatedAt",
+        "entries",
+        "inboundLinks",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "IsoDateTime": {
+      "type": "string",
+      "description": "ISO 8601 date-time string, for example 2026-12-04T23:12:26Z."
+    },
+    "IRedirectMapEntry": {
+      "type": "object",
+      "properties": {
+        "oldUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "newUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "pageFindingId": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "runId": {
+          "type": "string"
+        },
+        "waveId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        }
+      },
+      "required": [
+        "oldUrl",
+        "newUrl",
+        "pageFindingId",
+        "runId",
+        "waveId",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "AbsoluteUrl": {
+      "type": "string",
+      "description": "Absolute URL string (https://...)."
+    },
+    "FindingId": {
+      "type": "string",
+      "description": "Stable identifier for a finding, derived deterministically from its location (see makeFindingId)."
+    },
+    "IInboundLinkToUpdate": {
+      "type": "object",
+      "properties": {
+        "fromPageUrl": {
+          "$ref": "#/definitions/AbsoluteUrl",
+          "description": "Scanned page that links to a converted page."
+        },
+        "fromPageFindingId": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "linksTo": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "replaceWith": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        }
+      },
+      "required": [
+        "fromPageUrl",
+        "fromPageFindingId",
+        "linksTo",
+        "replaceWith"
+      ],
+      "additionalProperties": false
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/RedirectMap.schema.json"
+}

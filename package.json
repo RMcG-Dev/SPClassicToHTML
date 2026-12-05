@@ -6,7 +6,7 @@
     "node": ">=22.14.0 <23.0.0 || >=24.0.0 <25.0.0 || >=26.0.0 <27.0.0"
   },
   "scripts": {
-    "build": "heft test --clean --production && heft package-solution --production",
+    "build": "heft test --clean --production && heft package-solution --production && node scripts/dev/check-bundle-boundary.js",
     "clean": "heft clean",
     "start": "heft start --clean",
     "eject-webpack": "heft eject-webpack",
@@ -16,7 +16,12 @@
     "test": "jest",
     "verify": "npm run lint && npm test && npm run build",
     "schemas": "node scripts/dev/generate-schemas.js",
-    "demo-tenant": "node scripts/dev/build-demo-tenant.js"
+    "demo-tenant": "node scripts/dev/build-demo-tenant.js",
+    "prebuild": "node scripts/dev/generate-axe-source.js",
+    "prestart": "node scripts/dev/generate-axe-source.js",
+    "pretest": "node scripts/dev/generate-axe-source.js",
+    "prelint": "node scripts/dev/generate-axe-source.js",
+    "axe-source": "node scripts/dev/generate-axe-source.js"
   },
   "dependencies": {
     "@fluentui/react": "^8.106.4",
@@ -27,6 +32,7 @@
     "@microsoft/sp-office-ui-fabric-core": "1.24.2",
     "@microsoft/sp-property-pane": "1.24.2",
     "@microsoft/sp-webpart-base": "1.24.2",
+    "axe-core": "4.14.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "tslib": "2.3.1"
@@ -63,5 +69,5 @@
   "resolutions": {
     "@types/react": "18.2.79"
   },
-  "description": "Classic to HTML Pages: assess classic SharePoint content and HTML pages (Round 1, read-only)."
+  "description": "Classic to HTML Pages: assess classic SharePoint content (read-only), convert pages side by side and the HTML page toolkit (Round 2)."
 }

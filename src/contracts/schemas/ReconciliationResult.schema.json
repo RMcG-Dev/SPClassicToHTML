@@ -1,0 +1,144 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IReconciliationResult",
+  "definitions": {
+    "IReconciliationResult": {
+      "type": "object",
+      "properties": {
+        "pageFindingId": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "sourceUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "targetUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "status": {
+          "$ref": "#/definitions/ReconciliationStatus"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReconciliationCheck"
+          }
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "titleCarried": {
+              "type": "boolean"
+            },
+            "authorPreserved": {
+              "type": "boolean"
+            },
+            "createdPreserved": {
+              "type": "boolean"
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/IReason"
+              }
+            }
+          },
+          "required": [
+            "titleCarried",
+            "authorPreserved",
+            "createdPreserved",
+            "notes"
+          ],
+          "additionalProperties": false,
+          "description": "Metadata carried (F-08: author and dates are not preserved in Round 2)."
+        }
+      },
+      "required": [
+        "pageFindingId",
+        "sourceUrl",
+        "targetUrl",
+        "status",
+        "checks",
+        "metadata"
+      ],
+      "additionalProperties": false
+    },
+    "FindingId": {
+      "type": "string",
+      "description": "Stable identifier for a finding, derived deterministically from its location (see makeFindingId)."
+    },
+    "AbsoluteUrl": {
+      "type": "string",
+      "description": "Absolute URL string (https://...)."
+    },
+    "ReconciliationStatus": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "pass-with-notes",
+        "fail"
+      ]
+    },
+    "IReconciliationCheck": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable id, for example REC-WEBPARTS, REC-LINKS, REC-IMAGES, REC-TEXT, REC-HEADINGS, REC-METADATA, REC-NOTE."
+        },
+        "label": {
+          "type": "string"
+        },
+        "expected": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "found": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "note",
+            "fail"
+          ]
+        },
+        "reason": {
+          "$ref": "#/definitions/IReason"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "outcome",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/ReconciliationResult.schema.json"
+}

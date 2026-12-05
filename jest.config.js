@@ -5,6 +5,7 @@
  */
 module.exports = {
   testEnvironment: 'jsdom',
+  globalSetup: '<rootDir>/tests/support/globalSetup.js',
   roots: ['<rootDir>/tests'],
   testMatch: ['**/*.test.ts', '**/*.test.tsx'],
   transform: {

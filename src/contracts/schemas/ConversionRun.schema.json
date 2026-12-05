@@ -1,0 +1,861 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IConversionRun",
+  "definitions": {
+    "IConversionRun": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "classic-to-html-pages/conversion-run"
+        },
+        "contractsVersion": {
+          "type": "string"
+        },
+        "runId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "assessmentRunId": {
+          "type": "string",
+          "description": "Assessment run the waves were planned from."
+        },
+        "settings": {
+          "$ref": "#/definitions/IConvertSettings"
+        },
+        "waves": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IConversionWave"
+          }
+        },
+        "status": {
+          "$ref": "#/definitions/ConversionRunStatus"
+        },
+        "label": {
+          "type": "string",
+          "const": "keep in-tenant",
+          "description": "Personal-data label (A10)."
+        }
+      },
+      "required": [
+        "schema",
+        "contractsVersion",
+        "runId",
+        "createdAt",
+        "assessmentRunId",
+        "settings",
+        "waves",
+        "status",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "IsoDateTime": {
+      "type": "string",
+      "description": "ISO 8601 date-time string, for example 2026-12-04T23:12:26Z."
+    },
+    "IConvertSettings": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "targetAllowList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AbsoluteUrl"
+          },
+          "description": "Per-run allow-list of target site collection URLs."
+        },
+        "waveSize": {
+          "type": "number",
+          "description": "Maximum pages in one wave (default 10, range 1 to 50)."
+        },
+        "publishPages": {
+          "type": "boolean",
+          "description": "Publish created pages (default false: drafts for review, D-036)."
+        },
+        "targetNameSuffix": {
+          "type": "string",
+          "const": "-modern",
+          "description": "Suffix added to the original page name (fixed '-modern' in Round 2)."
+        },
+        "storeManifestInSite": {
+          "type": "boolean",
+          "description": "Optional copy of the manifest stored in the target site (default false; disclosed in PERMISSIONS.md)."
+        }
+      },
+      "required": [
+        "enabled",
+        "targetAllowList",
+        "waveSize",
+        "publishPages",
+        "targetNameSuffix",
+        "storeManifestInSite"
+      ],
+      "additionalProperties": false,
+      "description": "Convert settings (W3, W5). Convert mode is OFF by default and never persisted in page properties."
+    },
+    "AbsoluteUrl": {
+      "type": "string",
+      "description": "Absolute URL string (https://...)."
+    },
+    "IConversionWave": {
+      "type": "object",
+      "properties": {
+        "waveId": {
+          "type": "string"
+        },
+        "runId": {
+          "type": "string"
+        },
+        "index": {
+          "type": "number",
+          "description": "1-based."
+        },
+        "siteUrl": {
+          "$ref": "#/definitions/AbsoluteUrl",
+          "description": "Source site collection."
+        },
+        "dispositions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Disposition"
+          },
+          "description": "Target web for the new pages (side by side: the source page's web)."
+        },
+        "pageFindingIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FindingId"
+          }
+        },
+        "maxPages": {
+          "type": "number"
+        },
+        "status": {
+          "$ref": "#/definitions/WaveStatus"
+        },
+        "diff": {
+          "$ref": "#/definitions/IDryRunDiff"
+        },
+        "approval": {
+          "type": "object",
+          "properties": {
+            "approvedAt": {
+              "$ref": "#/definitions/IsoDateTime"
+            },
+            "diffId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "approvedAt",
+            "diffId"
+          ],
+          "additionalProperties": false
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IWriteOperation"
+          }
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IPageConversionResult"
+          }
+        },
+        "startedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "finishedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "summary": {
+          "$ref": "#/definitions/IWaveSummary"
+        }
+      },
+      "required": [
+        "waveId",
+        "runId",
+        "index",
+        "siteUrl",
+        "dispositions",
+        "pageFindingIds",
+        "maxPages",
+        "status",
+        "operations",
+        "results"
+      ],
+      "additionalProperties": false
+    },
+    "Disposition": {
+      "type": "string",
+      "enum": [
+        "AutoConvert",
+        "AssistedConvert",
+        "RebuildSPFx",
+        "HtmlPageCandidate",
+        "Retire",
+        "ManualReview"
+      ],
+      "description": "Work-list disposition for an item (the key commercial output)."
+    },
+    "FindingId": {
+      "type": "string",
+      "description": "Stable identifier for a finding, derived deterministically from its location (see makeFindingId)."
+    },
+    "WaveStatus": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "diff-ready",
+        "approved",
+        "running",
+        "paused",
+        "completed",
+        "cancelled",
+        "failed"
+      ]
+    },
+    "IDryRunDiff": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "runId": {
+          "type": "string"
+        },
+        "waveId": {
+          "type": "string"
+        },
+        "generatedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IDryRunDiffEntry"
+          }
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "create": {
+              "type": "number"
+            },
+            "skip": {
+              "type": "number"
+            },
+            "refuse": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "create",
+            "skip",
+            "refuse"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "runId",
+        "waveId",
+        "generatedAt",
+        "entries",
+        "totals"
+      ],
+      "additionalProperties": false
+    },
+    "IDryRunDiffEntry": {
+      "type": "object",
+      "properties": {
+        "pageFindingId": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "sourceUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "sourceTitle": {
+          "type": "string"
+        },
+        "targetUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "targetFileName": {
+          "type": "string"
+        },
+        "action": {
+          "$ref": "#/definitions/DiffAction"
+        },
+        "refusal": {
+          "$ref": "#/definitions/WriteRefusalReason"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IDiffSectionSummary"
+          }
+        },
+        "mappedWebParts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "fidelity": {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "close",
+                  "partial",
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "source",
+              "target",
+              "fidelity"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "unmapped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/definitions/IReason"
+              }
+            },
+            "required": [
+              "source",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Items with no automatic mapping. Never silently dropped: also written into the page's conversion notes."
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        },
+        "contentHash": {
+          "type": "string",
+          "description": "stableHash of the content that would be written; approval binds to it."
+        }
+      },
+      "required": [
+        "pageFindingId",
+        "sourceUrl",
+        "targetUrl",
+        "targetFileName",
+        "action",
+        "sections",
+        "mappedWebParts",
+        "unmapped",
+        "notes",
+        "contentHash"
+      ],
+      "additionalProperties": false
+    },
+    "DiffAction": {
+      "type": "string",
+      "enum": [
+        "create",
+        "skip-exists",
+        "skip-already-converted",
+        "refuse"
+      ]
+    },
+    "WriteRefusalReason": {
+      "type": "string",
+      "enum": [
+        "convert-mode-off",
+        "invalid-grant",
+        "outside-allow-list",
+        "off-tenant",
+        "target-exists",
+        "name-changed-by-server",
+        "unsafe-content",
+        "html-files-disabled",
+        "not-approved",
+        "not-created-by-run",
+        "modified-since-creation",
+        "wave-limit",
+        "invalid-request"
+      ]
+    },
+    "IDiffSectionSummary": {
+      "type": "object",
+      "properties": {
+        "layout": {
+          "$ref": "#/definitions/ModernSectionLayout"
+        },
+        "columns": {
+          "type": "number"
+        },
+        "textControls": {
+          "type": "number"
+        },
+        "webParts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Friendly names of the web parts in this section, in order."
+        }
+      },
+      "required": [
+        "layout",
+        "columns",
+        "textControls",
+        "webParts"
+      ],
+      "additionalProperties": false
+    },
+    "ModernSectionLayout": {
+      "type": "string",
+      "enum": [
+        "OneColumn",
+        "TwoColumn",
+        "ThreeColumn",
+        "TwoColumnLeft",
+        "TwoColumnRight",
+        "OneThirdLeftColumn",
+        "OneThirdRightColumn",
+        "FullWidth",
+        "Vertical"
+      ],
+      "description": "Modern page section layouts available on modern pages."
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    },
+    "IWriteOperation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "runId": {
+          "type": "string"
+        },
+        "waveId": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/WriteOperationKind"
+        },
+        "targetUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "sourceUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "status": {
+          "$ref": "#/definitions/WriteOperationStatus"
+        },
+        "startedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "finishedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "refusal": {
+          "$ref": "#/definitions/WriteRefusalReason"
+        },
+        "reason": {
+          "$ref": "#/definitions/IReason"
+        },
+        "created": {
+          "$ref": "#/definitions/ICreatedObject"
+        }
+      },
+      "required": [
+        "id",
+        "runId",
+        "kind",
+        "targetUrl",
+        "status",
+        "startedAt",
+        "finishedAt"
+      ],
+      "additionalProperties": false
+    },
+    "WriteOperationKind": {
+      "type": "string",
+      "enum": [
+        "create-page",
+        "upload-file",
+        "recycle"
+      ]
+    },
+    "WriteOperationStatus": {
+      "type": "string",
+      "enum": [
+        "succeeded",
+        "refused",
+        "failed"
+      ]
+    },
+    "ICreatedObject": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/CreatedObjectKind"
+        },
+        "siteUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "webUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "url": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "serverRelativeUrl": {
+          "$ref": "#/definitions/ServerRelativeUrl"
+        },
+        "listItemId": {
+          "type": "number"
+        },
+        "uniqueId": {
+          "type": "string",
+          "description": "File UniqueId (GUID) at creation; rollback only touches the object with this id."
+        },
+        "createdAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "version": {
+          "type": "string",
+          "description": "UIVersionLabel right after the run finished with the object, for example '0.2' or '1.0'."
+        },
+        "modifiedAt": {
+          "$ref": "#/definitions/IsoDateTime",
+          "description": "TimeLastModified right after the run finished with the object."
+        },
+        "etag": {
+          "type": "string"
+        },
+        "published": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "siteUrl",
+        "webUrl",
+        "url",
+        "serverRelativeUrl",
+        "uniqueId",
+        "createdAt",
+        "version",
+        "modifiedAt",
+        "published"
+      ],
+      "additionalProperties": false
+    },
+    "CreatedObjectKind": {
+      "type": "string",
+      "enum": [
+        "modern-page",
+        "html-file"
+      ]
+    },
+    "ServerRelativeUrl": {
+      "type": "string",
+      "description": "Server-relative URL string (/sites/x/SitePages/a.aspx)."
+    },
+    "IPageConversionResult": {
+      "type": "object",
+      "properties": {
+        "pageFindingId": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "sourceUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "targetUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "status": {
+          "$ref": "#/definitions/PageConversionStatus"
+        },
+        "created": {
+          "$ref": "#/definitions/ICreatedObject"
+        },
+        "refusal": {
+          "$ref": "#/definitions/WriteRefusalReason"
+        },
+        "conversionNotes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          },
+          "description": "Conversion notes, including every unmapped item."
+        },
+        "unmapped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/definitions/IReason"
+              }
+            },
+            "required": [
+              "source",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "reconciliation": {
+          "$ref": "#/definitions/IReconciliationResult"
+        }
+      },
+      "required": [
+        "pageFindingId",
+        "sourceUrl",
+        "status",
+        "conversionNotes",
+        "unmapped"
+      ],
+      "additionalProperties": false
+    },
+    "PageConversionStatus": {
+      "type": "string",
+      "enum": [
+        "created",
+        "skipped-exists",
+        "skipped-already-converted",
+        "refused",
+        "failed",
+        "cancelled",
+        "not-started"
+      ]
+    },
+    "IReconciliationResult": {
+      "type": "object",
+      "properties": {
+        "pageFindingId": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "sourceUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "targetUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "status": {
+          "$ref": "#/definitions/ReconciliationStatus"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReconciliationCheck"
+          }
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "titleCarried": {
+              "type": "boolean"
+            },
+            "authorPreserved": {
+              "type": "boolean"
+            },
+            "createdPreserved": {
+              "type": "boolean"
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/IReason"
+              }
+            }
+          },
+          "required": [
+            "titleCarried",
+            "authorPreserved",
+            "createdPreserved",
+            "notes"
+          ],
+          "additionalProperties": false,
+          "description": "Metadata carried (F-08: author and dates are not preserved in Round 2)."
+        }
+      },
+      "required": [
+        "pageFindingId",
+        "sourceUrl",
+        "targetUrl",
+        "status",
+        "checks",
+        "metadata"
+      ],
+      "additionalProperties": false
+    },
+    "ReconciliationStatus": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "pass-with-notes",
+        "fail"
+      ]
+    },
+    "IReconciliationCheck": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable id, for example REC-WEBPARTS, REC-LINKS, REC-IMAGES, REC-TEXT, REC-HEADINGS, REC-METADATA, REC-NOTE."
+        },
+        "label": {
+          "type": "string"
+        },
+        "expected": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "found": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "note",
+            "fail"
+          ]
+        },
+        "reason": {
+          "$ref": "#/definitions/IReason"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "outcome",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "IWaveSummary": {
+      "type": "object",
+      "properties": {
+        "created": {
+          "type": "number"
+        },
+        "skipped": {
+          "type": "number"
+        },
+        "refused": {
+          "type": "number"
+        },
+        "failed": {
+          "type": "number"
+        },
+        "cancelled": {
+          "type": "number"
+        },
+        "reconciliation": {
+          "type": "object",
+          "properties": {
+            "pass": {
+              "type": "number"
+            },
+            "passWithNotes": {
+              "type": "number"
+            },
+            "fail": {
+              "type": "number"
+            },
+            "notRun": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "pass",
+            "passWithNotes",
+            "fail",
+            "notRun"
+          ],
+          "additionalProperties": false
+        },
+        "createdNothing": {
+          "type": "boolean",
+          "description": "W7: true when the wave created nothing (for example a repeated completed wave)."
+        },
+        "message": {
+          "$ref": "#/definitions/IReason"
+        }
+      },
+      "required": [
+        "created",
+        "skipped",
+        "refused",
+        "failed",
+        "cancelled",
+        "reconciliation",
+        "createdNothing",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "ConversionRunStatus": {
+      "type": "string",
+      "enum": [
+        "planning",
+        "in-progress",
+        "completed",
+        "cancelled"
+      ]
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/ConversionRun.schema.json"
+}

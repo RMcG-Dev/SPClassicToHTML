@@ -5,7 +5,7 @@
  */
 
 /** Bump when a breaking change is made to any canonical JSON shape. */
-export const CONTRACTS_VERSION = '1.1.0';
+export const CONTRACTS_VERSION = '2.0.0';
 
 /** ISO 8601 date-time string, for example 2026-12-04T23:12:26Z. */
 export type IsoDateTime = string;

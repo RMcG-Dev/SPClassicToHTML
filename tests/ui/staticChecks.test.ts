@@ -27,16 +27,35 @@ test('UI source never injects raw HTML, evaluates code or frames content', () =>
     .concat(walk(path.join(ROOT, 'src', 'webparts')))
     .filter((f) => /\.(ts|tsx)$/.test(f));
   expect(files.length).toBeGreaterThan(5);
-  files.forEach((f) => {
-    const text = fs.readFileSync(f, 'utf8');
-    expect({
-      f,
-      hit: /dangerouslySetInnerHTML|\.innerHTML\s*=|\beval\(|new Function\(|<iframe/.test(text)
-    }).toEqual({
-      f,
-      hit: false
+  // Round 2 (D-039): exactly ONE audited component may create a frame: the sandboxed audit/preview
+  // frame. The generated axe-core source string is injected only into that frame and is exempt.
+  const SANDBOX_FRAME = path.join(ROOT, 'src', 'ui', 'toolkit', 'SandboxFrame.tsx');
+  const GENERATED_AXE = path.join(ROOT, 'src', 'ui', 'toolkit', 'axe', 'axeSource.generated.ts');
+  files
+    .filter((f) => f !== GENERATED_AXE)
+    .forEach((f) => {
+      const text = fs.readFileSync(f, 'utf8');
+      const frameAllowed = f === SANDBOX_FRAME;
+      expect({
+        f,
+        hit:
+          /dangerouslySetInnerHTML|\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|document\.write|\beval\(|new Function\(|setTimeout\(\s*['"`]|setInterval\(\s*['"`]/.test(text) ||
+          (!frameAllowed && /<iframe|createElement\(\s*['"]iframe/.test(text))
+      }).toEqual({
+        f,
+        hit: false
+      });
     });
-  });
+});
+
+test('the single sandbox frame (when present) never grants same-origin, forms, popups or navigation', () => {
+  const f = path.join(ROOT, 'src', 'ui', 'toolkit', 'SandboxFrame.tsx');
+  if (!fs.existsSync(f)) return;
+  const text = fs.readFileSync(f, 'utf8');
+  expect(text).toMatch(/sandbox=["'{]/);
+  expect(text).not.toMatch(/allow-same-origin|allow-forms|allow-popups|allow-top-navigation|allow-modals|allow-downloads/);
+  expect(text).toMatch(/srcDoc=/);
+  expect(text).not.toMatch(/\ssrc=\{/);
 });
 
 test('manifest: no requiresCustomScript, SharePoint web part host only, safe defaults', () => {

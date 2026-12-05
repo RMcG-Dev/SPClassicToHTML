@@ -1,0 +1,187 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IWriteOperation",
+  "definitions": {
+    "IWriteOperation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "runId": {
+          "type": "string"
+        },
+        "waveId": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/WriteOperationKind"
+        },
+        "targetUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "sourceUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "status": {
+          "$ref": "#/definitions/WriteOperationStatus"
+        },
+        "startedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "finishedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "refusal": {
+          "$ref": "#/definitions/WriteRefusalReason"
+        },
+        "reason": {
+          "$ref": "#/definitions/IReason"
+        },
+        "created": {
+          "$ref": "#/definitions/ICreatedObject"
+        }
+      },
+      "required": [
+        "id",
+        "runId",
+        "kind",
+        "targetUrl",
+        "status",
+        "startedAt",
+        "finishedAt"
+      ],
+      "additionalProperties": false
+    },
+    "WriteOperationKind": {
+      "type": "string",
+      "enum": [
+        "create-page",
+        "upload-file",
+        "recycle"
+      ]
+    },
+    "AbsoluteUrl": {
+      "type": "string",
+      "description": "Absolute URL string (https://...)."
+    },
+    "WriteOperationStatus": {
+      "type": "string",
+      "enum": [
+        "succeeded",
+        "refused",
+        "failed"
+      ]
+    },
+    "IsoDateTime": {
+      "type": "string",
+      "description": "ISO 8601 date-time string, for example 2026-12-04T23:12:26Z."
+    },
+    "WriteRefusalReason": {
+      "type": "string",
+      "enum": [
+        "convert-mode-off",
+        "invalid-grant",
+        "outside-allow-list",
+        "off-tenant",
+        "target-exists",
+        "name-changed-by-server",
+        "unsafe-content",
+        "html-files-disabled",
+        "not-approved",
+        "not-created-by-run",
+        "modified-since-creation",
+        "wave-limit",
+        "invalid-request"
+      ]
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    },
+    "ICreatedObject": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/definitions/CreatedObjectKind"
+        },
+        "siteUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "webUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "url": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "serverRelativeUrl": {
+          "$ref": "#/definitions/ServerRelativeUrl"
+        },
+        "listItemId": {
+          "type": "number"
+        },
+        "uniqueId": {
+          "type": "string",
+          "description": "File UniqueId (GUID) at creation; rollback only touches the object with this id."
+        },
+        "createdAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "version": {
+          "type": "string",
+          "description": "UIVersionLabel right after the run finished with the object, for example '0.2' or '1.0'."
+        },
+        "modifiedAt": {
+          "$ref": "#/definitions/IsoDateTime",
+          "description": "TimeLastModified right after the run finished with the object."
+        },
+        "etag": {
+          "type": "string"
+        },
+        "published": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "siteUrl",
+        "webUrl",
+        "url",
+        "serverRelativeUrl",
+        "uniqueId",
+        "createdAt",
+        "version",
+        "modifiedAt",
+        "published"
+      ],
+      "additionalProperties": false
+    },
+    "CreatedObjectKind": {
+      "type": "string",
+      "enum": [
+        "modern-page",
+        "html-file"
+      ]
+    },
+    "ServerRelativeUrl": {
+      "type": "string",
+      "description": "Server-relative URL string (/sites/x/SitePages/a.aspx)."
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/WriteOperation.schema.json"
+}

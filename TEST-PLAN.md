@@ -1,5 +1,11 @@
 # TEST-PLAN
 
+## Round 2
+Status: in progress (Phase 0 done). Filled in at the end of Phase 2.
+
+Required proofs (brief section 8): writes outside the allow-list are refused; an existing page name is never overwritten; originals are never modified; rollback of an unchanged page works and a modified page is refused; a repeated wave creates nothing; Convert mode off means no write module loads (tests/boundary).
+
+## Round 1
 Round 1 status: **800 tests in 35 suites, all passing** (`npm test`, 2026-12-05). `npm run lint` clean; `npm run build` produces `sharepoint/solution/classic-to-html-pages.sppkg`.
 
 ## Tested against fixtures (automated)

@@ -1,9 +1,9 @@
 # PERMISSIONS
 
-Round 1 is read-only (A3) and least-privilege (A7).
+The assessment (Round 1) is read-only (A3). Round 2 adds a separate, opt-in write path for Convert and the HTML Toolkit upload. Both are least-privilege (A7).
 
 ## Entra ID (Azure AD) API permissions requested by the solution
-**None.** `config/package-solution.json` has no `webApiPermissionRequests` (D-009). Nothing needs approving in SharePoint admin center > API access.
+**None, in Round 1 and Round 2.** `config/package-solution.json` has no `webApiPermissionRequests` (D-009, D-031). Nothing needs approving in SharePoint admin center > API access. Microsoft Graph is not used for reads or writes (Graph page creation would need Sites.ReadWrite.All, tenant-wide; FINDINGS F-07).
 
 Why none is needed: the web part calls SharePoint REST and SharePoint Search on the same tenant through SPFx `SPHttpClient`, which runs **as the signed-in user** with that user's SharePoint permissions. Microsoft Graph is not used. Graph `sites/getAllSites` would need application permissions, which SPFx cannot use (FINDINGS F-04).
 
@@ -26,5 +26,21 @@ Why none is needed: the web part calls SharePoint REST and SharePoint Search on 
 ## Data kept in the browser
 Scan checkpoints (used for pause, cancel and resume) contain findings, including author and editor names. They are kept in **sessionStorage** only, keyed by the hosting site and user, and disappear when the browser tab closes (D-024). Exports are files the user downloads; label and keep them in-tenant (A10).
 
-## Future rounds
-Round 2 conversion needs write access (create pages side by side). It will be a separate permission set and a separate provider interface (BACKLOG B-01).
+## Writes (Round 2): what the signed-in user needs
+Writes run as the signed-in user through SPHttpClient, so SharePoint itself limits them to that user's rights. The web part adds its own rails on top (CLAUDE.md W1-W8): Convert mode off by default and per session, typed confirmation of the site collection, per-run allow-list enforced inside the provider, never overwrite, never delete originals, never change settings.
+
+| Write | SharePoint right needed on the target web | Notes |
+|---|---|---|
+| Create a modern page in Site Pages (`/_api/sitepages/pages`, checkoutpage, savepage) | Add Items and Edit Items on Site Pages (Edit or Contribute permission level; Members have it) | Exact minimum is UNVERIFIED (F-07); a site owner always has it. The page is created as a draft. |
+| Publish the created page (optional, off by default) | Approve Items when Site Pages requires content approval; otherwise Edit Items | `publishPages` setting (D-035). |
+| Upload an .html file to Site Pages (`Files/AddUsingPath`, Overwrite false) | Add Items on Site Pages | Only after per-file approval; refused when Allow HTML files is known off (D-041). |
+| Recycle an object the run created (rollback, `POST .../recycle()`) | Delete Items on Site Pages | Only objects in the run's manifest and only if unmodified (D-045). Goes to the site recycle bin (restorable). |
+| Read-back for diff, reconciliation and rollback checks | Read | GET only. |
+
+What the web part never does: change site or library settings (Allow HTML files, custom script, versioning, content approval), create libraries or sites, delete anything, overwrite any file, modify an original page, set author or created metadata (D-033).
+
+Recommended practice: run Convert on the seed site first, with an account that is a Member (not owner) of the target site, so SharePoint's own permissions also bound what the tool can do.
+
+## Data the write path keeps
+- Conversion run, wave diffs and rollback manifests live in memory for the session and are downloaded as JSON by the user at the end of every wave (required). They contain page URLs and no author names; label them "keep in-tenant".
+- Optional copy of the manifest stored in the target site: **OFF by default and not built in Round 2** (D-044, BACKLOG B-22). If built later it will be a further write (one JSON file in Site Assets) and will be listed in the table above.

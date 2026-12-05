@@ -1,5 +1,8 @@
 /**
- * Proves Round 1 is read-only (A3) in three ways:
+ * Read-path checks (Round 1, kept in Round 2). The primary Round 2 guarantee is the import
+ * boundary (tests/boundary/importBoundary.test.ts, F4): write code lives only in src/engine/write,
+ * src/ui/convert and src/ui/toolkit-publish and the read path cannot reach it. These checks still
+ * prove the READ provider and runner are read-only (A3) in three ways:
  * (a) the provider interface only has get/search methods, checked at compile time and run time;
  * (b) LiveProvider issues only GETs plus POST to /_api/search/postquery, with no method override;
  * (c) the source of LiveProvider, http.ts and the runner contains no write verbs or headers,

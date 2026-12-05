@@ -15,7 +15,18 @@ const TYPES = {
   WorkItem: 'IWorkItem',
   RateCard: 'IRateCard',
   ConversionPlan: 'IConversionPlan',
-  AssessmentResult: 'IAssessmentResult'
+  AssessmentResult: 'IAssessmentResult',
+  // Contracts 2.0 (Round 2)
+  ConversionRun: 'IConversionRun',
+  DryRunDiff: 'IDryRunDiff',
+  RollbackManifest: 'IRollbackManifest',
+  RedirectMap: 'IRedirectMap',
+  ReconciliationResult: 'IReconciliationResult',
+  WriteOperation: 'IWriteOperation',
+  ThemeTokens: 'IThemeTokens',
+  HtmlCheckReport: 'IHtmlCheckReport',
+  HtmlStarterFile: 'IHtmlStarterFile',
+  TemplateParameters: 'ITemplateParameters'
 };
 
 function generate() {

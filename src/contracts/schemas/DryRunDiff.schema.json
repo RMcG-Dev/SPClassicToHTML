@@ -1,0 +1,264 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/IDryRunDiff",
+  "definitions": {
+    "IDryRunDiff": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "runId": {
+          "type": "string"
+        },
+        "waveId": {
+          "type": "string"
+        },
+        "generatedAt": {
+          "$ref": "#/definitions/IsoDateTime"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IDryRunDiffEntry"
+          }
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "create": {
+              "type": "number"
+            },
+            "skip": {
+              "type": "number"
+            },
+            "refuse": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "create",
+            "skip",
+            "refuse"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "runId",
+        "waveId",
+        "generatedAt",
+        "entries",
+        "totals"
+      ],
+      "additionalProperties": false
+    },
+    "IsoDateTime": {
+      "type": "string",
+      "description": "ISO 8601 date-time string, for example 2026-12-04T23:12:26Z."
+    },
+    "IDryRunDiffEntry": {
+      "type": "object",
+      "properties": {
+        "pageFindingId": {
+          "$ref": "#/definitions/FindingId"
+        },
+        "sourceUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "sourceTitle": {
+          "type": "string"
+        },
+        "targetUrl": {
+          "$ref": "#/definitions/AbsoluteUrl"
+        },
+        "targetFileName": {
+          "type": "string"
+        },
+        "action": {
+          "$ref": "#/definitions/DiffAction"
+        },
+        "refusal": {
+          "$ref": "#/definitions/WriteRefusalReason"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IDiffSectionSummary"
+          }
+        },
+        "mappedWebParts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "fidelity": {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "close",
+                  "partial",
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "source",
+              "target",
+              "fidelity"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "unmapped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/definitions/IReason"
+              }
+            },
+            "required": [
+              "source",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Items with no automatic mapping. Never silently dropped: also written into the page's conversion notes."
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IReason"
+          }
+        },
+        "contentHash": {
+          "type": "string",
+          "description": "stableHash of the content that would be written; approval binds to it."
+        }
+      },
+      "required": [
+        "pageFindingId",
+        "sourceUrl",
+        "targetUrl",
+        "targetFileName",
+        "action",
+        "sections",
+        "mappedWebParts",
+        "unmapped",
+        "notes",
+        "contentHash"
+      ],
+      "additionalProperties": false
+    },
+    "FindingId": {
+      "type": "string",
+      "description": "Stable identifier for a finding, derived deterministically from its location (see makeFindingId)."
+    },
+    "AbsoluteUrl": {
+      "type": "string",
+      "description": "Absolute URL string (https://...)."
+    },
+    "DiffAction": {
+      "type": "string",
+      "enum": [
+        "create",
+        "skip-exists",
+        "skip-already-converted",
+        "refuse"
+      ]
+    },
+    "WriteRefusalReason": {
+      "type": "string",
+      "enum": [
+        "convert-mode-off",
+        "invalid-grant",
+        "outside-allow-list",
+        "off-tenant",
+        "target-exists",
+        "name-changed-by-server",
+        "unsafe-content",
+        "html-files-disabled",
+        "not-approved",
+        "not-created-by-run",
+        "modified-since-creation",
+        "wave-limit",
+        "invalid-request"
+      ]
+    },
+    "IDiffSectionSummary": {
+      "type": "object",
+      "properties": {
+        "layout": {
+          "$ref": "#/definitions/ModernSectionLayout"
+        },
+        "columns": {
+          "type": "number"
+        },
+        "textControls": {
+          "type": "number"
+        },
+        "webParts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Friendly names of the web parts in this section, in order."
+        }
+      },
+      "required": [
+        "layout",
+        "columns",
+        "textControls",
+        "webParts"
+      ],
+      "additionalProperties": false
+    },
+    "ModernSectionLayout": {
+      "type": "string",
+      "enum": [
+        "OneColumn",
+        "TwoColumn",
+        "ThreeColumn",
+        "TwoColumnLeft",
+        "TwoColumnRight",
+        "OneThirdLeftColumn",
+        "OneThirdRightColumn",
+        "FullWidth",
+        "Vertical"
+      ],
+      "description": "Modern page section layouts available on modern pages."
+    },
+    "IReason": {
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "description": "Stable rule identifier, for example CLS-SCRIPT-STATIC or HTML-DEP-FETCH."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-language explanation suitable for a customer-facing report."
+        }
+      },
+      "required": [
+        "ruleId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Plain-language reason attached to every classification, rule hit and risk."
+    }
+  },
+  "$id": "https://schemas.local/classic-to-html-pages/v1/DryRunDiff.schema.json"
+}
