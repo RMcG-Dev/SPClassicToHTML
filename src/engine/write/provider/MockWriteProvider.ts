@@ -32,6 +32,7 @@ import {
   isAllowedTarget,
   validateSafetyConfig
 } from '../guard';
+import { HTML_PAGE_MAX_SAVE_BYTES, isBareHtmlName, utf8Length, withUtf8Bom } from './writeRequestPolicy';
 
 export interface IMockStoredFile {
   serverRelativeUrl: ServerRelativeUrl;
@@ -212,12 +213,34 @@ export class MockWriteProvider implements IWritableSharePointProvider {
     const op = this._startOp('upload-file', req.runId, req.waveId, this._abs(req.webUrl, serverRelativeUrl), undefined);
     try {
       this._assertTarget(req.webUrl);
-      assertSafeFileName(req.fileName, ['html', 'htm']);
+      // Same HTML page rules as LiveWriteProvider (Round 3): a plain .html name in the web's Site Pages
+      // library, saved with the UTF-8 BOM, at most 10 MiB including the BOM, and the result is a draft.
+      assertSafeFileName(req.fileName, ['html']);
+      if (!isBareHtmlName(req.fileName)) {
+        throw new WriteRefusedError('invalid-request', 'Refused: an HTML page needs a plain file name ending in .html.', String(req.fileName));
+      }
       requireServerRelative(folder);
       const targetUrl = this._abs(req.webUrl, serverRelativeUrl);
       this._assertTarget(targetUrl);
       if (!req.approval || typeof req.content !== 'string' || stableHash(req.content) !== req.approval.contentHash) {
         throw new WriteRefusedError('not-approved', 'Refused: the file content is not the content that was approved.', targetUrl);
+      }
+      const saved = withUtf8Bom(req.content);
+      if (utf8Length(saved) > HTML_PAGE_MAX_SAVE_BYTES) {
+        throw new WriteRefusedError(
+          'invalid-request',
+          'Refused: the page is larger than 10 MiB including the UTF-8 byte order mark, the limit for an HTML page.',
+          targetUrl
+        );
+      }
+      const u = tryParseUrl(req.webUrl);
+      const sitePages = (u ? u.pathname.replace(/\/+$/, '') : '') + '/SitePages';
+      if ((this._opts.websWithoutSitePages || []).map(webKey).indexOf(webKey(req.webUrl)) >= 0 || key(sitePages) !== key(folder)) {
+        throw new WriteRefusedError(
+          'invalid-request',
+          "Refused: HTML pages are created only in the web's Site Pages library; the requested folder is a different location.",
+          targetUrl
+        );
       }
       const state = await this.getHtmlFilesState(req.webUrl);
       if (state.allowHtmlFiles === 'disabled') {
@@ -230,8 +253,9 @@ export class MockWriteProvider implements IWritableSharePointProvider {
         throw new WriteRefusedError('target-exists', 'Refused: a file with this name already exists; nothing was overwritten.', targetUrl);
       }
       const createdAt = this._now();
-      const f = this._store(serverRelativeUrl, { text: req.content }, '1.0');
-      return this._finish(op, this._created('html-file', req.webUrl, f, true, createdAt));
+      // Created at 0.1, then saved as a new draft version (0.2), like sitepages/pages + htmlpages save.
+      const f = this._store(serverRelativeUrl, { text: saved }, '0.2');
+      return this._finish(op, this._created('html-file', req.webUrl, f, false, createdAt));
     } catch (e) {
       throw this._fail(op, e);
     }

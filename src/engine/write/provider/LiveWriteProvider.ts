@@ -7,7 +7,8 @@
  * - every URL passes writeRequestPolicy (https, tenant host, inside the allow-list, endpoint
  *   allow-list, GET and POST only) before it reaches the HTTP client;
  * - a target that exists is refused, never overwritten and never retried under another name
- *   (D-032); uploads always send Overwrite=false;
+ *   (D-032); an HTML page is created only through the HTML Pages sequence (sitepages/pages, a
+ *   verifying read, htmlpages save), and a conflict-renamed page is a refusal, never a success;
  * - if the server names a new page differently, the page stops there and the created draft is
  *   recorded so rollback can recycle it;
  * - recycle (never a permanent removal) only touches an object whose UniqueId, UIVersionLabel and
@@ -52,12 +53,49 @@ import {
 } from '../guard';
 import { parseCanvas, serialiseCanvas } from './canvasContent';
 import {
+  HTML_PAGE_CONTENT_TYPE_ID,
+  HTML_PAGE_MAX_SAVE_BYTES,
+  HTML_PAGE_VERIFY_QUERY,
   HTML_PAGES_FEATURE_ID,
   assertAllowedWriteRequest,
   encodeDecodedUrlParameter,
+  encodeFilePathAlias,
+  isBareHtmlName,
+  utf8Length,
+  withUtf8Bom,
   type IWriteRequest,
   type IWriteRequestPolicyConfig
 } from './writeRequestPolicy';
+
+/**
+ * Normalise a decoded server-relative path from SharePoint: backslashes to slashes, duplicate
+ * slashes collapsed, one leading slash. Never lower-cased and traversal is never resolved.
+ */
+function normalisePath(path: string | undefined): string | undefined {
+  if (typeof path !== 'string' || !path) return undefined;
+  return '/' + path.replace(/\\/g, '/').replace(/\/{2,}/g, '/').replace(/^\/+/, '');
+}
+
+/** Untrusted text from a response, capped for a message. */
+function cap(text: string, max = 200): string {
+  return text.length > max ? text.substring(0, max) + '...' : text;
+}
+
+/** The identity SharePoint returned for a created HTML page, for messages (untrusted values, capped). */
+function describeIdentity(created: Json, path: string | undefined): string {
+  const pathField = created.Path && typeof created.Path === 'object' ? (created.Path as Json) : {};
+  const parts: Array<[string, unknown]> = [
+    ['Id', created.Id],
+    ['UniqueId', created.UniqueId],
+    ['FileName', created.FileName],
+    ['AbsoluteUrl', created.AbsoluteUrl],
+    ['ServerRelativeUrl', path || pathField.DecodedUrl || created.Url]
+  ];
+  return parts
+    .filter((p) => typeof p[1] === 'string' || typeof p[1] === 'number')
+    .map((p) => p[0] + ' ' + cap(String(p[1]), 300))
+    .join(', ') || '(no identity returned)';
+}
 
 export interface ILiveWriteProviderOptions {
   http: IWriteHttp;
@@ -310,19 +348,48 @@ export class LiveWriteProvider implements IWritableSharePointProvider {
     }
   }
 
+  /**
+   * Creates an HTML page in the web's Site Pages library (Round 3, WS-R). An HTML page is NOT a file
+   * upload: it follows the documented three-call sequence of the tenant's /_html guidance.
+   *
+   * 1. POST sitepages/pages { Name, ContentTypeId } creates the page item with the exact .html name.
+   *    SharePoint may conflict-rename (plan(2).html) instead of failing: a returned name that differs
+   *    is a refusal ('name-changed-by-server'), never a success under another name, and nothing is
+   *    saved into the renamed item.
+   * 2. GET the created file by its normalised path and require UniqueId, item Id, FileLeafRef, path
+   *    and the HTML Page content type to match; read a fresh top-level UIVersion.
+   * 3. POST htmlpages/pages(<id>)/save(currentVersion=<UIVersion>,generateNewVersion=true) with the
+   *    approved HTML prefixed by the UTF-8 BOM (10 MiB including the BOM). The result is a draft.
+   *
+   * Any item created by step 1 is recorded on the operation (manifest) even when a later step fails.
+   * Only a page that completed all three steps can be recycled by this session's rollback; any other
+   * created item is left for a person to review, as the guidance requires (no automatic cleanup,
+   * no retry after a 409 or an unknown outcome).
+   */
   public async uploadFile(req: IUploadFileRequest): Promise<ICreatedObject> {
     const folder = String(req.folderServerRelativeUrl || '').replace(/\/+$/, '');
     const targetPath = folder + '/' + req.fileName;
     const op = this._startOp('upload-file', req.runId, req.waveId, this._abs(req.webUrl, targetPath), undefined);
     try {
       this._assertTarget(req.webUrl);
-      assertSafeFileName(req.fileName, ['html', 'htm']);
+      assertSafeFileName(req.fileName, ['html']);
+      if (!isBareHtmlName(req.fileName)) {
+        throw new WriteRefusedError('invalid-request', 'Refused: an HTML page needs a plain file name ending in .html.', String(req.fileName));
+      }
       requireServerRelative(folder);
       const targetUrl = this._abs(req.webUrl, targetPath);
       this._assertTarget(targetUrl);
       // D-041: the content must be exactly what was approved.
       if (!req.approval || typeof req.content !== 'string' || stableHash(req.content) !== req.approval.contentHash) {
         throw new WriteRefusedError('not-approved', 'Refused: the file content is not the content that was approved.', targetUrl);
+      }
+      const body = withUtf8Bom(req.content);
+      if (utf8Length(body) > HTML_PAGE_MAX_SAVE_BYTES) {
+        throw new WriteRefusedError(
+          'invalid-request',
+          'Refused: the page is larger than 10 MiB including the UTF-8 byte order mark, the limit for an HTML page.',
+          targetUrl
+        );
       }
       const html = await this.getHtmlFilesState(req.webUrl);
       if (html.allowHtmlFiles === 'disabled') {
@@ -331,26 +398,122 @@ export class LiveWriteProvider implements IWritableSharePointProvider {
       if (html.allowHtmlFiles !== 'enabled' && req.approval.allowHtmlFilesAttested !== true) {
         throw new WriteRefusedError('not-approved', "Refused: 'Allow HTML files' could not be read and was not confirmed.", targetUrl);
       }
-      const before = await this.getFileState(req.webUrl, targetPath);
+      // An HTML page lives only in the web's own Site Pages library (sitepages/pages creates it there).
+      const sitePages = await this._sitePagesFolder(req.webUrl);
+      if (sitePages.toLowerCase() !== folder.toLowerCase()) {
+        throw new WriteRefusedError(
+          'invalid-request',
+          "Refused: HTML pages are created only in the web's Site Pages library; the requested folder is a different location.",
+          targetUrl
+        );
+      }
+      // The library's own spelling of the folder: SharePoint returns paths in this form.
+      const pagePath = sitePages + '/' + req.fileName;
+      const before = await this.getFileState(req.webUrl, pagePath);
       if (before.exists) {
         throw new WriteRefusedError('target-exists', 'Refused: a file with this name already exists; nothing was overwritten.', targetUrl);
       }
+
+      // 1. Create the HTML page item.
+      const base = webBase(req.webUrl);
       const createdAt = this._now();
-      const url =
-        webBase(req.webUrl) +
-        "/_api/web/GetFolderByServerRelativePath(decodedurl='" +
-        encodeDecodedUrlParameter(folder) +
-        "')/Files/AddUsingPath(decodedurl='" +
-        encodeDecodedUrlParameter(req.fileName) +
-        "',Overwrite=false)";
-      const res = await this._send({ method: 'POST', url, textBody: true }, req.content);
-      // F-12: an existing file with Overwrite=false answers 400 (or 409): the name was taken meanwhile.
-      if (res.status === 400 || res.status === 409) {
-        throw new WriteRefusedError('target-exists', 'Refused: SharePoint reports the file already exists; nothing was overwritten.', targetUrl);
+      const createUrl = base + '/_api/sitepages/pages';
+      const created = entity(await this._postJson(createUrl, { Name: req.fileName, ContentTypeId: HTML_PAGE_CONTENT_TYPE_ID }));
+      const itemId = positiveInt(created.Id);
+      const uniqueId = normaliseGuid(created.UniqueId);
+      const returnedName = str(created.FileName);
+      const returnedPath = this._createdPagePath(req.webUrl, created);
+      const identity = describeIdentity(created, returnedPath);
+      if (itemId && uniqueId && returnedPath) {
+        op.created = this._unconfirmed(req.webUrl, returnedPath, itemId, uniqueId, createdAt);
       }
-      this._check(res, url);
-      const result = await this._capture(req.webUrl, targetPath, createdAt, true, 'html-file');
-      if (!result) throw new ProviderError('fatal', 'The uploaded file could not be read back.', { url: targetUrl });
+      if (!itemId || !uniqueId || !returnedPath) {
+        throw new ProviderError(
+          'invalid',
+          'SharePoint did not return a complete identity for the new HTML page, so no HTML was saved. Returned: ' +
+            identity +
+            '. If an item was created it remains in Site Pages for a person to review.',
+          { url: createUrl }
+        );
+      }
+      if (returnedName !== req.fileName || returnedPath !== pagePath) {
+        throw new WriteRefusedError(
+          'name-changed-by-server',
+          'SharePoint created the HTML page under a different name (' +
+            cap(returnedName || '(no name)') +
+            '); no HTML was saved and the run stopped for this page. The renamed item remains in Site Pages: ' +
+            identity +
+            '. It is listed in the manifest for a person to review; it is not recycled automatically.',
+          op.created ? op.created.url : undefined
+        );
+      }
+
+      // 2. Verify the exact created page and read a fresh version token, immediately before the save.
+      const verifyUrl =
+        base +
+        '/_api/web/GetFileByServerRelativePath(DecodedUrl=@filePath)?' +
+        HTML_PAGE_VERIFY_QUERY +
+        '&@filePath=' +
+        encodeFilePathAlias(pagePath);
+      const v = entity(await this._getJson(verifyUrl));
+      const item = entity(v.ListItemAllFields);
+      const uiVersion = positiveInt(v.UIVersion);
+      const contentType = str(item.ContentTypeId);
+      const problems: string[] = [];
+      if (normaliseGuid(v.UniqueId) !== uniqueId) problems.push('UniqueId');
+      if (positiveInt(item.Id) !== itemId) problems.push('item id');
+      if (str(item.FileLeafRef) !== req.fileName) problems.push('file name');
+      if (normalisePath(str(v.ServerRelativeUrl)) !== pagePath) problems.push('location');
+      if (!contentType || contentType.toUpperCase().indexOf(HTML_PAGE_CONTENT_TYPE_ID.toUpperCase()) !== 0) problems.push('content type');
+      if (!uiVersion) problems.push('version');
+      if (problems.length || !uiVersion) {
+        throw new WriteRefusedError(
+          'invalid-request',
+          'Refused: the created HTML page did not verify (' +
+            problems.join(', ') +
+            ' did not match), so no HTML was saved. The page remains in Site Pages: ' +
+            identity +
+            '. It is listed in the manifest for a person to review.',
+          targetUrl
+        );
+      }
+
+      // 3. Save the approved HTML, BOM-prefixed, as a new draft version.
+      const saveUrl =
+        base + '/_api/htmlpages/pages(' + itemId + ')/save(currentVersion=' + uiVersion + ',generateNewVersion=true)';
+      let res: IWriteHttpResponse;
+      try {
+        res = await this._send({ method: 'POST', url: saveUrl, textBody: true }, body);
+      } catch (e) {
+        if (isWriteRefusedError(e)) throw e;
+        throw new ProviderError(
+          'transient',
+          'The HTML page save could not be confirmed (no response): its outcome is unknown. It was not retried. Page: ' + identity + '.',
+          { url: saveUrl }
+        );
+      }
+      if (res.status === 409) {
+        throw new ProviderError(
+          'invalid',
+          'The HTML page save reported a concurrency conflict (HTTP 409): another session may have changed it. It was not retried. Page: ' +
+            identity +
+            '.',
+          { status: 409, url: saveUrl }
+        );
+      }
+      this._check(res, saveUrl);
+      const saved = entity(await this._json(res, saveUrl));
+      if (!positiveInt(saved.UIVersion)) {
+        throw new ProviderError(
+          'invalid',
+          'The HTML page save returned no version, so its outcome is unknown. It was not retried. Page: ' + identity + '.',
+          { url: saveUrl }
+        );
+      }
+
+      // Record the state AFTER the save (D-045). The result is a draft (not published).
+      const result = await this._capture(req.webUrl, pagePath, createdAt, false, 'html-file');
+      if (!result) throw new ProviderError('fatal', 'The saved HTML page could not be read back.', { url: targetUrl });
       op.created = result;
       return this._finish(op, result);
     } catch (e) {
@@ -557,6 +720,60 @@ export class LiveWriteProvider implements IWritableSharePointProvider {
     } catch {
       return undefined;
     }
+  }
+
+  /**
+   * The decoded server-relative path of a page created by sitepages/pages, from Path.DecodedUrl, then
+   * Url (both web-relative and already decoded, so never decoded again), then AbsoluteUrl (only when
+   * it starts with this exact web URL). Undefined when it is missing, not plain or outside the allow-list.
+   */
+  private _createdPagePath(webUrl: string, created: Json): string | undefined {
+    const base = webBase(webUrl);
+    const parsedWeb = tryParseUrl(base);
+    if (!parsedWeb) return undefined;
+    let webPath: string;
+    try {
+      webPath = decodeURIComponent(parsedWeb.pathname).replace(/\/+$/, '');
+    } catch {
+      return undefined;
+    }
+    const pathField = created.Path && typeof created.Path === 'object' ? (created.Path as Json) : {};
+    const rel = str(pathField.DecodedUrl) || str(created.Url);
+    let full: string | undefined;
+    if (rel) {
+      full = normalisePath(webPath + '/' + rel.replace(/^[/\\]+/, ''));
+    } else {
+      const abs = str(created.AbsoluteUrl);
+      if (abs && abs.indexOf(base + '/') === 0) full = normalisePath(webPath + '/' + abs.substring(base.length + 1));
+    }
+    // eslint-disable-next-line no-control-regex -- control characters are exactly what is refused
+    if (!full || /(^|\/)\.\.?(\/|$)/.test(full) || /[\u0000-\u001f]/.test(full)) return undefined;
+    try {
+      this._assertTarget(this._abs(webUrl, encodeURI(full).replace(/#/g, '%23').replace(/\?/g, '%3F')));
+    } catch {
+      return undefined;
+    }
+    return full;
+  }
+
+  /**
+   * Manifest record for an HTML page item that exists but did not complete the verified save. It is
+   * NOT added to the recyclable set: this session never recycles it; a person reviews it.
+   */
+  private _unconfirmed(webUrl: string, path: string, itemId: number, uniqueId: string, createdAt: string): ICreatedObject {
+    return {
+      kind: 'html-file',
+      siteUrl: this.allowList.filter((a) => this._withinSite(webUrl, a))[0] || webBase(webUrl),
+      webUrl,
+      url: this._abs(webUrl, path),
+      serverRelativeUrl: path,
+      listItemId: itemId,
+      uniqueId,
+      createdAt,
+      version: '',
+      modifiedAt: '',
+      published: false
+    };
   }
 
   private _withinSite(url: string, site: string): boolean {

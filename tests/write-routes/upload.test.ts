@@ -46,7 +46,8 @@ describe('uploadHtmlStarter', () => {
     expect(created.kind).toBe('html-file');
     expect(created.serverRelativeUrl).toBe(FOLDER + '/' + file.fileName);
     expect(created.url).toBe('https://contoso.sharepoint.com' + FOLDER + '/' + file.fileName);
-    expect(p.files().filter((f) => f.createdHere)[0].text).toBe(file.html);
+    // Round 3: an HTML page is saved with the UTF-8 BOM in front of exactly the approved content.
+    expect(p.files().filter((f) => f.createdHere)[0].text).toBe(String.fromCharCode(0xfeff) + file.html);
     const log = p.getOperationLog();
     expect(log).toHaveLength(1);
     expect(log[0]).toEqual(expect.objectContaining({ kind: 'upload-file', status: 'succeeded', runId: 'run-1' }));
