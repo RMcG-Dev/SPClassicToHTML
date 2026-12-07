@@ -48,7 +48,10 @@
     Optional, Round 2: -RollbackManifestPath <file(s)> (schema classic-to-html-pages/rollback-manifest,
     written by the Convert module). For each entry under -SiteUrl it reads the file at
     serverRelativeUrl and recycles it ONLY if the current UniqueId equals entries[].uniqueId and
-    (unless -IncludeModified) the current version label (_UIVersionString) equals entries[].version.
+    (unless -IncludeModified) the current version label (_UIVersionString) equals entries[].version
+    AND the current Modified time (UTC, to the second) equals entries[].modifiedAt. A page whose
+    version or Modified time differs, or where either cannot be read, is listed as 'manual': in a
+    library that keeps only major versions a draft save changes Modified but not the version label.
     Everything else (modified, different id, outside the site) is listed for a person to check.
     Already-gone files are reported as 'already-gone'.
 
@@ -94,7 +97,8 @@
 .PARAMETER RollbackManifestPath
     Optional Convert rollback manifest(s): recycle pages the Convert module created on the seed site.
 .PARAMETER IncludeModified
-    With -RollbackManifestPath: also recycle entries whose version label changed (UniqueId must still match).
+    With -RollbackManifestPath: also recycle entries whose version label or Modified time changed, or
+    could not be read (UniqueId must still match).
 .PARAMETER IncludeSubsites
     Also remove subsites the seed run created (/publishing, /blog). Default OFF.
 .PARAMETER LogPath
@@ -231,8 +235,36 @@ function Get-WebConnection {
     return $script:WebConnections[$key]
 }
 
+function ConvertTo-UtcSecond {
+    # Read-only. Formats a time as UTC ISO-8601 to the second ('yyyy-MM-ddTHH:mm:ssZ', the form the
+    # rollback manifest stores), or returns $null when the value is missing or cannot be read.
+    # Accepts a DateTime (PnP field values; ConvertFrom-Json may also turn ISO strings into DateTime),
+    # a DateTimeOffset or a string. A DateTime of Kind Unspecified is taken as UTC (SharePoint sends UTC).
+    param($Value)
+    if ($null -eq $Value) { return $null }
+    $inv = [System.Globalization.CultureInfo]::InvariantCulture
+    $fmt = 'yyyy-MM-ddTHH:mm:ssZ'
+    if ($Value -is [datetime]) {
+        $dt = [datetime]$Value
+        if ($dt.Kind -eq [DateTimeKind]::Unspecified) { $dt = [datetime]::SpecifyKind($dt, [DateTimeKind]::Utc) }
+        return $dt.ToUniversalTime().ToString($fmt, $inv)
+    }
+    if ($Value -is [DateTimeOffset]) {
+        return ([DateTimeOffset]$Value).UtcDateTime.ToString($fmt, $inv)
+    }
+    $text = "$Value".Trim()
+    if ([string]::IsNullOrEmpty($text)) { return $null }
+    $parsed = [DateTimeOffset]::MinValue
+    $styles = [System.Globalization.DateTimeStyles]::AssumeUniversal
+    if ([DateTimeOffset]::TryParse($text, $inv, $styles, [ref]$parsed)) {
+        return $parsed.UtcDateTime.ToString($fmt, $inv)
+    }
+    return $null
+}
+
 function Get-FileState {
-    # Read-only. Returns UniqueId and version label, or $null when the file does not exist.
+    # Read-only. Returns UniqueId, version label and Modified time (UTC ISO-8601 to the second, or
+    # $null when it cannot be read), or $null when the file does not exist.
     param($Connection, [string]$ServerRelativeUrl)
     try {
         $item = Get-PnPFile -Url $ServerRelativeUrl -AsListItem -ThrowExceptionIfFileNotFound -Connection $Connection -ErrorAction Stop
@@ -247,6 +279,7 @@ function Get-FileState {
     return [pscustomobject]@{
         UniqueId = ConvertTo-NormalGuid "$($item.FieldValues['UniqueId'])"
         Version = "$($item.FieldValues['_UIVersionString'])"
+        Modified = ConvertTo-UtcSecond $item.FieldValues['Modified']
     }
 }
 
@@ -486,6 +519,9 @@ try {
         if ([string]::IsNullOrWhiteSpace($url)) { $url = $srv }
         $expectedId = ConvertTo-NormalGuid "$(Get-Prop $e 'uniqueId')"
         $expectedVersion = "$(Get-Prop $e 'version')"
+        # Raw value, not "$(...)": ConvertFrom-Json may have made it a DateTime, and string
+        # interpolation would format that with the current culture.
+        $expectedModified = ConvertTo-UtcSecond (Get-Prop $e 'modifiedAt')
         if ([string]::IsNullOrWhiteSpace($srv) -or -not (Test-UrlUnder -Url $srv -Root $SiteServerRelativeUrl)) {
             Add-LogRow -Source 'rollback' -Step 'Convert' -ObjectType 'file' -Url $url -Action 'refused' -Reason 'Entry is not inside the seed site'
             continue
@@ -511,15 +547,34 @@ try {
             Add-LogRow -Source 'rollback' -Step 'Convert' -ObjectType 'file' -Url $url -Action 'manual' -Reason 'UniqueId differs; not the page the run created'
             continue
         }
-        if ($state.Version -ne $expectedVersion -and -not $IncludeModified) {
-            Add-LogRow -Source 'rollback' -Step 'Convert' -ObjectType 'file' -Url $url -Action 'manual' -Reason "Modified since the run (version $($state.Version), manifest $expectedVersion); use -IncludeModified only after checking it"
+        # Same rule as the web part's rollback (src/engine/write/rollback/executor.ts): a change in
+        # version OR Modified time, or a value that cannot be read, means a person may have edited it.
+        # In a library that keeps only major versions a draft save changes Modified, not the version.
+        $changes = [System.Collections.Generic.List[string]]::new()
+        if ([string]::IsNullOrWhiteSpace($state.Version) -or [string]::IsNullOrWhiteSpace($expectedVersion)) {
+            $changes.Add("version cannot be read (now '$($state.Version)', manifest '$expectedVersion')")
+        }
+        elseif ($state.Version -ne $expectedVersion) {
+            $changes.Add("version changed (now $($state.Version), manifest $expectedVersion)")
+        }
+        if ($null -eq $state.Modified -or $null -eq $expectedModified) {
+            $changes.Add("modified time cannot be read (now '$($state.Modified)', manifest '$expectedModified')")
+        }
+        elseif ($state.Modified -ne $expectedModified) {
+            $changes.Add("modified time changed (now $($state.Modified), manifest $expectedModified)")
+        }
+        $isModified = $changes.Count -gt 0
+        if ($isModified -and -not $IncludeModified) {
+            Add-LogRow -Source 'rollback' -Step 'Convert' -ObjectType 'file' -Url $url -Action 'manual' -Reason "Modified since the run: $($changes -join '; '); use -IncludeModified only after checking it"
             continue
         }
+        $matchReason = "UniqueId matched; version $($state.Version); modified $($state.Modified)"
+        if ($isModified) { $matchReason = "UniqueId matched; -IncludeModified given: $($changes -join '; ')" }
         if ($PSCmdlet.ShouldProcess($url, 'Move page created by the Convert module to the recycle bin')) {
             Assert-SeedTarget -Connection $conn -ServerRelativeUrl $srv
             try {
                 Remove-PnPFile -ServerRelativeUrl $srv -Recycle -Force -Connection $conn
-                Add-LogRow -Source 'rollback' -Step 'Convert' -ObjectType 'file' -Url $url -Action 'recycled' -Reason "UniqueId matched; version $($state.Version)"
+                Add-LogRow -Source 'rollback' -Step 'Convert' -ObjectType 'file' -Url $url -Action 'recycled' -Reason $matchReason
             }
             catch {
                 if (Test-SafetyStop $_) { throw }
@@ -527,7 +582,7 @@ try {
             }
         }
         else {
-            Add-LogRow -Source 'rollback' -Step 'Convert' -ObjectType 'file' -Url $url -Action (Get-NotDoneAction 'recycle') -Reason "UniqueId matched; version $($state.Version)"
+            Add-LogRow -Source 'rollback' -Step 'Convert' -ObjectType 'file' -Url $url -Action (Get-NotDoneAction 'recycle') -Reason $matchReason
         }
     }
 
