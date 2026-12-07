@@ -149,9 +149,102 @@ describe('scripts/RESET-SEED-SITE.ps1', () => {
 
   it('checks unique ids before removing seed files and Convert pages, and versions unless -IncludeModified', () => {
     expect(code).toMatch(/if \(\$state\.UniqueId -ne \$expectedId\)/);
-    expect(code).toMatch(/if \(\$state\.Version -ne \$expectedVersion -and -not \$IncludeModified\)/);
+    expect(code).toMatch(/elseif \(\$state\.Version -ne \$expectedVersion\)/);
+    expect(code).toMatch(/if \(\$isModified -and -not \$IncludeModified\)/);
     expect(resetText).toContain("$RollbackManifestSchema = 'classic-to-html-pages/rollback-manifest'");
-    ["'serverRelativeUrl'", "'uniqueId'", "'version'"].forEach((f) => expect(resetText).toContain(`Get-Prop $e ${f}`));
+    ["'serverRelativeUrl'", "'uniqueId'", "'version'", "'modifiedAt'"].forEach((f) => expect(resetText).toContain(`Get-Prop $e ${f}`));
+  });
+
+  describe('Convert pages: modified-time check (L-17a: a draft save changed Modified but not the 1.0 version)', () => {
+    const lines = resetText.split(/\r?\n/);
+    const fnBody = (name: string): string => {
+      const start = lines.findIndex((l) => l.indexOf(`function ${name} {`) === 0);
+      const end = lines.findIndex((l, i) => i > start && l === '}');
+      return start < 0 || end < 0 ? '' : lines.slice(start, end + 1).join('\n');
+    };
+    const sectionStart = resetText.indexOf('# 4. Pages created by the Convert module');
+    const section4 = resetText.slice(sectionStart, resetText.indexOf('# 5. List items'));
+    const section4Code = codeOf(section4);
+
+    it('finds the helpers and section 4 (sanity check for the parser)', () => {
+      expect(sectionStart).toBeGreaterThan(0);
+      expect(fnBody('Get-FileState')).not.toBe('');
+      expect(fnBody('ConvertTo-UtcSecond')).not.toBe('');
+    });
+
+    it('Get-FileState returns the Modified field as UTC ISO-8601 to the second', () => {
+      const body = fnBody('Get-FileState');
+      expect(body).toMatch(/Modified = ConvertTo-UtcSecond \$item\.FieldValues\['Modified'\]/);
+      expect(body).toMatch(/UniqueId = /);
+      expect(body).toMatch(/Version = /);
+    });
+
+    it('formats times with ToUniversalTime, InvariantCulture and yyyy-MM-ddTHH:mm:ssZ', () => {
+      const body = fnBody('ConvertTo-UtcSecond');
+      expect(body).toContain("$fmt = 'yyyy-MM-ddTHH:mm:ssZ'");
+      expect(body).toContain('$inv = [System.Globalization.CultureInfo]::InvariantCulture');
+      expect(body).toMatch(/\.ToUniversalTime\(\)\.ToString\(\$fmt, \$inv\)/);
+      // A DateTime of Kind Unspecified would otherwise be taken as local time by ToUniversalTime.
+      expect(body).toMatch(/\[DateTimeKind\]::Unspecified\) \{ \$dt = \[datetime\]::SpecifyKind\(\$dt, \[DateTimeKind\]::Utc\)/);
+      // Strings (manifest values) are parsed with the invariant culture, never the current one.
+      expect(body).toMatch(/\[DateTimeOffset\]::TryParse\(\$text, \$inv, \$styles, \[ref\]\$parsed\)/);
+      // Every ToString call in the helper passes the invariant culture.
+      const calls = body.match(/\.ToString\([^)]*\)/g) || [];
+      expect(calls.length).toBeGreaterThanOrEqual(3);
+      calls.forEach((call) => expect(call).toContain('$inv'));
+      // Unreadable values come back as $null (the caller then lists the page as manual).
+      expect(body).toMatch(/return \$null\s*\n\}$/);
+    });
+
+    it('reads the manifest modifiedAt as a raw value (not culture-formatted by string interpolation)', () => {
+      expect(section4).toContain("$expectedModified = ConvertTo-UtcSecond (Get-Prop $e 'modifiedAt')");
+      expect(section4).not.toMatch(/"\$\(Get-Prop \$e 'modifiedAt'\)"/);
+    });
+
+    it('treats a changed version OR a changed modified time as modified', () => {
+      expect(section4Code).toMatch(/elseif \(\$state\.Version -ne \$expectedVersion\) \{\s*\n\s*\$changes\.Add\(/);
+      expect(section4Code).toMatch(/elseif \(\$state\.Modified -ne \$expectedModified\) \{\s*\n\s*\$changes\.Add\(/);
+      expect(section4).toContain('modified time changed (now $($state.Modified), manifest $expectedModified)');
+      expect(section4).toContain('version changed (now $($state.Version), manifest $expectedVersion)');
+      expect(section4Code).toMatch(/\$isModified = \$changes\.Count -gt 0/);
+      // The old version-only check must not come back.
+      expect(section4Code).not.toMatch(/if \(\$state\.Version -ne \$expectedVersion -and -not \$IncludeModified\)/);
+    });
+
+    it('treats an unreadable version or modified time (current or manifest) as modified', () => {
+      expect(section4Code).toMatch(
+        /if \(\[string\]::IsNullOrWhiteSpace\(\$state\.Version\) -or \[string\]::IsNullOrWhiteSpace\(\$expectedVersion\)\) \{\s*\n\s*\$changes\.Add\(/
+      );
+      expect(section4Code).toMatch(/if \(\$null -eq \$state\.Modified -or \$null -eq \$expectedModified\) \{\s*\n\s*\$changes\.Add\(/);
+      expect(section4).toContain('modified time cannot be read');
+      expect(section4).toContain('version cannot be read');
+    });
+
+    it("logs a modified page as 'manual' with the reasons and skips it, unless -IncludeModified", () => {
+      const sec4Lines = section4.split(/\r?\n/);
+      const i = sec4Lines.findIndex((l) => /-Action 'manual'/.test(l) && /Modified since the run/.test(l));
+      expect(i).toBeGreaterThan(0);
+      expect(sec4Lines[i]).toContain("$($changes -join '; ')");
+      expect(sec4Lines[i - 1]).toMatch(/^\s*if \(\$isModified -and -not \$IncludeModified\) \{$/);
+      expect(sec4Lines[i + 1]).toMatch(/^\s*continue$/);
+    });
+
+    it('runs every check before the recycle guard, and keeps the site and UniqueId guards', () => {
+      const pos = (needle: string): number => section4Code.indexOf(needle);
+      const guard = pos('if ($PSCmdlet.ShouldProcess($url');
+      expect(guard).toBeGreaterThan(0);
+      [
+        'Test-UrlUnder -Url $srv -Root $SiteServerRelativeUrl',
+        'if ([string]::IsNullOrEmpty($expectedId))',
+        'if ($null -eq $state)',
+        'if ($state.UniqueId -ne $expectedId)',
+        'if ($isModified -and -not $IncludeModified)'
+      ].forEach((n) => {
+        expect(pos(n)).toBeGreaterThanOrEqual(0);
+        expect(pos(n)).toBeLessThan(guard);
+      });
+      expect(section4Code.slice(guard)).toMatch(/Assert-SeedTarget -Connection \$conn -ServerRelativeUrl \$srv\s*\n\s*try \{\s*\n\s*Remove-PnPFile -ServerRelativeUrl \$srv -Recycle/);
+    });
   });
 
   it('only acts inside the seed site', () => {

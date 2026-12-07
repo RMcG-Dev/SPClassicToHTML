@@ -618,11 +618,16 @@ $RollbackManifests = @(Get-ChildItem -LiteralPath $LocalDir -Filter '*rollback*.
 $RollbackManifests
 
 # 17a  Dry run - reads only and writes the log with "would-..." actions. Nothing is changed.
+#      A Convert page is listed as "manual" (not recycled) when its version label OR its Modified time differs
+#      from the rollback manifest, or either cannot be read. So a page someone edited after the Convert run is
+#      listed as manual even when its version did not change (libraries that keep only major versions leave
+#      the version at 1.0 after a draft save, but Modified moves). The Reason column says which one changed.
+#      Seed files (from the seed manifest) are checked by unique id only; the seed manifest has no modified time.
 & (Join-Path $RepoRoot 'scripts\RESET-SEED-SITE.ps1') -SiteUrl $SeedSiteUrl -ManifestPath $SeedManifests -RollbackManifestPath $RollbackManifests -ClientId $ClientId -WhatIf
 
 # 17b  WRITE - for real (type the site name; answer A = Yes to All once happy). Add -IncludeSubsites to also
 #      remove the /publishing and /blog subsites the seed created; add -IncludeModified only after checking the
-#      pages listed as modified in 17a.
+#      pages listed as manual ("Modified since the run") in 17a - it recycles them even if a person edited them.
 & (Join-Path $RepoRoot 'scripts\RESET-SEED-SITE.ps1') -SiteUrl $SeedSiteUrl -ManifestPath $SeedManifests -RollbackManifestPath $RollbackManifests -ClientId $ClientId
 
 # 17c  READ-ONLY - what went to the recycle bin, and what is left.
