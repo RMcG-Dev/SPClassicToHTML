@@ -159,6 +159,36 @@ describe('Scan control bar', () => {
     expect(r.container.querySelector('[data-card="sites"]')).not.toBeNull();
   });
 
+  test('shows results when run-finished arrives before the service has built the result (live run order)', async () => {
+    // EngineAssessmentService: the runner emits run-finished, then the service builds the result,
+    // then the start() promise resolves. Round 3 live run: the tabs kept saying "No results yet".
+    let finish: () => void = () => undefined;
+    class EngineOrderService extends FakeService {
+      public start(settings: Parameters<FakeService['start']>[0]): Promise<void> {
+        super.start(settings);
+        return new Promise<void>((resolve) => {
+          finish = () => {
+            this.emit({ type: 'run-finished', status: 'completed' });
+            this.result = demoResult();
+            resolve();
+          };
+        });
+      }
+    }
+    const s = new EngineOrderService();
+    const r = mount(s);
+    click(byAction(r.container, 'start'));
+    s.emit({ type: 'run-started', runId: 'r1', sitesInScope: 1 });
+    await act(async () => {
+      finish();
+      await Promise.resolve();
+    });
+    await flush();
+    expect(textOf(r.container)).toContain('Scan finished');
+    expect(textOf(r.container)).not.toContain('No results yet');
+    expect(r.container.querySelector('[data-card="sites"]')).not.toBeNull();
+  });
+
   test('cancel, then "Resume previous scan" when a checkpoint exists', () => {
     const s = new FakeService();
     const r = mount(s);

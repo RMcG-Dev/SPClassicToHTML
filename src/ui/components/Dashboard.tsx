@@ -82,6 +82,15 @@ export const Dashboard: React.FC<IDashboardProps> = (props) => {
     };
   }, [service]);
 
+  // The runner emits 'run-finished' before the service has built the result (Round 3 live run: the
+  // scan finished but the tabs kept saying 'No results yet'), so read the result again when the run's
+  // promise settles.
+  const refreshResult = (): void => {
+    if (!mounted.current) return;
+    setResult(service.getResult());
+    setHasCheckpoint(service.hasCheckpoint());
+  };
+
   const fail = (e: unknown): void => {
     if (mounted.current) dispatch({ type: 'request-failed', message: errorText(e) });
   };
@@ -91,7 +100,7 @@ export const Dashboard: React.FC<IDashboardProps> = (props) => {
     setResult(undefined);
     dispatch({ type: 'start-requested' });
     try {
-      service.start(build.settings).catch(fail);
+      service.start(build.settings).then(refreshResult).catch(fail);
     } catch (e) {
       fail(e);
     }
@@ -99,7 +108,7 @@ export const Dashboard: React.FC<IDashboardProps> = (props) => {
   const onResumeAny = (): void => {
     dispatch({ type: 'resume-requested' });
     try {
-      service.resume().catch(fail);
+      service.resume().then(refreshResult).catch(fail);
     } catch (e) {
       fail(e);
     }
