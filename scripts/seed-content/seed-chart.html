@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <title>Seed chart HTML page</title>
-  <!-- Chart.js from the Microsoft-managed CDN. The host and path are PLACEHOLDERS (FINDINGS F-02, UNVERIFIED);
-       replace them with the published Microsoft CDN address once confirmed (LIVE-RUN-COMMANDS step L-6). -->
+  <!-- Chart.js from a CDN URL. Under the HTML page CSP (FINDINGS, Round 3 live verification) this does NOT load;
+       a compliant page names chart.js in a ka-lib-manifest instead. Kept as a negative example for the scanner. -->
   <script src="https://res.cdn.office.net/htmlpages/libs/chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
     body { font-family: "Segoe UI", sans-serif; margin: 24px; }

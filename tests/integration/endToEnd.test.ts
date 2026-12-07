@@ -96,7 +96,8 @@ describe('end-to-end over the demo tenant (MockProvider, no tenant contact)', ()
     };
     expect(risk('seed-clean.html')).toBe('low');
     expect(risk('seed-external.html')).toBe('high');
-    expect(risk('seed-chart.html')).toBe('medium');
+    // Round 3 (L-10): an external script, even from a Microsoft CDN, is blocked by the HTML page CSP.
+    expect(risk('seed-chart.html')).toBe('high');
     expect(risk('external-scripts.html')).toBe('high');
     expect(risk('local-storage.html')).toBe('high');
     const hostile = result.htmlPages.filter((p) => p.fileName === 'hostile-ai-text.html')[0];
