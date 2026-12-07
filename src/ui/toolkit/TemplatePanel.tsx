@@ -25,6 +25,7 @@ import type {
 import { downloadText, MIME, safeFileName } from '../download';
 import { format } from '../format';
 import styles from '../components/Dashboard.module.scss';
+import { withHtmlPageBom } from '../../engine/toolkit/templates';
 import { SandboxPreview } from './SandboxFrame';
 import {
   EMPTY_FORM,
@@ -171,7 +172,8 @@ const GeneratedView: React.FC<{ generated: IGeneratedHtml; sanitise: (html: stri
           onClick={() => {
             try {
               setDlError(undefined);
-              downloadText(safeFileName(generated.fileName), generated.html, MIME.html);
+              // Site Pages HTML is UTF-8 WITH a BOM (tenant /_html guidance); the preview keeps the html without it.
+              downloadText(safeFileName(generated.fileName), withHtmlPageBom(generated.html), MIME.html);
             } catch (e) {
               setDlError(format(strings.TkDownloadFailed, errorText(e)));
             }

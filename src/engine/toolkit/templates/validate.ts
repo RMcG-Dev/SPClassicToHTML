@@ -15,6 +15,8 @@ export const LIMITS = {
   kpiNote: 300,
   logoAlt: 150,
   url: 2048,
+  /** Largest embedded logo (data: address), in characters: 256 KB of base64 text. */
+  logoDataChars: 256 * 1024,
   sections: 20,
   cards: 24,
   kpis: 12
@@ -123,6 +125,16 @@ export function classifyUrl(
   return { kind: 'relative' };
 }
 
+/**
+ * An embedded raster logo: `data:image/(png|jpeg|gif|webp);base64,<base64>` within the size cap.
+ * SVG is not accepted (it can carry markup); nothing else is ever fetched or embedded here.
+ */
+export function isEmbeddedLogo(raw: string): boolean {
+  if (!raw || raw.length > LIMITS.logoDataChars) return false;
+  const m = /^data:image\/(png|jpeg|gif|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(raw);
+  return !!m && m[2].length % 4 === 0;
+}
+
 /** Parses a leading number from a KPI value such as '1,234', '-5.5 %', '$12k' ('12'). */
 export function parseKpiNumber(value: string): number | undefined {
   const m = /^[^0-9-]{0,4}(-?\d{1,15}(?:,\d{3}){0,5}(?:\.\d{1,6})?)/.exec(value);
@@ -180,12 +192,12 @@ export function validateParameters(
 
   // ---- Logo ----
   let logo: ICleanLogo | undefined;
+  // Round 3: SharePoint HTML pages load images only from data: or blob: (CSP img-src data: blob:), so
+  // any address, including this tenant's, would show a broken image. Only an embedded raster image is
+  // accepted (isEmbeddedLogo); everything else is left out with a warning.
   const rawLogo = asString(p.logoUrl).trim();
   if (rawLogo) {
-    const kind = classifyUrl(rawLogo);
-    const sameTenant = kind.kind === 'https' && hostAllowed(kind.host, tenantHosts || []);
-    const serverRelative = kind.kind === 'relative' && rawLogo.charAt(0) === '/';
-    if (sameTenant || serverRelative) {
+    if (isEmbeddedLogo(rawLogo)) {
       const alt = cleanText(p.logoAlt, LIMITS.logoAlt, 'The logo description', warnings);
       if (!alt) {
         warnings.push({
@@ -194,14 +206,14 @@ export function validateParameters(
         });
       }
       logo = { src: rawLogo, alt };
-      warnings.push({
-        ruleId: 'TPL-LOGO-SANDBOX',
-        text: 'HTML pages run in a sandbox that only loads embedded (data:) images, so the logo may not display. Consider embedding the image as a data URI before uploading.'
-      });
     } else {
       warnings.push({
         ruleId: 'TPL-LOGO-REJECTED',
-        text: 'The logo address must be an https address in this tenant or a server-relative path starting with "/", so the logo was left out.'
+        text:
+          'SharePoint HTML pages show only embedded images: every image address is blocked, including addresses in this tenant. ' +
+          'The logo must be an embedded PNG, JPEG, GIF or WebP image (a data: address) of at most ' +
+          Math.floor(LIMITS.logoDataChars / 1024) +
+          ' KB of text, so it was left out.'
       });
     }
   }
@@ -251,7 +263,7 @@ export function validateParameters(
           if (kind.kind === 'https' && !hostAllowed(kind.host, tenantHosts || [])) {
             warnings.push({
               ruleId: 'TPL-LINK-EXTERNAL',
-              text: `The link on card ${i + 1} goes outside this tenant; it works only if the domain is on the site's HTML Field Security allow list.`
+              text: `The link on card ${i + 1} goes outside this tenant. SharePoint HTML pages open links only to this tenant's SharePoint and a short Microsoft list, so it will probably not open.`
             });
           }
         }

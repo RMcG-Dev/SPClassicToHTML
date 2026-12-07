@@ -3,8 +3,14 @@
  *
  * Rules every template follows:
  * - Every parameter is validated (validate.ts) and every string is escaped with escapeHtml.
- * - No external resources: no <link>, no <script>, no web fonts, no url() in CSS. The only possible
- *   reference is an optional same-tenant or server-relative logo, which the sandbox may not load.
+ * - No external resources: no <link>, no <script>, no web fonts, no url() in CSS, no image address.
+ *   SharePoint HTML pages run under a CSP that loads nothing from any address (img-src data: blob:),
+ *   so an optional logo is accepted only as an embedded data: image (validate.ts).
+ * - Host theme opt-in (<meta name="ms-sp-host-theme" content="live">): colours and the body font read
+ *   the host's Fluent CSS variables, with the site colours as fallbacks (styles.ts).
+ * - No page-level CSP meta: the SharePoint host enforces its own CSP on HTML pages.
+ * - The generated `html` has no byte order mark (it feeds the preview and the checks). Files saved or
+ *   downloaded for Site Pages must be UTF-8 WITH a BOM: use withHtmlPageBom().
  * - Landmarks (header, main, footer), a skip link, one h1, headings in order, focus-visible outlines,
  *   reduced-motion and forced-colors support, and reflow at 320px.
  * - Colours come from the theme tokens after ensureContrast, and every pair used is returned in
@@ -39,20 +45,10 @@ const P_SUBTITLE: ITemplateParameterDef = {
   required: false,
   maxLength: LIMITS.subtitle
 };
-const P_LOGO: ITemplateParameterDef = {
-  name: 'logoUrl',
-  label: 'Logo address (this tenant)',
-  kind: 'url',
-  required: false,
-  maxLength: LIMITS.url
-};
-const P_LOGO_ALT: ITemplateParameterDef = {
-  name: 'logoAlt',
-  label: 'Logo description',
-  kind: 'text',
-  required: false,
-  maxLength: LIMITS.logoAlt
-};
+// Round 3: the "Logo address (this tenant)" field was removed from every template. HTML pages block
+// every image address (CSP img-src data: blob:), so a tenant address produced a broken image. A
+// caller may still pass logoUrl as an embedded data: image (validate.ts); a picker that embeds a
+// chosen image is a later decision for the owner.
 const P_LANG: ITemplateParameterDef = {
   name: 'lang',
   label: 'Page language (for example en-GB)',
@@ -90,26 +86,26 @@ export const HTML_TEMPLATES: IHtmlTemplate[] = [
     id: 'landing',
     name: 'Landing page',
     description: 'A banner with the title, a set of content sections and optional quick-link cards.',
-    parameters: [P_TITLE, P_SUBTITLE, P_LOGO, P_LOGO_ALT, P_LANG, P_SECTIONS, P_CARDS]
+    parameters: [P_TITLE, P_SUBTITLE, P_LANG, P_SECTIONS, P_CARDS]
   },
   {
     id: 'article',
     name: 'Article',
     description: 'A single readable article: title, lead paragraph and headed sections.',
-    parameters: [P_TITLE, P_SUBTITLE, P_LOGO, P_LOGO_ALT, P_LANG, P_SECTIONS]
+    parameters: [P_TITLE, P_SUBTITLE, P_LANG, P_SECTIONS]
   },
   {
     id: 'card-gallery',
     name: 'Card gallery',
     description: 'A responsive grid of cards, each with a title, short text and an optional link.',
-    parameters: [P_TITLE, P_SUBTITLE, P_LOGO, P_LOGO_ALT, P_LANG, { ...P_CARDS, required: true }]
+    parameters: [P_TITLE, P_SUBTITLE, P_LANG, { ...P_CARDS, required: true }]
   },
   {
     id: 'kpi',
     name: 'Key figures',
     description:
       'Key figures as tiles, a simple bar chart drawn with CSS (with a data table) and optional commentary.',
-    parameters: [P_TITLE, P_SUBTITLE, P_LOGO, P_LOGO_ALT, P_LANG, P_KPIS, P_SECTIONS]
+    parameters: [P_TITLE, P_SUBTITLE, P_LANG, P_KPIS, P_SECTIONS]
   }
 ];
 
@@ -291,6 +287,17 @@ function unique(list: string[]): string[] {
   return list.filter((x, i) => list.indexOf(x) === i);
 }
 
+/** UTF-8 byte order mark: SharePoint HTML pages are saved as UTF-8 WITH a BOM. */
+export const HTML_PAGE_BOM = String.fromCharCode(0xfeff);
+
+/**
+ * The text of a generated page as it is saved or downloaded for Site Pages: one leading BOM (never
+ * doubled). The preview and the checks use the html without it.
+ */
+export function withHtmlPageBom(html: string): string {
+  return html.charAt(0) === HTML_PAGE_BOM ? html : HTML_PAGE_BOM + html;
+}
+
 export const generateHtmlTemplate: GenerateHtmlTemplate = (templateId, params, tokens, options) => {
   const template = HTML_TEMPLATES.filter((t) => t.id === templateId)[0];
   if (!template) throw new Error('Unknown template id');
@@ -312,6 +319,7 @@ export const generateHtmlTemplate: GenerateHtmlTemplate = (templateId, params, t
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ms-sp-host-theme" content="live">
 <title>${escapeHtml(clean.title)}</title>
 <style>
 ${css}

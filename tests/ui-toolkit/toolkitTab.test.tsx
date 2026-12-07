@@ -229,7 +229,18 @@ describe('templates', () => {
       expect(cap.downloads.length).toBe(1);
       expect(cap.downloads[0].fileName).toBe('landing.html');
       expect(cap.downloads[0].blob.type).toBe('text/html;charset=utf-8');
-      expect(await blobText(cap.downloads[0].blob)).toBe(svc.generated.html);
+      // Round 3: the downloaded bytes start with the UTF-8 BOM (EF BB BF), then exactly the generated html.
+      const bytes = new Uint8Array(
+        await new Promise<ArrayBuffer>((resolve, reject) => {
+          const fr = new FileReader();
+          fr.onload = () => resolve(fr.result as ArrayBuffer);
+          fr.onerror = () => reject(fr.error);
+          fr.readAsArrayBuffer(cap.downloads[0].blob);
+        })
+      );
+      expect(Array.from(bytes.subarray(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
+      expect(Buffer.from(bytes.subarray(3)).toString('utf8')).toBe(svc.generated.html);
+      expect((await blobText(cap.downloads[0].blob)).replace(/^\uFEFF/, '')).toBe(svc.generated.html);
     } finally {
       cap.restore();
     }
