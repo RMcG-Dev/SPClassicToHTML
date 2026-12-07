@@ -10,8 +10,8 @@ step that is not PASS. Never repeat a completed WRITE step: check the tenant sta
   downloaded-file mark that RemoteSigned refuses; D-065).
 - The PnP sign-in token is cached. A deploy once stalled at sign-in with no prompt; stopping it and re-running
   the deploy step alone (DEPLOY-ONLY.ps1) reused the cached sign-in.
-- The built-in browser pane does not save downloads to disk. Exports and manifests were read from the page and
-  saved to the local folder by hand.
+- In the built-in browser pane a download opens a Save dialog on the owner's desktop. Exports and manifests were
+  read from the page and saved to the local folder by hand.
 
 ## Done
 - L-0, L-1a, L-2 (2026-12-05). L-1c to L-1g, L-3b, L-4, L-8a, L-8b, L-3, L-5, L-13, L-7, L-11a/c/d, L-10,

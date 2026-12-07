@@ -53,7 +53,7 @@ Each round is capped at six committed items. Everything here is design notes onl
 ## Round 3 (from the live run; not committed items)
 - **B-37** Convert: two-column wiki content is written into ONE text web part in the left column of a two-column section (L-14d). Split the wiki layout's columns into the section's columns.
 - **B-38** Convert: load a saved rollback manifest into the web part, so a wave can be rolled back after a page reload or in another session (today only the same browser session, or RESET-SEED-SITE.ps1 for seed sites).
-- **B-39** Exports and manifests: the Claude desktop browser pane does not save downloads, so live runs there had to read files from the page. Real browsers are unaffected; consider an optional "copy to clipboard" for the rollback manifest.
+- **B-39** Exports and manifests: in the Claude desktop browser pane each download opens a Save dialog on the owner's desktop, so an unattended run cannot save them; the live run read them from the page instead. Real browsers are unaffected; consider an optional "copy to clipboard" for the rollback manifest.
 - **B-40** Control-centre header: show the data source and scan scope next to the title, so a reader can tell a live scan from demo data at a glance.
 - **B-41** Seed script: wait for the HtmlPages feature on a new site (it arrives some minutes after creation) before S8, or re-run S8 with -ExistingSeedSite; record a list id for S9 so RESET can remove the list.
 - **B-42** Toolkit: Card gallery and Key figures were not generated live (need at least one item); include them in the next live check.

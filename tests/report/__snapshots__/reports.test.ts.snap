@@ -1732,7 +1732,7 @@ exports[`JSON report matches the snapshot 1`] = `
       "metadataNotes": [
         {
           "ruleId": "PLAN-META-AUTHOR",
-          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. The original page keeps its author, editor and dates, and the note at the top of the new page links to it and gives its last modified date when it is known."
         },
         {
           "ruleId": "PLAN-META-VERSIONS",
@@ -1777,7 +1777,7 @@ exports[`JSON report matches the snapshot 1`] = `
       "metadataNotes": [
         {
           "ruleId": "PLAN-META-AUTHOR",
-          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. The original page keeps its author, editor and dates, and the note at the top of the new page links to it and gives its last modified date when it is known."
         },
         {
           "ruleId": "PLAN-META-VERSIONS",
@@ -1886,7 +1886,7 @@ exports[`JSON report matches the snapshot 1`] = `
       "metadataNotes": [
         {
           "ruleId": "PLAN-META-AUTHOR",
-          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. The original page keeps its author, editor and dates, and the note at the top of the new page links to it and gives its last modified date when it is known."
         },
         {
           "ruleId": "PLAN-META-VERSIONS",
@@ -1953,7 +1953,7 @@ exports[`JSON report matches the snapshot 1`] = `
       "metadataNotes": [
         {
           "ruleId": "PLAN-META-AUTHOR",
-          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. The original page keeps its author, editor and dates, and the note at the top of the new page links to it and gives its last modified date when it is known."
         },
         {
           "ruleId": "PLAN-META-VERSIONS",
@@ -2000,7 +2000,7 @@ exports[`JSON report matches the snapshot 1`] = `
       "metadataNotes": [
         {
           "ruleId": "PLAN-META-AUTHOR",
-          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. The original page keeps its author, editor and dates, and the note at the top of the new page links to it and gives its last modified date when it is known."
         },
         {
           "ruleId": "PLAN-META-VERSIONS",
@@ -2059,7 +2059,7 @@ exports[`JSON report matches the snapshot 1`] = `
       "metadataNotes": [
         {
           "ruleId": "PLAN-META-AUTHOR",
-          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. The original page keeps its author, editor and dates, and the note at the top of the new page links to it and gives its last modified date when it is known."
         },
         {
           "ruleId": "PLAN-META-VERSIONS",
@@ -2137,7 +2137,7 @@ exports[`JSON report matches the snapshot 1`] = `
       "metadataNotes": [
         {
           "ruleId": "PLAN-META-AUTHOR",
-          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. The original page keeps its author, editor and dates, and the note at the top of the new page links to it and gives its last modified date when it is known."
         },
         {
           "ruleId": "PLAN-META-VERSIONS",
@@ -2198,7 +2198,7 @@ exports[`JSON report matches the snapshot 1`] = `
       "metadataNotes": [
         {
           "ruleId": "PLAN-META-AUTHOR",
-          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item."
+          "text": "Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. The original page keeps its author, editor and dates, and the note at the top of the new page links to it and gives its last modified date when it is known."
         },
         {
           "ruleId": "PLAN-META-VERSIONS",
