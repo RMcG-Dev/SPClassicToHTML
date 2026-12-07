@@ -272,3 +272,28 @@ Microsoft Learn: graph/api/sitepage-create; graph/api/sitepage-create-webpart; g
 
 ### F-13a Page CSP and the sandbox frame (UNVERIFIED, added at the end of Round 2)
 SharePoint Online now enforces a Content Security Policy for script sources (Message center MC1193419; https://learn.microsoft.com/sharepoint/dev/spfx/content-securty-policy-trusted-script-sources). Under the HTML specification a `srcdoc` iframe inherits the embedding page's policy container, so SharePoint's CSP may also apply inside our sandbox frame and block the nonce'd inline axe script and inline template previews. The Chromium check in this session ran outside SharePoint. Fallback already in place: static accessibility and brand rules always run, and the report says when axe did not run. Live check: L-15. If axe is blocked, options for Round 3: serve the audit document from a Blob URL or a packaged asset instead of `srcdoc` (BACKLOG B-31).
+
+---
+
+# Round 3 live verification (2026-12-08)
+
+Checked on the owner's test tenant (the test site and a new seed site) during the Round 3 live steps. Evidence is in LIVE-RESULTS-R1.md and LIVE-RESULTS-R2.md; raw output stays in the owner's local folder.
+
+## Moved from UNVERIFIED to VERIFIED
+- **F-02 HTML pages on the tenant: VERIFIED.** Feature HtmlPages (b35f1374-dbc0-454a-973c-2a0ab62d5afa) is active at WEB scope on the test site (L-1d) and on the seed site (L-11c). On a newly created site it arrived asynchronously, some minutes after creation, so a seed run straight after site creation does not see it.
+- **F-04 Script Editor content: VERIFIED exposed.** GetLimitedWebPartManager(scope=1) returns the Script Editor's Content property (L-7a), and the live scan found both seeded Script Editor scripts and the Content Editor content link (L-6).
+- **F-04 custom script state: VERIFIED readable.** DenyAddAndCustomizePages reads as Enabled on the test site (L-1g); CustomScriptSafeDomains is readable and empty (L-7c, L-11d).
+- **F-04 web part page detection: CORRECTED.** A web part page uploaded as a file has an EMPTY HTML_x0020_File_x0020_Type and the plain Document content type (L-7d), so PnP rule 1 misses it. The scanner now also reads `meta:progid="SharePoint.WebPartPage.Document"` from the page directive; the live scan reports both seeded web part pages as Web part page (L-6).
+- **F-07 modern page creation with delegated REST: VERIFIED.** The Convert module created two draft modern pages through `/_api/sitepages/pages` as the signed-in user, and reconciliation read them back (L-14). New fact: SharePoint turns spaces in the requested file name into hyphens ("How To Use This Library-modern.aspx" became "How-To-Use-This-Library-modern.aspx").
+- **F-12 "Allow HTML files" through REST: VERIFIED not exposed.** Neither the Site Pages list nor its root folder properties expose it (L-11a).
+- **F-12 and F-10 how an HTML page is saved: CORRECTED.** The tenant's /_html guidance (L-10) says an HTML page in Site Pages is created with `POST /_api/sitepages/pages` (Name `<x>.html`, the HTML Page content type `0x0101009D1CB255DA76424F860D91F20E6C411800EE3B4FE2C29A4DCDB55229ADEB3DBFE4`) and then saved with `POST /_api/htmlpages/pages(<id>)/save(...)`, UTF-8 with BOM, at most 10 MiB. A document-library upload does not create an HTML page.
+- **F-13a page CSP: VERIFIED.** (1) HTML pages run in `<iframe sandbox="allow-scripts">` with `default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src data: blob:; connect-src 'none'; ...` (L-10): no external URL of any kind loads, same tenant and Microsoft CDNs included. (2) On a SharePoint page hosting the web part, a sandboxed `srcdoc` frame with its own nonce'd inline script did NOT run (probe on the seed site's control-centre page): the host page's header CSP applies, so the toolkit's axe check cannot run in a `srcdoc` frame there; the static rules still run.
+- **F-01 classic publishing on this tenant: OBSERVED.** The tenant already refuses classic publishing feature activation and subsite creation (L-8b), before the 1 March 2027 date in F-01. Treat that date as the latest, not the earliest, a tenant may block it.
+
+## Still UNVERIFIED
+- F-08 setting Author, Editor, Created and Modified on a created page (not exercised; B-21).
+- How an `.html` file renders in Site Pages with "Allow HTML files" off, and the content type an HTML page carries (L-15b not authorised; no HTML page on either site).
+- Publishing pages and blog posts on a live scan (S3, S4, S12 could not be seeded) and HTML page risk on real HTML pages (S8 not seeded).
+- The web part's rollback against live pages (L-14f/g not performed; the panel was lost after re-planning, fixed in Round 3 Phase F).
+- Granting and removing scan-account access (L-16 ran the no-op path only).
+- Throttling and coverage on a large tenant; the tenant-wide scan (not authorised).
