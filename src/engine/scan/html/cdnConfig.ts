@@ -1,38 +1,63 @@
 /**
- * CDN configuration for the HTML page analyser (WS-C).
+ * Library and host configuration for the HTML page analyser (WS-C; corrected in Round 3, WS-Q).
  *
- * PLACEHOLDER - UNVERIFIED (FINDINGS F-02). Microsoft states that HTML pages support only
- * Chart.js, Mermaid, React (and ReactDOM), Fluent UI and Babylon.js "from a Microsoft-managed CDN",
- * but it does not publish the CDN host names or URL patterns. The host list below is a conservative
- * placeholder of Microsoft-owned hosts. It must be confirmed on a live tenant (LIVE-RUN-COMMANDS
- * step L-6) and edited here; nothing else in the analyser needs to change.
+ * Platform contract (SharePoint /_html guidance, FINDINGS F-02 and F-10): HTML pages render in
+ * `<iframe sandbox="allow-scripts">` under a Content Security Policy with `default-src 'none'`,
+ * `script-src 'unsafe-inline' 'unsafe-eval'`, `style-src 'unsafe-inline'`, `img-src`/`font-src`/`media-src`
+ * `data: blob:` and `connect-src 'none'`. No external URL of any kind loads: not a public CDN, not a
+ * Microsoft CDN and not this tenant. Libraries are available only BY NAME through a
+ * `<script type="application/json" class="ka-lib-manifest">` block; the host injects pinned bytes inline.
  *
- * Rules applied by the analyser:
- *  - 'microsoft-cdn-supported' only when BOTH the host is in MICROSOFT_CDN_HOSTS AND the file is
- *    recognised as one of the five supported libraries.
- *  - The same library on any other host (for example cdnjs, jsDelivr, unpkg) is 'blocked-other', with a
- *    reason suggesting the Microsoft-managed CDN build.
+ * Nothing in this file allows a URL. The host lists are used only to word reasons ("a Microsoft CDN",
+ * "a public CDN"); the library patterns recognise a library loaded by URL so the reason can name the
+ * ka-lib-manifest entry to use instead.
  */
 
-/** Microsoft-owned hosts treated as the Microsoft-managed CDN. PLACEHOLDER, see the file header. */
+/** Names accepted in a ka-lib-manifest (exact, lower case; versions are ignored by the host). */
+export const KA_LIB_NAMES: ReadonlyArray<string> = [
+  'babylon',
+  'chart.js',
+  'd3',
+  'topojson-client',
+  'world-countries-110m',
+  'us-counties-10m',
+  '@floating-ui/core',
+  '@floating-ui/dom',
+  'lucide',
+  'gsap',
+  'mermaid',
+  'react',
+  'fluentui'
+];
+
+/** At most this many ka-lib-manifest entries per page. */
+export const KA_LIB_MAX_ENTRIES = 6;
+/** At most this many ka-livedata-manifest items per page (union of all blocks); over it, ALL results are dropped. */
+export const KA_LIVEDATA_MAX_ITEMS = 32;
+
+export function isKnownKaLibName(name: string): boolean {
+  return KA_LIB_NAMES.indexOf(name) >= 0;
+}
+
+/**
+ * Microsoft-owned CDN hosts. Used ONLY to word reasons: a reference to these hosts is blocked like any
+ * other URL. (Round 1 treated them as an allowed "Microsoft-managed CDN"; the platform has no such CDN.)
+ */
 export const MICROSOFT_CDN_HOSTS: ReadonlyArray<string> = [
   'res.cdn.office.net',
   'res-1.cdn.office.net',
   'static2.sharepointonline.com',
-  'appsforoffice.microsoft.com'
+  'appsforoffice.microsoft.com',
+  'ajax.aspnetcdn.com'
 ];
 
-/**
- * Well-known public CDNs. Used only to word reasons ("public CDN"); classification does not depend on it.
- * ajax.aspnetcdn.com is Microsoft-operated but is a general-purpose public CDN, not the HTML pages CDN.
- */
+/** Well-known public CDNs. Used only to word reasons; classification does not depend on it. */
 export const PUBLIC_CDN_HOSTS: ReadonlyArray<string> = [
   'cdnjs.cloudflare.com',
   'cdn.jsdelivr.net',
   'unpkg.com',
   'code.jquery.com',
   'ajax.googleapis.com',
-  'ajax.aspnetcdn.com',
   'stackpath.bootstrapcdn.com',
   'maxcdn.bootstrapcdn.com',
   'esm.sh',
@@ -43,37 +68,35 @@ export const PUBLIC_CDN_HOSTS: ReadonlyArray<string> = [
 export interface ILibraryPattern {
   /** Normalised library name reported in IExternalDependency.library. */
   name: string;
-  /** True for the five libraries Microsoft supports in HTML pages (F-02). */
+  /** True when SharePoint provides the library to HTML pages by name (ka-lib-manifest). */
   supported: boolean;
+  /** The ka-lib-manifest name to declare instead of the URL (supported libraries only). */
+  manifestName?: string;
   /** Tested against the lower-cased URL path (no query or hash). */
   patterns: RegExp[];
 }
 
-/** Library detection by file name / path. Order matters: more specific names first (react-dom before react). */
+/**
+ * Library detection by file name / path. Order matters: more specific names first (Fluent UI, whose paths
+ * contain /react/, before react-dom, and react-dom before react).
+ */
 export const LIBRARY_PATTERNS: ReadonlyArray<ILibraryPattern> = [
   {
     name: 'chart.js',
     supported: true,
+    manifestName: 'chart.js',
     patterns: [/\/chart\.js(@[^\/]*)?\//, /\/chart(\.umd|\.bundle|\.esm)?(\.min)?\.m?js$/]
   },
   {
     name: 'mermaid',
     supported: true,
+    manifestName: 'mermaid',
     patterns: [/\/mermaid(@[^\/]*)?\//, /\/mermaid(\.esm|\.core)?(\.min)?\.m?js$/]
-  },
-  {
-    name: 'react-dom',
-    supported: true,
-    patterns: [/\/react-dom(@[^\/]*)?\//, /\/react-dom(\.production|\.development)?(\.min)?\.m?js$/]
-  },
-  {
-    name: 'react',
-    supported: true,
-    patterns: [/\/react(@[^\/]*)?\//, /\/react(\.production|\.development)?(\.min)?\.m?js$/]
   },
   {
     name: 'fluent-ui',
     supported: true,
+    manifestName: 'fluentui',
     patterns: [
       /\/@fluentui\//,
       /\/fluentui[^\/]*\//,
@@ -83,18 +106,66 @@ export const LIBRARY_PATTERNS: ReadonlyArray<ILibraryPattern> = [
     ]
   },
   {
+    name: 'react-dom',
+    supported: true,
+    manifestName: 'react',
+    patterns: [/\/react-dom(@[^\/]*)?\//, /\/react-dom(\.production|\.development)?(\.min)?\.m?js$/]
+  },
+  {
+    name: 'react',
+    supported: true,
+    manifestName: 'react',
+    patterns: [/\/react(@[^\/]*)?\//, /\/react(\.production|\.development)?(\.min)?\.m?js$/]
+  },
+  {
     name: 'babylon.js',
     supported: true,
+    manifestName: 'babylon',
     patterns: [/\/babylonjs(@[^\/]*)?\//, /\/babylon(\.max|\.min)?\.js$/, /\/babylon\.[\w.-]*\.js$/]
   },
-  // Common libraries that are NOT supported in HTML pages; named only to make reasons clearer.
+  {
+    name: 'd3',
+    supported: true,
+    manifestName: 'd3',
+    patterns: [/\/d3(@[^\/]*)?\//, /\/d3(\.v\d+)?(\.min)?\.js$/]
+  },
+  {
+    name: 'topojson-client',
+    supported: true,
+    manifestName: 'topojson-client',
+    patterns: [/\/topojson(-client)?(@[^\/]*)?\//, /\/topojson(-client)?(\.min)?\.js$/]
+  },
+  {
+    name: '@floating-ui/dom',
+    supported: true,
+    manifestName: '@floating-ui/dom',
+    patterns: [/\/@floating-ui\/dom(@[^\/]*)?\//, /\/floating-ui\.dom(\.umd)?(\.min)?\.m?js$/]
+  },
+  {
+    name: '@floating-ui/core',
+    supported: true,
+    manifestName: '@floating-ui/core',
+    patterns: [/\/@floating-ui\/core(@[^\/]*)?\//, /\/floating-ui\.core(\.umd)?(\.min)?\.m?js$/]
+  },
+  {
+    name: 'lucide',
+    supported: true,
+    manifestName: 'lucide',
+    patterns: [/\/lucide(@[^\/]*)?\//, /\/lucide(\.min)?\.js$/]
+  },
+  {
+    name: 'gsap',
+    supported: true,
+    manifestName: 'gsap',
+    patterns: [/\/gsap(@[^\/]*)?\//, /\/gsap(\.min)?\.js$/]
+  },
+  // Common libraries that SharePoint does NOT provide; named only to make reasons clearer.
   { name: 'jquery', supported: false, patterns: [/\/jquery(@[^\/]*)?\//, /\/jquery([-.][\w.]*)?\.js$/] },
   {
     name: 'bootstrap',
     supported: false,
     patterns: [/\/bootstrap(@[^\/]*)?\//, /\/bootstrap([-.][\w.]*)?\.(js|css)$/]
   },
-  { name: 'd3', supported: false, patterns: [/\/d3(@[^\/]*)?\//, /\/d3(\.v\d+)?(\.min)?\.js$/] },
   { name: 'lodash', supported: false, patterns: [/\/lodash(@[^\/]*)?\//, /\/lodash(\.min)?\.js$/] },
   { name: 'moment', supported: false, patterns: [/\/moment(@[^\/]*)?\//, /\/moment(\.min)?\.js$/] },
   {
@@ -109,6 +180,8 @@ export const LIBRARY_PATTERNS: ReadonlyArray<ILibraryPattern> = [
 export interface ILibraryMatch {
   name: string;
   supported: boolean;
+  /** The ka-lib-manifest name to declare instead (supported libraries only). */
+  manifestName?: string;
   /** Version when it can be read from the path (name@1.2.3 or /1.2.3/). */
   version?: string;
 }
@@ -124,7 +197,9 @@ export function detectLibrary(pathname: string): ILibraryMatch | undefined {
           /@(\d+(?:\.\d+){0,2})/.exec(p) ||
           /\/v?(\d+\.\d+(?:\.\d+)?)\//.exec(p) ||
           /[-.]v?(\d+\.\d+(?:\.\d+)?)(?:\.min|\.slim\.min|\.slim)?\.m?js$/.exec(p);
-        return { name: lib.name, supported: lib.supported, version: v ? v[1] : undefined };
+        const match: ILibraryMatch = { name: lib.name, supported: lib.supported, version: v ? v[1] : undefined };
+        if (lib.manifestName) match.manifestName = lib.manifestName;
+        return match;
       }
     }
   }

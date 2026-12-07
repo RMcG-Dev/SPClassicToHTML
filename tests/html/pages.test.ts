@@ -21,19 +21,23 @@ describe('seed pages (SEED-SPEC S8)', () => {
     expect(a.dependencies.filter((d) => d.sandboxIncompatible).length).toBe(2);
   });
 
-  it('seed-chart.html is medium risk (Chart.js from the Microsoft CDN placeholder, external source link)', () => {
+  // Round 3 (WS-Q): Round 1 rated this page medium, treating Chart.js on a Microsoft CDN host as allowed,
+  // and low once the source link was allow-listed. No URL loads in an HTML page, whatever the host.
+  it('seed-chart.html is high risk: Chart.js from a Microsoft CDN URL is blocked; declare it in a ka-lib-manifest', () => {
     const a = analyseFixture('seed-chart.html');
-    expect(a.risk).toBe('medium');
+    expect(a.risk).toBe('high');
     const chart = a.dependencies.filter((d) => d.kind === 'script')[0];
-    expect(chart.originClass).toBe('microsoft-cdn-supported');
+    expect(chart.originClass).toBe('blocked-other');
+    expect(chart.sandboxIncompatible).toBe(true);
     expect(chart.library).toBe('chart.js@4.4.0');
+    expect(chart.reason.text).toContain('ka-lib-manifest');
     expect(ruleIds(a)).toEqual(
-      expect.arrayContaining(['HTML-DEP-LINK-ALLOW-LIST', 'HTML-DEP-MICROSOFT-CDN'])
+      expect.arrayContaining(['HTML-DEP-LINK-ALLOW-LIST', 'HTML-DEP-PUBLIC-CDN-SUPPORTED-LIBRARY'])
     );
   });
 
-  it('seed-chart.html becomes low when the source domain is allow-listed', () => {
-    expect(analyseFixture('seed-chart.html', { allowListDomains: ['fabrikam.example'] }).risk).toBe('low');
+  it('seed-chart.html stays high when the source domain is allow-listed', () => {
+    expect(analyseFixture('seed-chart.html', { allowListDomains: ['fabrikam.example'] }).risk).toBe('high');
   });
 });
 

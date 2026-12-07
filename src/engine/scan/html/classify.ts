@@ -1,5 +1,7 @@
 /**
- * Origin classification for references found in an HTML page (FINDINGS F-02).
+ * Origin classification for references found in an HTML page (FINDINGS F-02; corrected in Round 3, WS-Q).
+ * The HTML page CSP blocks every external resource and network call whatever the host, so the host only
+ * decides how links are rated and how reasons are worded; it never makes a resource load.
  * Pure functions over untrusted strings: nothing is fetched, rendered or executed.
  */
 import type { DependencyKind, IExternalDependency, OriginClass } from '../../../contracts';
@@ -119,9 +121,60 @@ function dep(
   return d;
 }
 
+/** Hosts the HTML page link handler opens in addition to this tenant (SharePoint /_html guidance). */
+export const HTML_PAGE_LINK_ALLOW_HOSTS: ReadonlyArray<string> = [
+  'microsoft.ghe.com',
+  'onedrive.cloud.microsoft',
+  '1drv.ms'
+];
+
+/** Roles for which the page CSP allows data: URIs (img-src, font-src and media-src allow data:). */
+const DATA_URI_ALLOWED_ROLES: ReadonlyArray<ReferenceRole> = ['image', 'media', 'font', 'css-url'];
+
+/** The blocking rule for a resource role (every role except link and other loads or sends something). */
+function blockedRule(role: ReferenceRole, sameTenant: boolean): HtmlRuleId {
+  switch (role) {
+    case 'script':
+      return 'HTML-DEP-EXTERNAL-SCRIPT';
+    case 'stylesheet':
+    case 'css-import':
+      return 'HTML-DEP-EXTERNAL-STYLESHEET';
+    case 'font':
+      return 'HTML-DEP-EXTERNAL-FONT';
+    case 'image':
+    case 'media':
+    case 'css-url':
+      return 'HTML-DEP-EXTERNAL-MEDIA';
+    case 'iframe':
+      return 'HTML-DEP-EMBEDDED-FRAME';
+    case 'form':
+      return 'HTML-DEP-EXTERNAL-FORM';
+    case 'fetch':
+    case 'xhr':
+    case 'websocket':
+      return sameTenant ? 'HTML-DEP-TENANT-DATA-CALL' : 'HTML-DEP-OUTBOUND-CALL';
+    default:
+      return 'HTML-DEP-EXTERNAL-OTHER';
+  }
+}
+
+/** Says where a blocked resource lives, so nobody reads "this tenant" or "Microsoft" as allowed. */
+function whereText(host: string, sameTenant: boolean): string {
+  if (sameTenant) return 'The address is in this tenant, but it is blocked all the same.';
+  if (isMicrosoftCdnHost(host)) return 'The host (' + host + ') is a Microsoft CDN, but it is blocked all the same.';
+  if (isPublicCdnHost(host)) return 'The host (' + host + ') is a public CDN.';
+  return 'Host: ' + host + '.';
+}
+
 /**
  * Classify one reference. Returns undefined for references that are not dependencies
  * (empty, fragment-only, mailto:, tel:, javascript: and similar; javascript: is counted as a code pattern elsewhere).
+ *
+ * Every reference that loads or sends something (script, stylesheet, font, image, media, CSS url() or
+ * @import, frame, form submission, network call) is blocked by the HTML page CSP for EVERY host, including
+ * this tenant and Microsoft CDNs: it is reported with sandboxIncompatible true and a high-level rule.
+ * Only links (navigation) and non-loading hints are classified by host. data: URIs are allowed for
+ * images, fonts and media only.
  */
 export function classifyReference(
   rawRef: string,
@@ -135,22 +188,37 @@ export function classifyReference(
   for (let i = 0; i < SKIPPED_SCHEMES.length; i++) {
     if (lower.indexOf(SKIPPED_SCHEMES[i]) === 0) return undefined;
   }
+  const kind = kindForRole(role);
 
   if (lower.indexOf('data:') === 0) {
     const shortRef = truncate(ref, DATA_URI_REFERENCE_MAX_CHARS);
+    if (DATA_URI_ALLOWED_ROLES.indexOf(role) >= 0) {
+      return dep('data-uri', shortRef, undefined, 'same-tenant', false, false, 'HTML-DEP-DATA-URI', 'Used as: ' + role + '.');
+    }
+    if (role === 'link' || role === 'other') {
+      return dep(
+        'data-uri',
+        shortRef,
+        undefined,
+        'blocked-other',
+        false,
+        false,
+        'HTML-DEP-EXTERNAL-OTHER',
+        'HTML pages reject data: link addresses, so this link does nothing.'
+      );
+    }
     return dep(
-      'data-uri',
+      kind,
       shortRef,
       undefined,
-      'same-tenant',
+      'blocked-other',
+      true,
       false,
-      false,
-      'HTML-DEP-DATA-URI',
-      'Used as: ' + role + '.'
+      blockedRule(role, false),
+      'data: URIs are allowed only for images, fonts and media, not as a ' + role + '.'
     );
   }
 
-  const kind = kindForRole(role);
   const resolved = tryParseUrl(ref, ctx.baseUrl);
   if (
     !resolved ||
@@ -176,147 +244,55 @@ export function classifyReference(
   const lib = detectLibrary(resolved.pathname);
   const libName = lib ? lib.name + (lib.version ? '@' + lib.version : '') : undefined;
 
-  if (sameTenant) {
-    if (role === 'fetch' || role === 'xhr' || role === 'websocket') {
-      return dep(
-        kind,
-        ref,
-        resolved,
-        'same-tenant',
-        false,
-        false,
-        'HTML-DEP-TENANT-DATA-CALL',
-        undefined,
-        libName
-      );
+  // ---- navigation and non-loading hints: classified by host ----
+  if (role === 'link') {
+    if (sameTenant) return dep(kind, ref, resolved, 'same-tenant', false, false, 'HTML-DEP-SAME-TENANT');
+    if (HTML_PAGE_LINK_ALLOW_HOSTS.indexOf(host) >= 0 || isAllowListed(host, ctx.allowListDomains)) {
+      return dep(kind, ref, resolved, 'allow-list-required', false, false, 'HTML-DEP-ALLOW-LISTED');
     }
-    return dep(kind, ref, resolved, 'same-tenant', false, false, 'HTML-DEP-SAME-TENANT', undefined, libName);
+    if (isOtherSharePointTenant(host)) {
+      return dep(kind, ref, resolved, 'allow-list-required', false, false, 'HTML-DEP-OTHER-TENANT-LINK');
+    }
+    return dep(
+      kind,
+      ref,
+      resolved,
+      'allow-list-required',
+      false,
+      true,
+      'HTML-DEP-LINK-ALLOW-LIST',
+      'Domain: ' + host + '.'
+    );
+  }
+  if (role === 'other') {
+    return sameTenant
+      ? dep(kind, ref, resolved, 'same-tenant', false, false, 'HTML-DEP-SAME-TENANT')
+      : dep(kind, ref, resolved, 'blocked-other', false, false, 'HTML-DEP-EXTERNAL-OTHER');
   }
 
-  switch (role) {
-    case 'script':
-    case 'stylesheet':
-    case 'css-import': {
-      if (lib && lib.supported && isMicrosoftCdnHost(host)) {
-        return dep(
-          kind,
-          ref,
-          resolved,
-          'microsoft-cdn-supported',
-          false,
-          false,
-          'HTML-DEP-MICROSOFT-CDN',
-          undefined,
-          libName
-        );
-      }
-      if (lib && lib.supported) {
-        const where = isPublicCdnHost(host) ? 'a public CDN (' + host + ')' : host;
-        return dep(
-          kind,
-          ref,
-          resolved,
-          'blocked-other',
-          true,
-          false,
-          'HTML-DEP-PUBLIC-CDN-SUPPORTED-LIBRARY',
-          'Library ' + lib.name + ' is loaded from ' + where + '; switch to the Microsoft-managed CDN build.',
-          libName
-        );
-      }
-      if (role === 'script') {
-        const extraText = isMicrosoftCdnHost(host)
-          ? 'The host is Microsoft-owned, but the file is not one of the five supported libraries.'
-          : lib
-            ? 'Library: ' + lib.name + ', which is not supported in HTML pages.'
-            : undefined;
-        return dep(
-          kind,
-          ref,
-          resolved,
-          'blocked-other',
-          true,
-          false,
-          'HTML-DEP-EXTERNAL-SCRIPT',
-          extraText,
-          libName
-        );
-      }
-      return dep(
-        kind,
-        ref,
-        resolved,
-        'blocked-other',
-        true,
-        false,
-        'HTML-DEP-EXTERNAL-STYLESHEET',
-        undefined,
-        libName
-      );
-    }
-    case 'font':
-      return dep(
-        kind,
-        ref,
-        resolved,
-        'blocked-other',
-        true,
-        false,
-        'HTML-DEP-EXTERNAL-FONT',
-        undefined,
-        libName
-      );
-    case 'image':
-    case 'media':
-    case 'css-url':
-      return dep(
-        kind,
-        ref,
-        resolved,
-        'blocked-other',
-        true,
-        false,
-        'HTML-DEP-EXTERNAL-MEDIA',
-        undefined,
-        libName
-      );
-    case 'fetch':
-    case 'xhr':
-    case 'websocket':
-      return dep(kind, ref, resolved, 'blocked-other', true, false, 'HTML-DEP-OUTBOUND-CALL');
-    case 'form': {
-      const method = (extra && extra.formMethod ? extra.formMethod : 'get').toUpperCase();
-      return dep(
-        kind,
-        ref,
-        resolved,
-        'blocked-other',
-        true,
-        false,
-        'HTML-DEP-EXTERNAL-FORM',
-        'Method: ' + method + '.'
-      );
-    }
-    case 'link':
-    case 'iframe': {
-      if (isOtherSharePointTenant(host)) {
-        return dep(kind, ref, resolved, 'allow-list-required', false, false, 'HTML-DEP-OTHER-TENANT-LINK');
-      }
-      if (isAllowListed(host, ctx.allowListDomains)) {
-        return dep(kind, ref, resolved, 'allow-list-required', false, false, 'HTML-DEP-ALLOW-LISTED');
-      }
-      return dep(
-        kind,
-        ref,
-        resolved,
-        'allow-list-required',
-        false,
-        true,
-        role === 'link' ? 'HTML-DEP-LINK-ALLOW-LIST' : 'HTML-DEP-IFRAME-ALLOW-LIST',
-        'Domain to allow: ' + host + '.'
-      );
-    }
-    default:
-      return dep(kind, ref, resolved, 'blocked-other', false, false, 'HTML-DEP-EXTERNAL-OTHER');
+  // ---- everything else loads or sends something: blocked for every host ----
+  const origin: OriginClass = sameTenant ? 'same-tenant' : 'blocked-other';
+  const where = whereText(host, sameTenant);
+  if (role === 'script' && lib && lib.supported && lib.manifestName) {
+    return dep(
+      kind,
+      ref,
+      resolved,
+      origin,
+      true,
+      false,
+      'HTML-DEP-PUBLIC-CDN-SUPPORTED-LIBRARY',
+      'Library ' + lib.name + ': declare "' + lib.manifestName + '" in a ka-lib-manifest instead. ' + where,
+      libName
+    );
   }
+  let extraText = where;
+  if (role === 'script' && lib && !lib.supported) {
+    extraText += ' Library: ' + lib.name + ', which SharePoint does not provide to HTML pages; copy the code the page needs inline.';
+  }
+  if (role === 'form') {
+    const method = (extra && extra.formMethod ? extra.formMethod : 'get').toUpperCase();
+    extraText = 'Method: ' + method + '. ' + extraText;
+  }
+  return dep(kind, ref, resolved, origin, true, false, blockedRule(role, sameTenant), extraText, libName);
 }

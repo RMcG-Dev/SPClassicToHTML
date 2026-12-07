@@ -208,16 +208,18 @@ describe('html scanner end to end (fake provider)', () => {
     expect(clean.modified).toBe('2026-11-02T10:00:00Z');
     expect(clean.allowHtmlFiles).toBe('enabled');
     expect(clean.title).toBe('Clean');
-    expect(clean.notes.map((n) => n.ruleId)).toContain('HTML-NOTE-CONTENT-TYPE');
+    // Round 3 (WS-Q): the content type id is checked against the HTML Page content type prefix.
+    expect(clean.notes.map((n) => n.ruleId)).toContain('HTML-NOTE-NOT-HTML-PAGE-CONTENT-TYPE');
 
     expect(byName(r.htmlPages, 'seed-external.html').risk).toBe('high');
-    expect(byName(r.htmlPages, 'seed-chart.html').risk).toBe('medium');
+    expect(byName(r.htmlPages, 'seed-chart.html').risk).toBe('high');
     expect(byName(r.htmlPages, 'seed-chart.html').title).toBe('Seed chart HTML page');
 
-    // allow list from the web (htmlFieldSecurityDomains) is applied
+    // Round 3 (WS-Q): an iframe is blocked for every host, so the web's allow list no longer lowers it.
     const iframe = byName(r.htmlPages, 'iframe.html');
     expect(iframe.dependencies[0].needsAllowList).toBe(false);
-    expect(iframe.risk).toBe('low');
+    expect(iframe.dependencies[0].reason.ruleId).toBe('HTML-DEP-EMBEDDED-FRAME');
+    expect(iframe.risk).toBe('high');
   });
 
   it('oversized page: not read, overSizeCap set, provisional high', async () => {
