@@ -281,6 +281,15 @@ describe('LIVE-RUN-COMMANDS.txt', () => {
     expect(liveRunText).not.toContain('c2h-local-vars');
   });
 
+  it('matches the web part component id without braces or case (live run: Id is "{4F9CA698-...}")', () => {
+    const lines = liveRunText.split(/\r?\n/).filter((l) => l.indexOf("'4f9ca698-f654-4c2d-a3f3-de407180af51'") >= 0 && /\$_\.Id/.test(l));
+    expect(lines.length).toBeGreaterThanOrEqual(2);
+    lines.forEach((l) => {
+      expect(l).not.toMatch(/\$_\.Id -eq/);
+      expect(l).toContain(".Trim('{}') -eq");
+    });
+  });
+
   it('defines every variable the steps use in the LIVE-RUN-VARS.ps1 template (D3)', () => {
     const template = liveRunText.slice(liveRunText.indexOf('Template for C:\\Projects\\LIVE-RUN-VARS.ps1'), liveRunText.indexOf('RUN ORDER'));
     ['$TestSiteUrl', '$SeedSiteUrl', '$AdminUrl', '$ClientId', '$ScanAccount', '$SeedOwner   = $ScanAccount', '$RepoRoot', '$LocalDir', '$SeedTenant  = ([uri]$SeedSiteUrl)', '$SeedSite    = ([uri]$SeedSiteUrl)']

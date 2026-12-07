@@ -15,7 +15,7 @@ folder outside the repository, because it contains personal data and tenant valu
 | node | PASS | Node 26.13.1 (supported: 22.14+, 24, 26) |
 | PnP.PowerShell | PASS | 3.4.1 installed for the current user |
 | C:\Projects\LIVE-RUN-VARS.ps1 exists and dot-sources | PASS | all ten variables defined; values not copied here |
-| $ClientId and $ScanAccount filled in | FAIL | both still held the "PASTE-" placeholder; Phase L stopped and the owner was asked |
+| $ClientId and $ScanAccount filled in | FAIL (2026-12-05), PASS (2026-12-08) | 2026-12-05: both still held the "PASTE-" placeholder. 2026-12-08: $ClientId is a GUID and $ScanAccount is set. The vars file carries a downloaded-file mark, so RemoteSigned refused to dot-source it; batch runs use `pwsh -ExecutionPolicy Bypass -File` (process scope only, D-065). |
 | Tenant host reachable | PASS | HTTPS answered 302 (sign-in redirect) |
 
 ## Steps
@@ -26,12 +26,21 @@ folder outside the repository, because it contains personal data and tenant valu
 | L-0 tags | PASS | contracts-v1 (34575cf) and contracts-v2 (65c9215) created as annotated tags and pushed; `git ls-remote` lists both. |
 | L-1a PnP.PowerShell | PASS | already installed (3.4.1). |
 | L-1b app registration | NOT PERFORMED | not authorised in Round 3; no Entra app is registered by the build session. |
-| L-1c to L-1g | PENDING | needs $ClientId and the owner's sign-in. |
+| L-1c sign-in (test site) | PASS | 2026-12-08; the cached sign-in was reused, no prompt shown. |
+| L-1d HTML features | PASS | Feature "HtmlPages" b35f1374-dbc0-454a-973c-2a0ab62d5afa is ACTIVE at WEB scope on the test site (not at site scope). DisplayName is populated. 18 web and 11 site features in total. |
+| L-1e Site Pages | PASS | BaseTemplate 119, 3 items. |
+| L-1f HTML pages in Site Pages | PASS | 0 html/htm files on the test site. |
+| L-1g custom script state | PASS | test site template SITEPAGEPUBLISHING#0 (communication site), DenyAddAndCustomizePages Enabled (custom script not allowed). |
 | L-2 build | PASS (with one blocked suite) | `npm ci` and `npm run build` succeeded and produced the .sppkg (about 516 KB). First `npm test`: 23 failures, 22 of them because generated schema and demo files were checked out with CRLF (fixed, D-062) and 1 suite that could not run because the machine's real-time protection removed `fixtures/toolkit/params.ts` (D-063, open). After the fix: lint 0 errors (10 existing warnings); tests 1869 passed, 1 skipped, 1 suite blocked. |
-| L-3 deploy | PENDING | |
-| L-4 permission requests | PENDING | |
-| L-5 control-centre page (test site) | PENDING | |
+| L-3b app catalog | PASS | tenant app catalog found; no classic-to-html-pages app deployed before this round. |
+| L-3 deploy | PASS | Add-PnPApp -Scope Tenant -Publish -SkipFeatureDeployment -Overwrite: classic-to-html-pages-client-side-solution 1.0.0.0, Deployed True. Package rebuilt the same day (production build passed, bundle boundary OK). |
+| L-4 permission requests (before deploy) | PASS | no pending API permission requests at all. |
+| L-4 permission requests (after deploy) | PASS | still none pending. |
+| L-5 control-centre page (test site) | PASS (second attempt) | First attempt created the page, then stopped: Get-PnPPageComponent returns Id as "{4F9CA698-...}" (braces, upper case), so `$_.Id -eq '4f9ca698-...'` never matches (L-13b had the same bug; 5b only matched by name). Fixed in LIVE-RUN-COMMANDS (Trim braces) with a test; the existing empty draft page then got the web part (Data source live, scope the test site only, tenant-wide off) and was published. Properties set at creation, so no browser property editing was needed. |
+| L-13 control-centre page (seed site) | PASS | created and published with the web part (live, seed site only, tenant-wide off). |
 | L-6 scan (test site, then seed site) | PENDING | |
 | L-7 checks | PENDING | |
-| L-8 seed | PENDING | |
+| L-8 pre-check | PASS | seed site URL does not exist (read-only Get-PnPTenantSite). |
+| L-8a seed dry run | PASS | -WhatIf listed create site, seed marker, custom script on, S9, S1, S2, S3 (feature, subsite, page), S4 (subsite, post), S5, S6, S7 (two writes), S8 (three HTML uploads), S10, S11, S12, S13, S14 (page, Quick Launch link), S15, custom script back off, manifest. Matches the S1-S15 table. |
+| L-8b seed | PASS (partial by platform) | 2026-12-08, run with -Confirm:$false after the dry run (D-067). New classic team site (STS#0) created with the seed marker; custom script allowed for the run and blocked again at the end. Created: S9, S1, S2, S5, S6, S7 (file + page), S10, S11, S13, S14 (page + Quick Launch link), S15. FAILED by tenant policy: S3 feature ("Activation of classic publishing feature is not allowed."), S3 and S4 subsites ("New subsites are not available for your organization."), so S3 page, S4 post and S12 page failed with 404 (their parent web does not exist). SKIPPED: S8, because the HtmlPages feature b35f1374 is NOT active on the new classic site (it is active on the communication test site). Manifest written to the local folder. Summary table labels failed file items as ObjectType "setting" (WS-S fix). |
 | L-9 clean-up | NOT PERFORMED | not authorised in Round 3. |

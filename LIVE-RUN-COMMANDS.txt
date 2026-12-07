@@ -196,7 +196,7 @@ Add-PnPPage -Name 'Classic-to-HTML-Control-Centre' -LayoutType Article -Connecti
 # 5b  READ-ONLY - find the web part component. The title is "Classic to HTML Pages" (older builds:
 #     "ClassicToHtmlPages"); its manifest id is 4f9ca698-f654-4c2d-a3f3-de407180af51.
 $component = Get-PnPPageComponent -Page 'Classic-to-HTML-Control-Centre' -ListAvailable -Connection $site |
-    Where-Object { $_.Id -eq '4f9ca698-f654-4c2d-a3f3-de407180af51' -or $_.Name -in @('Classic to HTML Pages assessment', 'Classic to HTML Pages', 'ClassicToHtmlPages') } |
+    Where-Object { "$($_.Id)".Trim('{}') -eq '4f9ca698-f654-4c2d-a3f3-de407180af51' -or $_.Name -in @('Classic to HTML Pages assessment', 'Classic to HTML Pages', 'ClassicToHtmlPages') } |
     Select-Object -First 1
 $component | Select-Object Name, Id
 
@@ -465,7 +465,7 @@ Add-PnPPage -Name 'Classic-to-HTML-Control-Centre' -LayoutType Article -Connecti
 
 # 13b  READ-ONLY - find the web part component (manifest id 4f9ca698-f654-4c2d-a3f3-de407180af51).
 $component = Get-PnPPageComponent -Page 'Classic-to-HTML-Control-Centre' -ListAvailable -Connection $seed |
-    Where-Object { $_.Id -eq '4f9ca698-f654-4c2d-a3f3-de407180af51' } | Select-Object -First 1
+    Where-Object { "$($_.Id)".Trim('{}') -eq '4f9ca698-f654-4c2d-a3f3-de407180af51' } | Select-Object -First 1   # Id comes back as '{4F9CA698-...}'
 $component | Select-Object Name, Id
 
 # 13c  WRITE - add the web part and publish the page.
