@@ -528,7 +528,7 @@ class ClassicSiteScan {
     detection: IPageTypeDetection
   ): Promise<IClassicPageFinding> {
     const ctx = this.ctx;
-    const pageType = detection.pageType as ClassicPageType;
+    let pageType = detection.pageType as ClassicPageType;
     const isPost = list.baseTemplate === LIST_TEMPLATE.posts;
     const serverRelative = isPost
       ? list.rootFolderServerRelativeUrl.replace(/\/+$/, '') + '/Post.aspx?ID=' + rec.id
@@ -593,6 +593,18 @@ class ClassicSiteScan {
     let aspx: IAspxAnalysis | undefined;
     if (pageType === 'WebPartPage' || pageType === 'AspxPage' || pageType === 'PublishingPage') {
       aspx = await this.readPageFile(web, rec, finding);
+      if (aspx && pageType === 'AspxPage' && aspx.isWebPartPageDocument) {
+        // Live run (Round 3, L-7d): a web part page uploaded as a file keeps an empty
+        // HTML_x0020_File_x0020_Type, so PnP rule 1 misses it; its page directive still names it.
+        pageType = 'WebPartPage';
+        finding.pageType = pageType;
+        finding.notes.push(
+          r(
+            'CLS-DETECT-WPP-MARKUP',
+            'Reclassified as WebPartPage: the HTML file type field is empty, but the page directive declares a web part page document (meta:progid SharePoint.WebPartPage.Document).'
+          )
+        );
+      }
       if (aspx && aspx.zoneIds.length) finding.layoutHint = 'Web part zones: ' + aspx.zoneIds.join(', ');
       if (aspx && pageType === 'AspxPage') {
         linksRead = true;

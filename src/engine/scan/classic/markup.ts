@@ -251,6 +251,21 @@ export interface IAspxAnalysis {
   linkCount: number;
   /** F3: href values of links in the page body (untrusted, unresolved, at most MAX_COLLECTED_HREFS). */
   hrefs: string[];
+  /**
+   * The page directive declares a web part page document (meta:progid SharePoint.WebPartPage.Document).
+   * Inherits WebPartPage alone is not enough: custom ASPX pages made in SharePoint Designer inherit it too.
+   */
+  isWebPartPageDocument: boolean;
+}
+
+const PAGE_DIRECTIVE = /<%@\s*Page\b([\s\S]*?)%>/i;
+const WEB_PART_PAGE_PROGID = /meta:progid\s*=\s*["']SharePoint\.WebPartPage\.Document["']/i;
+
+/** True when the stored file's page directive declares a classic web part page. */
+export function declaresWebPartPage(fileText: string): boolean {
+  const m = PAGE_DIRECTIVE.exec(fileText || '');
+  if (!m) return false;
+  return WEB_PART_PAGE_PROGID.test(m[1]);
 }
 
 /** True when an inline script consists only of SharePoint's own page-shell statements. */
@@ -270,7 +285,7 @@ export function isStandardInlineScript(js: string): boolean {
 /** Analyse a stored .aspx page or master page file. */
 export function analyseAspxFile(fileText: string, parser: IHtmlParser, urls: { webServerRelative: string; siteServerRelative: string }): IAspxAnalysis {
   const doc = parser.parse(prepareAspx(fileText || ''));
-  const out: IAspxAnalysis = { webParts: [], zoneIds: [], customScripts: [], standardScriptCount: 0, customScriptLinks: [], textLength: 0, imageCount: 0, linkCount: 0, hrefs: [] };
+  const out: IAspxAnalysis = { webParts: [], zoneIds: [], customScripts: [], standardScriptCount: 0, customScriptLinks: [], textLength: 0, imageCount: 0, linkCount: 0, hrefs: [], isWebPartPageDocument: declaresWebPartPage(fileText) };
   const all = doc.getElementsByTagName('*');
   for (let i = 0; i < all.length; i++) {
     const el = all[i];
