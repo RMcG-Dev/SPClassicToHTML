@@ -45,6 +45,7 @@ import {
   collectAuthoredFields,
   createConversionExecutor,
   createRollbackExecutor,
+  createdForReviewOf,
   generateHtmlStarter,
   generateSpfxScaffold,
   bundleToText,
@@ -357,14 +358,22 @@ export class ConvertService implements IConvertService, IScriptRoutesService, IC
   }
 
   public async uploadStarter(file: IHtmlStarterFile, webUrl: AbsoluteUrl, approval: IUploadApproval): Promise<ICreatedObject> {
-    const created = await uploadHtmlStarter({
-      file,
-      approval,
-      runId: this._runOrEmpty().runId,
-      webUrl,
-      sitePagesFolder: sitePagesFolder(webUrl),
-      provider: this._d.writeProvider
-    });
+    let created: ICreatedObject;
+    try {
+      created = await uploadHtmlStarter({
+        file,
+        approval,
+        runId: this._runOrEmpty().runId,
+        webUrl,
+        sitePagesFolder: sitePagesFolder(webUrl),
+        provider: this._d.writeProvider
+      });
+    } catch (e) {
+      // A page item created before the failure stays in Site Pages: list it for a person to review.
+      const forReview = createdForReviewOf(e);
+      if (forReview) this._uploads.push(forReview);
+      throw e;
+    }
     this._uploads.push(created);
     return created;
   }

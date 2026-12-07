@@ -58,6 +58,7 @@ import {
   HTML_PAGE_VERIFY_QUERY,
   HTML_PAGES_FEATURE_ID,
   assertAllowedWriteRequest,
+  attachCreatedForReview,
   encodeDecodedUrlParameter,
   encodeFilePathAlias,
   isBareHtmlName,
@@ -74,6 +75,17 @@ import {
 function normalisePath(path: string | undefined): string | undefined {
   if (typeof path !== 'string' || !path) return undefined;
   return '/' + path.replace(/\\/g, '/').replace(/\/{2,}/g, '/').replace(/^\/+/, '');
+}
+
+/**
+ * Same HTML page path: the folder part (the web and Site Pages) compared case-insensitively, as
+ * SharePoint does, the file name exactly (a different spelling of the name is a rename).
+ */
+function samePagePath(a: string | undefined, b: string | undefined): boolean {
+  if (!a || !b) return false;
+  const ia = a.lastIndexOf('/');
+  const ib = b.lastIndexOf('/');
+  return a.substring(ia + 1) === b.substring(ib + 1) && a.substring(0, ia).toLowerCase() === b.substring(0, ib).toLowerCase();
 }
 
 /** Untrusted text from a response, capped for a message. */
@@ -436,7 +448,7 @@ export class LiveWriteProvider implements IWritableSharePointProvider {
           { url: createUrl }
         );
       }
-      if (returnedName !== req.fileName || returnedPath !== pagePath) {
+      if (returnedName !== req.fileName || !samePagePath(returnedPath, pagePath)) {
         throw new WriteRefusedError(
           'name-changed-by-server',
           'SharePoint created the HTML page under a different name (' +
@@ -447,6 +459,8 @@ export class LiveWriteProvider implements IWritableSharePointProvider {
           op.created ? op.created.url : undefined
         );
       }
+      // Same page: from here on record it under the library's own spelling of the path.
+      op.created = this._unconfirmed(req.webUrl, pagePath, itemId, uniqueId, createdAt);
 
       // 2. Verify the exact created page and read a fresh version token, immediately before the save.
       const verifyUrl =
@@ -463,7 +477,7 @@ export class LiveWriteProvider implements IWritableSharePointProvider {
       if (normaliseGuid(v.UniqueId) !== uniqueId) problems.push('UniqueId');
       if (positiveInt(item.Id) !== itemId) problems.push('item id');
       if (str(item.FileLeafRef) !== req.fileName) problems.push('file name');
-      if (normalisePath(str(v.ServerRelativeUrl)) !== pagePath) problems.push('location');
+      if (!samePagePath(normalisePath(str(v.ServerRelativeUrl)), pagePath)) problems.push('location');
       if (!contentType || contentType.toUpperCase().indexOf(HTML_PAGE_CONTENT_TYPE_ID.toUpperCase()) !== 0) problems.push('content type');
       if (!uiVersion) problems.push('version');
       if (problems.length || !uiVersion) {
@@ -512,11 +526,20 @@ export class LiveWriteProvider implements IWritableSharePointProvider {
       }
 
       // Record the state AFTER the save (D-045). The result is a draft (not published).
-      const result = await this._capture(req.webUrl, pagePath, createdAt, false, 'html-file');
-      if (!result) throw new ProviderError('fatal', 'The saved HTML page could not be read back.', { url: targetUrl });
+      // The read-back must be the item created in step 1; anything else is refused, never made recyclable.
+      const result = await this._capture(req.webUrl, pagePath, createdAt, false, 'html-file', uniqueId);
+      if (!result) {
+        throw new ProviderError(
+          'fatal',
+          'The saved HTML page could not be read back. Page: ' + identity + '. It is listed in the manifest for a person to review.',
+          { url: targetUrl }
+        );
+      }
       op.created = result;
       return this._finish(op, result);
     } catch (e) {
+      // A created item that did not complete the verified save goes to every caller's manifest (review only).
+      if (op.created) attachCreatedForReview(e, op.created);
       throw this._fail(op, e);
     }
   }
@@ -687,10 +710,22 @@ export class LiveWriteProvider implements IWritableSharePointProvider {
     serverRelativeUrl: string,
     createdAt: string,
     published: boolean,
-    kind: ICreatedObject['kind'] = 'modern-page'
+    kind: ICreatedObject['kind'] = 'modern-page',
+    expectedUniqueId?: string
   ): Promise<ICreatedObject | undefined> {
     const s = await this.getFileState(webUrl, serverRelativeUrl);
     if (!s.exists || !s.uniqueId) return undefined;
+    if (expectedUniqueId !== undefined && normaliseGuid(s.uniqueId) !== normaliseGuid(expectedUniqueId)) {
+      throw new WriteRefusedError(
+        'invalid-request',
+        'Refused: after the save, the file at this address is not the HTML page that was created (UniqueId ' +
+          cap(String(s.uniqueId), 60) +
+          ', expected ' +
+          cap(expectedUniqueId, 60) +
+          '). Nothing is recycled automatically; the created page is listed in the manifest for a person to review.',
+        this._abs(webUrl, serverRelativeUrl)
+      );
+    }
     this._createdIds.add(normaliseGuid(s.uniqueId) || '');
     const site = this.allowList.filter((a) => this._withinSite(webUrl, a))[0] || webBase(webUrl);
     const created: ICreatedObject = {
