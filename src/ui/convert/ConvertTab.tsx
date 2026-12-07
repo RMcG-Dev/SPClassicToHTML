@@ -43,6 +43,7 @@ import { DiffReview } from './DiffReview';
 import { DownloadsPanel, type DownloadFn } from './DownloadsPanel';
 import { ResultsTable } from './ResultsTable';
 import { RollbackPanel } from './RollbackPanel';
+import type { IConvertHistoryService } from './convertService';
 
 export interface IConvertTabProps {
   service: IConvertService;
@@ -75,6 +76,19 @@ export function grantLooksValid(grant: IConvertModeGrant | undefined): boolean {
 function errorText(e: unknown): string {
   const m = e && typeof e === 'object' && typeof (e as { message?: unknown }).message === 'string' ? (e as { message: string }).message : '';
   return m ? format(strings.CvErrorWithDetail, m) : strings.CvErrorGeneric;
+}
+
+/** Finished waves of earlier runs in this session, when the service keeps them (ConvertService does). */
+export function earlierWavesOf(service: IConvertService): { plan: number; wave: IConversionWave }[] {
+  const h = service as IConvertService & Partial<IConvertHistoryService>;
+  if (typeof h.getEarlierRuns !== 'function') return [];
+  const out: { plan: number; wave: IConversionWave }[] = [];
+  h.getEarlierRuns().forEach((r, i) =>
+    r.waves.forEach((w) => {
+      if (FINISHED.indexOf(w.status) >= 0) out.push({ plan: i + 1, wave: w });
+    })
+  );
+  return out;
 }
 
 function toggleIn<T>(list: T[], v: T, on: boolean): T[] {
@@ -171,12 +185,15 @@ export const ConvertTab: React.FC<IConvertTabProps> = ({ service, grant, siteUrl
   }
 
   const waves = run ? run.waves : [];
-  const wave: IConversionWave | undefined = waves.filter((w) => w.waveId === activeWaveId)[0];
+  // Earlier runs of this session keep their downloads and rollback after "Plan waves" again.
+  const earlier = earlierWavesOf(service);
+  const allWaves = earlier.map((e) => e.wave).concat(waves);
+  const wave: IConversionWave | undefined = allWaves.filter((w) => w.waveId === activeWaveId)[0];
   const diff = wave ? diffs[wave.waveId] || wave.diff : undefined;
   const anyActive = waves.some((w) => ACTIVE.indexOf(w.status) >= 0) || busy === 'run';
   // Review M4: the manifest of a finished wave that created anything must be downloaded before the
   // next dry run or run (it lives only in memory, D-044).
-  const unsavedManifestWave = waves.filter(
+  const unsavedManifestWave = allWaves.filter(
     (w) => FINISHED.indexOf(w.status) >= 0 && (w.results || []).some((r) => !!r.created || r.status === 'created') && !manifestSaved[w.waveId]
   )[0];
   const live = progress && wave && progress.waveId === wave.waveId ? progress : undefined;
@@ -402,6 +419,48 @@ export const ConvertTab: React.FC<IConvertTabProps> = ({ service, grant, siteUrl
               </table>
             </div>
           )}
+        </section>
+      )}
+
+      {/* Earlier waves of this session */}
+      {earlier.length > 0 && (
+        <section className={styles.section} aria-labelledby="c2h-cv-earlier-h" data-testid="earlier-waves">
+          <h4 id="c2h-cv-earlier-h">{strings.CvEarlierHeading}</h4>
+          <p>{strings.CvEarlierIntro}</p>
+          <div className={styles.tableWrap}>
+            <table className={styles.table} data-testid="earlier-waves-table">
+              <caption>{format(strings.CvEarlierCaption, earlier.length)}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{strings.CvColWave}</th>
+                  <th scope="col">{strings.CvColSite}</th>
+                  <th scope="col">{strings.CvColPages}</th>
+                  <th scope="col">{strings.CvColStatus}</th>
+                  <th scope="col">{strings.CvColActions}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {earlier.map((e) => (
+                  <tr key={e.wave.waveId} data-testid="earlier-wave-row" aria-current={e.wave.waveId === activeWaveId ? 'true' : undefined}>
+                    <td>{format(strings.CvEarlierWave, e.plan, e.wave.index)}</td>
+                    <td>
+                      <UrlText url={e.wave.siteUrl} />
+                    </td>
+                    <td>{e.wave.pageFindingIds.length}</td>
+                    <td>{cvLabel('CvWaveStatus', e.wave.status)}</td>
+                    <td>
+                      <DefaultButton
+                        text={strings.CvSelectWave}
+                        ariaLabel={format(strings.CvSelectEarlierWaveFor, e.plan, e.wave.index)}
+                        onClick={() => setActiveWaveId(e.wave.waveId)}
+                        data-action="select-earlier-wave"
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
 

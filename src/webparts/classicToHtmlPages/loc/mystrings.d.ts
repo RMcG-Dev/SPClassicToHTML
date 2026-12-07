@@ -42,6 +42,11 @@ declare interface IClassicToHtmlPagesWebPartStrings {
   CvPrepareDryRunFor: string;
   CvSelectWave: string;
   CvSelectWaveFor: string;
+  CvEarlierHeading: string;
+  CvEarlierIntro: string;
+  CvEarlierCaption: string;
+  CvEarlierWave: string;
+  CvSelectEarlierWaveFor: string;
   CvPreparing: string;
   CvDiffHeading: string;
   CvDiffTotals: string;

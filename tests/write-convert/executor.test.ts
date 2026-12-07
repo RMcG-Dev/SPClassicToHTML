@@ -251,7 +251,8 @@ describe('conversion executor: safety', () => {
         }
       })
     );
-    expect(seen).toEqual(['A.aspx', 'B.aspx', 'C.aspx']);
+    // The page Title 'A.aspx' is the file name; the new page is titled 'A' (no .aspx).
+    expect(seen).toEqual(['A', 'B', 'C']);
     expect(out.summary?.reconciliation).toEqual({ pass: 3, passWithNotes: 0, fail: 0, notRun: 0 });
   });
 });

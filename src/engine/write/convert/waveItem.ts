@@ -35,12 +35,18 @@ function lastSegment(url: string | undefined): string {
   return decodeSafe(clean.substring(clean.lastIndexOf('/') + 1));
 }
 
-/** Clean a base name: invalid characters to '-', no '..', no leading or trailing dots, dashes or spaces. */
+/**
+ * Clean a base name: invalid characters to '-', whitespace runs to '-', repeated dashes collapsed,
+ * no '..', no leading or trailing dots or dashes. Whitespace becomes '-' because SharePoint names a
+ * new modern page from its title that way (LiveWriteProvider.createModernPage saves the base name
+ * as the page title; a title with spaces gives a file name with hyphens). The dry-run existence
+ * check, the created page and the rollback manifest then all use the same name.
+ */
 export function sanitiseBaseName(name: string): string {
   return name
     .replace(INVALID, '-')
     .replace(/\.{2,}/g, '.')
-    .replace(/\s+/g, ' ')
+    .replace(/\s+/g, '-')
     .replace(/-{2,}/g, '-')
     .replace(/^[.\s-]+|[.\s-]+$/g, '');
 }
