@@ -36,18 +36,21 @@ describe('sandbox rules', () => {
     expect(run(page('<p>Hello</p>')).findings).toEqual([]);
   });
 
-  it('lists library manifest entries as UNVERIFIED info', () => {
+  // Round 3: both manifests are documented in the tenant's /_html guidance.
+  it('lists curated library manifest entries as info', () => {
     const f = r.findings.filter((x) => x.ruleId === 'HTML-PLATFORM-LIB-MANIFEST')[0];
     expect(f.severity).toBe('info');
     expect(f.message).toMatch(/chart\.js, mermaid/);
-    expect(f.message).toMatch(/UNVERIFIED/);
+    expect(f.message).toMatch(/tenant \/_html guidance/);
+    expect(f.message).not.toMatch(/UNVERIFIED|Problems/);
   });
 
-  it('lists LiveData manifest kinds as PARTLY VERIFIED info', () => {
+  it('lists valid LiveData manifest kinds as info', () => {
     const f = r.findings.filter((x) => x.ruleId === 'HTML-LIVEDATA-MANIFEST')[0];
     expect(f.severity).toBe('info');
     expect(f.message).toMatch(/2 items \(file x1, list x1\)/);
-    expect(f.message).toMatch(/PARTLY VERIFIED/);
+    expect(f.message).toMatch(/tenant \/_html guidance/);
+    expect(f.message).not.toMatch(/Problems/);
   });
 
   it('flags malformed manifests and an over-limit LiveData manifest as medium', () => {

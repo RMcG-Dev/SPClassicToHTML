@@ -79,7 +79,11 @@ describe('checkHtml', () => {
   it('without a URL, relative references count as this tenant and a limitation says so', async () => {
     const r = await checkHtml({ ...base, html: page('<h1>x</h1><img src="../SiteAssets/a.png" alt="a">') });
     expect(r.subject.url).toBeUndefined();
-    expect(r.findings.filter((f) => f.category === 'sandbox')).toEqual([]);
+    // Round 3 (page CSP img-src data: blob:): even a same-tenant image is blocked, so it is an error.
+    const sandbox = r.findings.filter((f) => f.category === 'sandbox');
+    expect(sandbox.map((f) => f.severity)).toEqual(['high']);
+    expect(sandbox[0].location && sandbox[0].location.snippet).toMatch(/^image: /);
+    expect(sandbox[0].remediation).toMatch(/data: address/);
     expect(r.limitations.map((l) => l.ruleId)).toContain('CHECK-LIMIT-NO-URL');
   });
 
@@ -140,10 +144,25 @@ describe('checkHtml', () => {
     expect(Buffer.byteLength(axe.received[0], 'utf8')).toBeLessThan(HTML_PAGE_MAX_BYTES + 4096);
   }, 60000);
 
-  it('a clean page passes static rules', async () => {
+  it('an accessible page passes the accessibility and brand rules; the HTML page contract flags its tenant image and form', async () => {
     const r = await checkHtml({ ...base, html: fixture('accessible.html'), url: PAGE_URL, tokens: tokens() });
-    expect(r.findings).toEqual([]);
-    expect(r.summary.total).toBe(0);
+    expect(r.findings.filter((f) => f.category !== 'sandbox')).toEqual([]);
+    // Round 3: under the page CSP a Site Assets image does not load and a form cannot submit.
+    const sandbox = r.findings.filter((f) => f.category === 'sandbox');
+    expect(sandbox.filter((f) => f.severity === 'high').map((f) => (f.location && f.location.snippet) || '')).toEqual([
+      'image: https://contoso.sharepoint.com/sites/team/SiteAssets/logo.png'
+    ]);
+    expect(sandbox.filter((f) => f.ruleId === 'HTML-CSP-FORM').map((f) => f.severity)).toEqual(['medium']);
+  });
+
+  it('a page that follows the contract (inline style, data: image, no form) has no findings', async () => {
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    const html = page(
+      '<main><h1>News</h1><img src="' + png + '" alt="Logo"><p>Read the <a href="https://contoso.sharepoint.com/sites/team/SitePages/policy.aspx">travel policy</a>.</p></main>',
+      '<title>News</title><meta name="ms-sp-host-theme" content="live"><style>body{color:var(--colorNeutralForeground1, #242424)}</style>'
+    );
+    const r = await checkHtml({ ...base, html, url: PAGE_URL });
+    expect(r.findings.filter((f) => f.category === 'sandbox')).toEqual([]);
   });
 });
 
