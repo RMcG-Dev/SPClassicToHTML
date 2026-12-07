@@ -14,7 +14,7 @@ import {
   CONTRACTS_VERSION,
   stableHash
 } from '../../contracts';
-import { sitePagesFolder } from '../../engine/write';
+import { createdForReviewOf, sitePagesFolder } from '../../engine/write';
 
 export class ToolkitPublishService implements IToolkitPublishService {
   private readonly _provider: IWritableSharePointProvider;
@@ -33,14 +33,22 @@ export class ToolkitPublishService implements IToolkitPublishService {
   }
 
   public async upload(input: { webUrl: AbsoluteUrl; fileName: string; html: string; approval: IUploadApproval }): Promise<ICreatedObject> {
-    const created = await this._provider.uploadFile({
-      runId: this._runId,
-      webUrl: input.webUrl,
-      folderServerRelativeUrl: sitePagesFolder(input.webUrl),
-      fileName: input.fileName,
-      content: input.html,
-      approval: input.approval
-    });
+    let created: ICreatedObject;
+    try {
+      created = await this._provider.uploadFile({
+        runId: this._runId,
+        webUrl: input.webUrl,
+        folderServerRelativeUrl: sitePagesFolder(input.webUrl),
+        fileName: input.fileName,
+        content: input.html,
+        approval: input.approval
+      });
+    } catch (e) {
+      // A page item created before the failure stays in Site Pages: list it for a person to review.
+      const forReview = createdForReviewOf(e);
+      if (forReview) this._created.push(forReview);
+      throw e;
+    }
     this._created.push(created);
     return created;
   }

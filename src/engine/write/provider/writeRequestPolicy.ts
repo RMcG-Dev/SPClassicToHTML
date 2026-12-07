@@ -16,7 +16,7 @@
  *   raw text body. A generic file upload (Files/AddUsingPath) is not on the allow-list at all: it
  *   does not create an HTML page, and it is never used on the write path.
  */
-import { WriteRefusedError } from '../../../contracts';
+import { type ICreatedObject, WriteRefusedError } from '../../../contracts';
 import { isWithinSite } from '../../shared';
 
 export type WriteRequestMethod = 'GET' | 'POST';
@@ -78,6 +78,37 @@ export function utf8Length(text: string): number {
     } else n += 3;
   }
   return n;
+}
+
+/**
+ * An HTML page item that sitepages/pages created but that did not complete the verified save (a
+ * conflict rename, a failed verification, a 409 or an unknown save outcome). The provider attaches it
+ * to the error it throws so every caller can list it in its rollback manifest for a person to review.
+ * It is never recyclable: the provider only recycles objects it created AND confirmed in this session,
+ * and its version is left empty, so rollback preview always reports it for manual review.
+ */
+const FOR_REVIEW = 'createdForReview';
+
+export function attachCreatedForReview<E>(error: E, created: ICreatedObject): E {
+  if (error && typeof error === 'object') {
+    try {
+      Object.defineProperty(error, FOR_REVIEW, { value: { ...created }, enumerable: false, configurable: true });
+    } catch {
+      // a frozen error cannot carry the record; the operation log still has it
+    }
+  }
+  return error;
+}
+
+/** The created-but-unconfirmed object carried by a write error, if any (a copy; shape checked). */
+export function createdForReviewOf(error: unknown): ICreatedObject | undefined {
+  if (!error || typeof error !== 'object') return undefined;
+  const c = (error as Record<string, unknown>)[FOR_REVIEW] as ICreatedObject | undefined;
+  if (!c || typeof c !== 'object') return undefined;
+  if (typeof c.url !== 'string' || typeof c.serverRelativeUrl !== 'string' || typeof c.uniqueId !== 'string' || !c.uniqueId) {
+    return undefined;
+  }
+  return { ...c };
 }
 
 /** A bare .html file name: no separators, traversal, control or reserved characters. */

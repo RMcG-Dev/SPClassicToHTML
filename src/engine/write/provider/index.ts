@@ -5,6 +5,8 @@ export type { ILiveWriteProviderOptions } from './LiveWriteProvider';
 export {
   HTML_PAGES_FEATURE_ID,
   assertAllowedWriteRequest,
+  attachCreatedForReview,
+  createdForReviewOf,
   decodeDecodedUrlParameter,
   encodeDecodedUrlParameter
 } from './writeRequestPolicy';

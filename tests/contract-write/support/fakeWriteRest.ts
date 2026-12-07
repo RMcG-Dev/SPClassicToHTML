@@ -54,6 +54,10 @@ export interface IFakeWriteRestOptions {
   htmlVerifyOverrides?: Record<string, unknown>;
   /** Body of a successful htmlpages save (default { UIVersion: <new version> }). */
   htmlSaveResponse?: unknown;
+  /** The server's own spelling of a web path (lower-case path -> path), for case-sensitivity tests. */
+  webPathCasing?: Record<string, string>;
+  /** After an HTML page save, the file at that address has a different UniqueId (substitution test). */
+  htmlSaveSwapsUniqueId?: boolean;
   faults?: IFakeFault[];
 }
 
@@ -191,7 +195,7 @@ export class FakeWriteRest implements IWriteHttp {
     if (/^web\/lists\?/i.test(p.api)) {
       const none = (this._opts.websWithoutSitePages || []).some((w) => w.toLowerCase().replace(/\/+$/, '') === webUrl);
       return res(200, {
-        value: none ? [] : [{ Id: '11111111-2222-4333-8444-555555555555', RootFolder: { ServerRelativeUrl: p.webPath + '/SitePages' } }]
+        value: none ? [] : [{ Id: '11111111-2222-4333-8444-555555555555', RootFolder: { ServerRelativeUrl: this._serverWeb(p.webPath) + '/SitePages' } }]
       });
     }
     if (/^web\/features\?/i.test(p.api)) {
@@ -319,7 +323,7 @@ export class FakeWriteRest implements IWriteHttp {
 
   /** sitepages/pages for an HTML page: never fails on an existing name; conflict-renames like the service. */
   private _createHtmlPage(webPath: string, body: Record<string, unknown>, origin: string): IWriteHttpResponse {
-    const folder = webPath + '/SitePages';
+    const folder = this._serverWeb(webPath) + '/SitePages';
     const requested = String(body.Name || '');
     let name = (this._opts.htmlRenames || {})[requested] || requested;
     for (let n = 2; this._files.has((folder + '/' + name).toLowerCase()); n++) {
@@ -359,6 +363,7 @@ export class FakeWriteRest implements IWriteHttp {
     if (!f || !f.contentTypeId) return res(404, {});
     if (Number(m[2]) !== uiVersionOf(f.version)) return res(409, { error: 'version conflict' });
     f.text = body;
+    if (this._opts.htmlSaveSwapsUniqueId) f.uniqueId = this._guid();
     f.version = (Number(f.version) + 0.1).toFixed(1);
     f.modifiedAt = this._tick();
     this._mutated.push(f.path);
@@ -366,6 +371,10 @@ export class FakeWriteRest implements IWriteHttp {
   }
 
   // ---- internals -----------------------------------------------------------------------------
+
+  private _serverWeb(webPath: string): string {
+    return (this._opts.webPathCasing || {})[webPath.toLowerCase()] || webPath;
+  }
 
   private _fault(method: 'GET' | 'POST', url: string): IWriteHttpResponse | undefined {
     const f = this._faults.find((x) => (!x.method || x.method === method) && x.match.test(url) && (x.times || 0) > 0);
