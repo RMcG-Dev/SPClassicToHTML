@@ -59,12 +59,18 @@ describe('LiveWriteProvider request audit', () => {
       expect.stringMatching(/^sitepages\/pages\(\d+\)\/savepage$/),
       expect.stringMatching(/^sitepages\/pages\(\d+\)\/savepage$/),
       expect.stringMatching(/^sitepages\/pages\(\d+\)\/publish$/),
-      "web/GetFolderByServerRelativePath(decodedurl='%2Fsites%2Ftarget%2FSitePages')/Files/AddUsingPath(decodedurl='starter.html',Overwrite=false)",
+      // Round 3: an HTML page is created with sitepages/pages and saved with htmlpages, never uploaded.
+      'sitepages/pages',
+      expect.stringMatching(/^htmlpages\/pages\(\d+\)\/save\(currentVersion=1,generateNewVersion=true\)$/),
       "web/GetFileByServerRelativePath(decodedurl='%2Fsites%2Ftarget%2FSitePages%2FWelcome-modern.aspx')/recycle()",
       "web/GetFileByServerRelativePath(decodedurl='%2Fsites%2Ftarget%2FSitePages%2Fstarter.html')/recycle()"
     ]);
-    const create = http.requests.find((r) => /\/sitepages\/pages$/.test(r.url));
-    expect(create && create.body).toEqual({ PageLayoutType: 'Article', PromotedState: 0 });
+    const creates = http.requests.filter((r) => /\/sitepages\/pages$/.test(r.url));
+    expect(creates.map((c) => c.body)).toEqual([
+      { PageLayoutType: 'Article', PromotedState: 0 },
+      { Name: 'starter.html', ContentTypeId: '0x0101009D1CB255DA76424F860D91F20E6C411800EE3B4FE2C29A4DCDB55229ADEB3DBFE4' }
+    ]);
+    expect(http.requests.some((r) => /AddUsingPath/i.test(r.url))).toBe(false);
     const saves = http.requests.filter((r) => /savepage$/.test(r.url));
     saves.forEach((s) => expect(s.ifMatch).toBe('*'));
     // First save names the file from the base name; the content goes only into the second save.
@@ -196,10 +202,9 @@ describe('LiveWriteProvider error mapping (no retries)', () => {
     expect(p.getOperationLog()[0]).toMatchObject({ status: 'failed', reason: { ruleId: 'WRITE-FAILED' } });
   });
 
-  it.each([400, 409])('AddUsingPath %i (name taken meanwhile) is a target-exists refusal', async (status) => {
+  it('a name taken meanwhile (the service conflict-renames) is a name-changed refusal and the original is untouched', async () => {
     const { http, p } = make({
-      conflictStatus: status,
-      // The existence read says "free", then the upload finds the file: a race.
+      // The existence read says "free", then the create finds the name taken: a race.
       faults: [{ match: /existing\.html'\)\?\$select=Exists/, method: 'GET', status: 404 }]
     });
     const content = 'x';
@@ -207,8 +212,9 @@ describe('LiveWriteProvider error mapping (no retries)', () => {
       p.uploadFile(uploadRequest({ fileName: 'existing.html', content, approval: { approvedAt: 'x', contentHash: stableHash(content), allowHtmlFilesAttested: true } }))
     );
     expect(e).toBeInstanceOf(WriteRefusedError);
-    expect((e as WriteRefusedError).reason).toBe('target-exists');
+    expect((e as WriteRefusedError).reason).toBe('name-changed-by-server');
     expect(http.fileState('/sites/target/SitePages/existing.html')).toMatchObject({ text: '<p>existing</p>', version: '1.0' });
+    expect(http.requests.some((r) => /htmlpages/.test(r.url))).toBe(false);
   });
 
   it('a network failure becomes a transient ProviderError', async () => {

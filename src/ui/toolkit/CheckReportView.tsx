@@ -109,6 +109,11 @@ export const CheckReportView: React.FC<{ report: IHtmlCheckReport; writeHtml: (r
             : format(strings.TkAxeNotRun, report.axe.error || strings.TkAxeNoReason)}
         </dd>
       </dl>
+      {!report.axe.ran && (
+        <MessageBar messageBarType={MessageBarType.warning} data-testid="check-axe-not-run">
+          {strings.TkAxeNotRunWarning}
+        </MessageBar>
+      )}
       <MessageBar messageBarType={MessageBarType.info}>
         <span>{strings.TkLimitationsHeading}</span>
         <ul data-testid="check-limitations">

@@ -537,6 +537,8 @@ declare interface IClassicToHtmlPagesWebPartStrings {
   TkMegabytes: string;
   TkAuditFrameTitle: string;
   TkAuditTimeout: string;
+  TkAuditTimeoutHostCsp: string;
+  TkAxeNotRunWarning: string;
   TkUploadHeading: string;
   TkUploadNeedsConvert: string;
   TkUpIntro: string;

@@ -26,7 +26,15 @@ export { runAccessibilityRules, isValidLangTag, A11Y_RULES, GENERIC_LINK_TEXTS, 
 export type { A11yRuleId } from './a11yRules';
 export { runBrandRules, normaliseTolerance, extractColours, BRAND_RULES, DEFAULT_BRAND_TOLERANCE, BRAND_MAX_OFF_PALETTE } from './brandRules';
 export type { BrandRuleId } from './brandRules';
-export { runSandboxRules, mapAnalysis, manifestFindings, LIVEDATA_MAX_ITEMS } from './sandboxRules';
+export {
+  runSandboxRules,
+  mapAnalysis,
+  manifestFindings,
+  blockedApiFindings,
+  CURATED_LIBRARIES,
+  LIB_MANIFEST_MAX_ENTRIES,
+  LIVEDATA_MAX_ITEMS
+} from './sandboxRules';
 export { writeCheckReportHtml, writeCheckReportJson, CHECK_REPORT_CSP } from './report';
 export { parseColour, contrastRatio, relativeLuminance, deltaE76, toLab, toHex, composite, formatRatio, NAMED_COLOURS } from './colour';
 export type { IRgba, ILab } from './colour';

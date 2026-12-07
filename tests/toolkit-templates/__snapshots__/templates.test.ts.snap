@@ -6,28 +6,29 @@ exports[`snapshots with the Fluent default theme article 1`] = `
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ms-sp-host-theme" content="live">
 <title>Team news &amp; updates</title>
 <style>
 :root {
-  --c2h-bg: #ffffff;
-  --c2h-text: #323130;
-  --c2h-subtext: #605e5c;
-  --c2h-link: #0078d4;
-  --c2h-link-hover: #004578;
-  --c2h-heading: #005a9e;
-  --c2h-primary: #0078d4;
-  --c2h-on-primary: #ffffff;
-  --c2h-card-bg: #ffffff;
-  --c2h-card-text: #323130;
-  --c2h-card-link: #0078d4;
-  --c2h-card-focus: #605e5c;
-  --c2h-focus: #605e5c;
-  --c2h-divider: #edebe9;
-  --c2h-footer-bg: #f3f2f1;
-  --c2h-footer-text: #605e5c;
-  --c2h-accent: #0078d4;
-  --c2h-font-body: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
-  --c2h-font-heading: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
+  --c2h-bg: var(--colorNeutralBackground1, #ffffff);
+  --c2h-text: var(--colorNeutralForeground1, #323130);
+  --c2h-subtext: var(--colorNeutralForeground2, #605e5c);
+  --c2h-link: var(--colorBrandForegroundLink, #0078d4);
+  --c2h-link-hover: var(--colorBrandForegroundLinkHover, #004578);
+  --c2h-heading: var(--colorBrandForeground1, #005a9e);
+  --c2h-primary: var(--colorBrandBackground, #0078d4);
+  --c2h-on-primary: var(--colorNeutralForegroundOnBrand, #ffffff);
+  --c2h-card-bg: var(--colorNeutralBackground1, #ffffff);
+  --c2h-card-text: var(--colorNeutralForeground1, #323130);
+  --c2h-card-link: var(--colorBrandForegroundLink, #0078d4);
+  --c2h-card-focus: var(--colorStrokeFocus2, #605e5c);
+  --c2h-focus: var(--colorStrokeFocus2, #605e5c);
+  --c2h-divider: var(--colorNeutralStroke2, #edebe9);
+  --c2h-footer-bg: var(--colorNeutralBackground3, #f3f2f1);
+  --c2h-footer-text: var(--colorNeutralForeground2, #605e5c);
+  --c2h-accent: var(--colorBrandBackground, #0078d4);
+  --c2h-font-body: var(--fontFamily, "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif);
+  --c2h-font-heading: var(--fontFamily, "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif);
   --c2h-font-mono: "Consolas", "Courier New", monospace;
   --c2h-size-small: 12px;
   --c2h-size-medium: 14px;
@@ -128,7 +129,6 @@ th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--c2h-d
 <a class="c2h-skip" href="#main">Skip to main content</a>
 <header class="c2h-header">
 <div class="c2h-wrap">
-<img class="c2h-logo" src="/sites/intranet/SiteAssets/logo.png" alt="Facilities team logo">
 <h1>Team news &amp; updates</h1>
 <p class="c2h-subtitle">What the facilities team is working on this quarter</p>
 </div>
@@ -229,8 +229,8 @@ exports[`snapshots with the Fluent default theme article 2`] = `
   "fileName": "team-news-updates.html",
   "warnings": [
     {
-      "ruleId": "TPL-LOGO-SANDBOX",
-      "text": "HTML pages run in a sandbox that only loads embedded (data:) images, so the logo may not display. Consider embedding the image as a data URI before uploading.",
+      "ruleId": "TPL-LOGO-REJECTED",
+      "text": "SharePoint HTML pages show only embedded images: every image address is blocked, including addresses in this tenant. The logo must be an embedded PNG, JPEG, GIF or WebP image (a data: address) of at most 256 KB of text, so it was left out.",
     },
     {
       "ruleId": "TPL-PARAM-IGNORED",
@@ -250,28 +250,29 @@ exports[`snapshots with the Fluent default theme card-gallery 1`] = `
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ms-sp-host-theme" content="live">
 <title>Team news &amp; updates</title>
 <style>
 :root {
-  --c2h-bg: #ffffff;
-  --c2h-text: #323130;
-  --c2h-subtext: #605e5c;
-  --c2h-link: #0078d4;
-  --c2h-link-hover: #004578;
-  --c2h-heading: #005a9e;
-  --c2h-primary: #0078d4;
-  --c2h-on-primary: #ffffff;
-  --c2h-card-bg: #ffffff;
-  --c2h-card-text: #323130;
-  --c2h-card-link: #0078d4;
-  --c2h-card-focus: #605e5c;
-  --c2h-focus: #605e5c;
-  --c2h-divider: #edebe9;
-  --c2h-footer-bg: #f3f2f1;
-  --c2h-footer-text: #605e5c;
-  --c2h-accent: #0078d4;
-  --c2h-font-body: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
-  --c2h-font-heading: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
+  --c2h-bg: var(--colorNeutralBackground1, #ffffff);
+  --c2h-text: var(--colorNeutralForeground1, #323130);
+  --c2h-subtext: var(--colorNeutralForeground2, #605e5c);
+  --c2h-link: var(--colorBrandForegroundLink, #0078d4);
+  --c2h-link-hover: var(--colorBrandForegroundLinkHover, #004578);
+  --c2h-heading: var(--colorBrandForeground1, #005a9e);
+  --c2h-primary: var(--colorBrandBackground, #0078d4);
+  --c2h-on-primary: var(--colorNeutralForegroundOnBrand, #ffffff);
+  --c2h-card-bg: var(--colorNeutralBackground1, #ffffff);
+  --c2h-card-text: var(--colorNeutralForeground1, #323130);
+  --c2h-card-link: var(--colorBrandForegroundLink, #0078d4);
+  --c2h-card-focus: var(--colorStrokeFocus2, #605e5c);
+  --c2h-focus: var(--colorStrokeFocus2, #605e5c);
+  --c2h-divider: var(--colorNeutralStroke2, #edebe9);
+  --c2h-footer-bg: var(--colorNeutralBackground3, #f3f2f1);
+  --c2h-footer-text: var(--colorNeutralForeground2, #605e5c);
+  --c2h-accent: var(--colorBrandBackground, #0078d4);
+  --c2h-font-body: var(--fontFamily, "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif);
+  --c2h-font-heading: var(--fontFamily, "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif);
   --c2h-font-mono: "Consolas", "Courier New", monospace;
   --c2h-size-small: 12px;
   --c2h-size-medium: 14px;
@@ -372,7 +373,6 @@ th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--c2h-d
 <a class="c2h-skip" href="#main">Skip to main content</a>
 <header class="c2h-header">
 <div class="c2h-wrap">
-<img class="c2h-logo" src="/sites/intranet/SiteAssets/logo.png" alt="Facilities team logo">
 <h1>Team news &amp; updates</h1>
 <p class="c2h-subtitle">What the facilities team is working on this quarter</p>
 </div>
@@ -492,8 +492,8 @@ exports[`snapshots with the Fluent default theme card-gallery 2`] = `
   "fileName": "team-news-updates.html",
   "warnings": [
     {
-      "ruleId": "TPL-LOGO-SANDBOX",
-      "text": "HTML pages run in a sandbox that only loads embedded (data:) images, so the logo may not display. Consider embedding the image as a data URI before uploading.",
+      "ruleId": "TPL-LOGO-REJECTED",
+      "text": "SharePoint HTML pages show only embedded images: every image address is blocked, including addresses in this tenant. The logo must be an embedded PNG, JPEG, GIF or WebP image (a data: address) of at most 256 KB of text, so it was left out.",
     },
     {
       "ruleId": "TPL-PARAM-IGNORED",
@@ -513,28 +513,29 @@ exports[`snapshots with the Fluent default theme kpi 1`] = `
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ms-sp-host-theme" content="live">
 <title>Team news &amp; updates</title>
 <style>
 :root {
-  --c2h-bg: #ffffff;
-  --c2h-text: #323130;
-  --c2h-subtext: #605e5c;
-  --c2h-link: #0078d4;
-  --c2h-link-hover: #004578;
-  --c2h-heading: #005a9e;
-  --c2h-primary: #0078d4;
-  --c2h-on-primary: #ffffff;
-  --c2h-card-bg: #ffffff;
-  --c2h-card-text: #323130;
-  --c2h-card-link: #0078d4;
-  --c2h-card-focus: #605e5c;
-  --c2h-focus: #605e5c;
-  --c2h-divider: #edebe9;
-  --c2h-footer-bg: #f3f2f1;
-  --c2h-footer-text: #605e5c;
-  --c2h-accent: #0078d4;
-  --c2h-font-body: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
-  --c2h-font-heading: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
+  --c2h-bg: var(--colorNeutralBackground1, #ffffff);
+  --c2h-text: var(--colorNeutralForeground1, #323130);
+  --c2h-subtext: var(--colorNeutralForeground2, #605e5c);
+  --c2h-link: var(--colorBrandForegroundLink, #0078d4);
+  --c2h-link-hover: var(--colorBrandForegroundLinkHover, #004578);
+  --c2h-heading: var(--colorBrandForeground1, #005a9e);
+  --c2h-primary: var(--colorBrandBackground, #0078d4);
+  --c2h-on-primary: var(--colorNeutralForegroundOnBrand, #ffffff);
+  --c2h-card-bg: var(--colorNeutralBackground1, #ffffff);
+  --c2h-card-text: var(--colorNeutralForeground1, #323130);
+  --c2h-card-link: var(--colorBrandForegroundLink, #0078d4);
+  --c2h-card-focus: var(--colorStrokeFocus2, #605e5c);
+  --c2h-focus: var(--colorStrokeFocus2, #605e5c);
+  --c2h-divider: var(--colorNeutralStroke2, #edebe9);
+  --c2h-footer-bg: var(--colorNeutralBackground3, #f3f2f1);
+  --c2h-footer-text: var(--colorNeutralForeground2, #605e5c);
+  --c2h-accent: var(--colorBrandBackground, #0078d4);
+  --c2h-font-body: var(--fontFamily, "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif);
+  --c2h-font-heading: var(--fontFamily, "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif);
   --c2h-font-mono: "Consolas", "Courier New", monospace;
   --c2h-size-small: 12px;
   --c2h-size-medium: 14px;
@@ -637,7 +638,6 @@ th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--c2h-d
 <a class="c2h-skip" href="#main">Skip to main content</a>
 <header class="c2h-header">
 <div class="c2h-wrap">
-<img class="c2h-logo" src="/sites/intranet/SiteAssets/logo.png" alt="Facilities team logo">
 <h1>Team news &amp; updates</h1>
 <p class="c2h-subtitle">What the facilities team is working on this quarter</p>
 </div>
@@ -813,8 +813,8 @@ exports[`snapshots with the Fluent default theme kpi 2`] = `
   "fileName": "team-news-updates.html",
   "warnings": [
     {
-      "ruleId": "TPL-LOGO-SANDBOX",
-      "text": "HTML pages run in a sandbox that only loads embedded (data:) images, so the logo may not display. Consider embedding the image as a data URI before uploading.",
+      "ruleId": "TPL-LOGO-REJECTED",
+      "text": "SharePoint HTML pages show only embedded images: every image address is blocked, including addresses in this tenant. The logo must be an embedded PNG, JPEG, GIF or WebP image (a data: address) of at most 256 KB of text, so it was left out.",
     },
     {
       "ruleId": "TPL-PARAM-IGNORED",
@@ -834,28 +834,29 @@ exports[`snapshots with the Fluent default theme landing 1`] = `
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ms-sp-host-theme" content="live">
 <title>Team news &amp; updates</title>
 <style>
 :root {
-  --c2h-bg: #ffffff;
-  --c2h-text: #323130;
-  --c2h-subtext: #605e5c;
-  --c2h-link: #0078d4;
-  --c2h-link-hover: #004578;
-  --c2h-heading: #005a9e;
-  --c2h-primary: #0078d4;
-  --c2h-on-primary: #ffffff;
-  --c2h-card-bg: #ffffff;
-  --c2h-card-text: #323130;
-  --c2h-card-link: #0078d4;
-  --c2h-card-focus: #605e5c;
-  --c2h-focus: #605e5c;
-  --c2h-divider: #edebe9;
-  --c2h-footer-bg: #f3f2f1;
-  --c2h-footer-text: #605e5c;
-  --c2h-accent: #0078d4;
-  --c2h-font-body: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
-  --c2h-font-heading: "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif;
+  --c2h-bg: var(--colorNeutralBackground1, #ffffff);
+  --c2h-text: var(--colorNeutralForeground1, #323130);
+  --c2h-subtext: var(--colorNeutralForeground2, #605e5c);
+  --c2h-link: var(--colorBrandForegroundLink, #0078d4);
+  --c2h-link-hover: var(--colorBrandForegroundLinkHover, #004578);
+  --c2h-heading: var(--colorBrandForeground1, #005a9e);
+  --c2h-primary: var(--colorBrandBackground, #0078d4);
+  --c2h-on-primary: var(--colorNeutralForegroundOnBrand, #ffffff);
+  --c2h-card-bg: var(--colorNeutralBackground1, #ffffff);
+  --c2h-card-text: var(--colorNeutralForeground1, #323130);
+  --c2h-card-link: var(--colorBrandForegroundLink, #0078d4);
+  --c2h-card-focus: var(--colorStrokeFocus2, #605e5c);
+  --c2h-focus: var(--colorStrokeFocus2, #605e5c);
+  --c2h-divider: var(--colorNeutralStroke2, #edebe9);
+  --c2h-footer-bg: var(--colorNeutralBackground3, #f3f2f1);
+  --c2h-footer-text: var(--colorNeutralForeground2, #605e5c);
+  --c2h-accent: var(--colorBrandBackground, #0078d4);
+  --c2h-font-body: var(--fontFamily, "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif);
+  --c2h-font-heading: var(--fontFamily, "Segoe UI Web West European", "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", sans-serif);
   --c2h-font-mono: "Consolas", "Courier New", monospace;
   --c2h-size-small: 12px;
   --c2h-size-medium: 14px;
@@ -956,7 +957,6 @@ th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--c2h-d
 <a class="c2h-skip" href="#main">Skip to main content</a>
 <header class="c2h-header">
 <div class="c2h-wrap">
-<img class="c2h-logo" src="/sites/intranet/SiteAssets/logo.png" alt="Facilities team logo">
 <h1>Team news &amp; updates</h1>
 <p class="c2h-subtitle">What the facilities team is working on this quarter</p>
 </div>
@@ -1096,8 +1096,8 @@ exports[`snapshots with the Fluent default theme landing 2`] = `
   "fileName": "team-news-updates.html",
   "warnings": [
     {
-      "ruleId": "TPL-LOGO-SANDBOX",
-      "text": "HTML pages run in a sandbox that only loads embedded (data:) images, so the logo may not display. Consider embedding the image as a data URI before uploading.",
+      "ruleId": "TPL-LOGO-REJECTED",
+      "text": "SharePoint HTML pages show only embedded images: every image address is blocked, including addresses in this tenant. The logo must be an embedded PNG, JPEG, GIF or WebP image (a data: address) of at most 256 KB of text, so it was left out.",
     },
     {
       "ruleId": "TPL-PARAM-IGNORED",

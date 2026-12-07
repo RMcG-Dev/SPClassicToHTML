@@ -38,7 +38,11 @@ function styleText(doc: Document): string {
     .join('\n');
 }
 
-/** Custom properties declared in the generated :root block. */
+/**
+ * Custom properties declared in the generated :root block. Colours and the body font read a host
+ * Fluent variable with the generated value as the fallback (Round 3 host theme opt-in); the
+ * fallback is returned here.
+ */
 function rootVars(doc: Document): Record<string, string> {
   const css = styleText(doc);
   const root = /:root\s*\{([^}]*)\}/.exec(css);
@@ -46,7 +50,10 @@ function rootVars(doc: Document): Record<string, string> {
   if (!root) return out;
   root[1].split(';').forEach((decl) => {
     const m = /^\s*(--[a-z0-9-]+)\s*:\s*(.+?)\s*$/.exec(decl);
-    if (m) out[m[1]] = m[2];
+    if (m) {
+      const fluent = /^var\(--[A-Za-z0-9]+,\s*(.+)\)$/.exec(m[2]);
+      out[m[1]] = fluent ? fluent[1] : m[2];
+    }
   });
   return out;
 }
@@ -329,31 +336,35 @@ describe('logo rules', () => {
     return { out, img: doc.querySelector('img') };
   };
 
-  it('accepts a server-relative path with alt text and warns that the sandbox may not load it', () => {
-    const { out, img } = logoOf('/sites/a/SiteAssets/logo.png', 'Contoso logo');
-    expect(img?.getAttribute('src')).toBe('/sites/a/SiteAssets/logo.png');
-    expect(img?.getAttribute('alt')).toBe('Contoso logo');
-    expect(out.warnings.map((w) => w.ruleId)).toContain('TPL-LOGO-SANDBOX');
-    expect(out.warnings.filter((w) => w.ruleId === 'TPL-LOGO-SANDBOX')[0].text).toMatch(/data URI/);
-  });
+  // Round 3: HTML pages block every image address (CSP img-src data: blob:), so only an embedded
+  // raster image is accepted; tenant and server-relative addresses are dropped.
+  const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
-  it('accepts a same-tenant https URL (host match is case-insensitive)', () => {
-    expect(logoOf('https://CONTOSO.sharepoint.com/SiteAssets/l.png', 'Logo').img).not.toBeNull();
+  it('embeds a data: image with alt text and no warning about it', () => {
+    const { out, img } = logoOf(PNG, 'Contoso logo');
+    expect(img?.getAttribute('src')).toBe(PNG);
+    expect(img?.getAttribute('alt')).toBe('Contoso logo');
+    expect(out.warnings.map((w) => w.ruleId).filter((id) => id.indexOf('TPL-LOGO') === 0)).toEqual([]);
   });
 
   it('marks a logo without alt text as decorative and warns', () => {
-    const { out, img } = logoOf('/l.png');
+    const { out, img } = logoOf(PNG);
     expect(img?.getAttribute('alt')).toBe('');
     expect(out.warnings.map((w) => w.ruleId)).toContain('TPL-LOGO-ALT-MISSING');
   });
 
   it.each([
+    '/sites/a/SiteAssets/logo.png',
+    'https://contoso.sharepoint.com/SiteAssets/l.png',
     'https://evil.example/logo.png',
     'https://contoso.sharepoint.com.evil.example/l.png',
     'http://contoso.sharepoint.com/l.png',
     'logo.png',
     '//contoso.sharepoint.com/l.png',
-    'data:image/png;base64,AAAA',
+    'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+    'data:image/png;base64,AAA',
+    'data:text/html;base64,PGI+eDwvYj4=',
+    'data:image/png;base64,' + 'A'.repeat(300 * 1024),
     'javascript:alert(1)'
   ])('drops %s with a warning', (url) => {
     const { out, img } = logoOf(url, 'Logo');

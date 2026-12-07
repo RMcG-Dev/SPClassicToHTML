@@ -100,7 +100,8 @@ export function writeCheckReportHtml(report: IHtmlCheckReport): string {
     report.axe.ran
       ? 'Accessibility, rendered audit with axe-core ' + escapeHtml(report.axe.version || '') + ' on a cleaned copy of the page: ' +
           escapeHtml(report.axe.violations || 0) + ' rule(s) failed, ' + escapeHtml(report.axe.incomplete || 0) + ' need a manual review.'
-      : 'Accessibility, rendered audit with axe-core: not run' + (report.axe.error ? ' (' + escapeHtml(report.axe.error) + ')' : '') + '.'
+      : 'Accessibility, rendered audit with axe-core: DID NOT RUN' + (report.axe.error ? ' (' + escapeHtml(report.axe.error) + ')' : '') +
+          '. This report has the static accessibility rules only; review the page with a screen reader or an accessibility checker before publishing.'
   );
   checked.push(
     report.brandTokensSource === 'none'

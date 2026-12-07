@@ -298,16 +298,46 @@ export function contrastChecks(style: IResolvedStyle, pairIds: string[]): IContr
   });
 }
 
+/**
+ * Host theme opt-in (Round 3, tenant /_html guidance): with <meta name="ms-sp-host-theme" content="live">
+ * the SharePoint host supplies Fluent CSS variables at view time. Each page colour reads the matching
+ * Fluent variable and falls back to the site colour chosen at generation (contrast-checked above), so
+ * the page looks the same outside the viewer or when the host supplies no theme. The page never
+ * defines a Fluent variable itself.
+ */
+export const FLUENT_VARIABLES: Readonly<Record<ColourVar, string>> = {
+  '--c2h-bg': '--colorNeutralBackground1',
+  '--c2h-text': '--colorNeutralForeground1',
+  '--c2h-subtext': '--colorNeutralForeground2',
+  '--c2h-link': '--colorBrandForegroundLink',
+  '--c2h-link-hover': '--colorBrandForegroundLinkHover',
+  '--c2h-heading': '--colorBrandForeground1',
+  '--c2h-primary': '--colorBrandBackground',
+  '--c2h-on-primary': '--colorNeutralForegroundOnBrand',
+  '--c2h-card-bg': '--colorNeutralBackground1',
+  '--c2h-card-text': '--colorNeutralForeground1',
+  '--c2h-card-link': '--colorBrandForegroundLink',
+  '--c2h-card-focus': '--colorStrokeFocus2',
+  '--c2h-focus': '--colorStrokeFocus2',
+  '--c2h-divider': '--colorNeutralStroke2',
+  '--c2h-footer-bg': '--colorNeutralBackground3',
+  '--c2h-footer-text': '--colorNeutralForeground2',
+  '--c2h-accent': '--colorBrandBackground'
+};
+
+/** Host font variable (tenant /_html guidance); the generated stack is the fallback. */
+export const FLUENT_FONT_VARIABLE = '--fontFamily';
+
 /** The stylesheet. Only validated tokens and sanitised font lists are interpolated. */
 export function buildCss(style: IResolvedStyle, isInverted: boolean, extraRules: string): string {
   const vars = (Object.keys(style.colours) as ColourVar[])
-    .map((k) => `  ${k}: ${style.colours[k]};`)
+    .map((k) => `  ${k}: var(${FLUENT_VARIABLES[k]}, ${style.colours[k]});`)
     .join('\n');
   const sz = FONT_SIZES;
   return `:root {
 ${vars}
-  --c2h-font-body: ${style.fontBody};
-  --c2h-font-heading: ${style.fontHeading};
+  --c2h-font-body: var(${FLUENT_FONT_VARIABLE}, ${style.fontBody});
+  --c2h-font-heading: var(${FLUENT_FONT_VARIABLE}, ${style.fontHeading});
   --c2h-font-mono: ${style.fontMono};
   --c2h-size-small: ${sz.small};
   --c2h-size-medium: ${sz.medium};

@@ -229,7 +229,18 @@ describe('templates', () => {
       expect(cap.downloads.length).toBe(1);
       expect(cap.downloads[0].fileName).toBe('landing.html');
       expect(cap.downloads[0].blob.type).toBe('text/html;charset=utf-8');
-      expect(await blobText(cap.downloads[0].blob)).toBe(svc.generated.html);
+      // Round 3: the downloaded bytes start with the UTF-8 BOM (EF BB BF), then exactly the generated html.
+      const bytes = new Uint8Array(
+        await new Promise<ArrayBuffer>((resolve, reject) => {
+          const fr = new FileReader();
+          fr.onload = () => resolve(fr.result as ArrayBuffer);
+          fr.onerror = () => reject(fr.error);
+          fr.readAsArrayBuffer(cap.downloads[0].blob);
+        })
+      );
+      expect(Array.from(bytes.subarray(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
+      expect(Buffer.from(bytes.subarray(3)).toString('utf8')).toBe(svc.generated.html);
+      expect((await blobText(cap.downloads[0].blob)).replace(/^\uFEFF/, '')).toBe(svc.generated.html);
     } finally {
       cap.restore();
     }
@@ -310,6 +321,7 @@ describe('check an HTML page', () => {
     expect(textOf(report.querySelector('[data-testid="check-axe"]') as HTMLElement)).toContain(
       'Ran (version 4.14.1): 1 violation(s), 2 item(s) needing review.'
     );
+    expect(report.querySelector('[data-testid="check-axe-not-run"]')).toBeNull();
     const summaryRows = Array.prototype.slice.call(
       (report.querySelector('[data-testid="check-summary"]') as HTMLElement).querySelectorAll('tbody tr')
     ) as HTMLElement[];
@@ -404,6 +416,9 @@ describe('check an HTML page', () => {
     expect(report.innerHTML).not.toContain('<img');
     expect(report.innerHTML).not.toContain('<script');
     expect(textOf(report.querySelector('[data-testid="check-axe"]') as HTMLElement)).toContain('Did not run');
+    expect(textOf(report.querySelector('[data-testid="check-axe-not-run"]') as HTMLElement)).toContain(
+      'static accessibility checks only'
+    );
     expect(report.querySelectorAll('[data-testid="check-finding"]').length).toBe(4);
     expect(textOf(report)).toContain('Critical');
   });

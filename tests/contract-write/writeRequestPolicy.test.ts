@@ -5,14 +5,24 @@
 import { WriteRefusedError } from '../../src/contracts';
 import {
   assertAllowedWriteRequest,
+  HTML_PAGE_CONTENT_TYPE_ID,
+  HTML_PAGE_VERIFY_QUERY,
   decodeDecodedUrlParameter,
+  decodeFilePathAlias,
   encodeDecodedUrlParameter,
+  encodeFilePathAlias,
   type IWriteRequest
 } from '../../src/engine/write/provider/writeRequestPolicy';
 
 const CFG = { allowList: ['https://contoso.sharepoint.com/sites/target'], tenantHosts: ['contoso.sharepoint.com'] };
 const T = 'https://contoso.sharepoint.com/sites/target';
 const F = "web/GetFileByServerRelativePath(decodedurl='%2Fsites%2Ftarget%2FSitePages%2Fa.aspx')";
+const CT = HTML_PAGE_CONTENT_TYPE_ID;
+const VERIFY = (path: string): string =>
+  T + '/_api/web/GetFileByServerRelativePath(DecodedUrl=@filePath)?' + HTML_PAGE_VERIFY_QUERY + '&@filePath=' + encodeFilePathAlias(path);
+const SAVE = T + '/_api/htmlpages/pages(12)/save(currentVersion=1,generateNewVersion=true)';
+const ADD_USING_PATH =
+  T + "/_api/web/GetFolderByServerRelativePath(decodedurl='%2Fsites%2Ftarget%2FSitePages')/Files/AddUsingPath(decodedurl='a.html',Overwrite=false)";
 
 function reason(req: IWriteRequest): string | undefined {
   try {
@@ -36,11 +46,11 @@ describe('write request policy', () => {
     { method: 'POST', url: T + '/_api/sitepages/pages(12)/checkoutpage', body: {} },
     { method: 'POST', url: T + '/_api/sitepages/pages(12)/savepage', body: { Title: 'x', CanvasContent1: '[]' }, ifMatch: '*' },
     { method: 'POST', url: T + '/_api/sitepages/pages(12)/publish', body: {} },
-    {
-      method: 'POST',
-      url: T + "/_api/web/GetFolderByServerRelativePath(decodedurl='%2Fsites%2Ftarget%2FSitePages')/Files/AddUsingPath(decodedurl='a.html',Overwrite=false)",
-      textBody: true
-    },
+    { method: 'POST', url: T + '/_api/sitepages/pages', body: { Name: 'plan.html', ContentTypeId: CT } },
+    { method: 'POST', url: T + '/_api/sitepages/pages', body: { ContentTypeId: CT, Name: 'release.v2.html' } },
+    { method: 'GET', url: VERIFY('/sites/target/SitePages/plan.html') },
+    { method: 'GET', url: VERIFY("/sites/target/SitePages/Director's plan #1.html") },
+    { method: 'POST', url: SAVE, textBody: true },
     { method: 'POST', url: T + '/_api/' + F + '/recycle()', body: {} }
   ])('allows %j', (req) => {
     expect(reason(req)).toBeUndefined();
@@ -69,6 +79,29 @@ describe('write request policy', () => {
     ['page id expression', { method: 'POST', url: T + '/_api/sitepages/pages(1%2B1)/publish', body: {} }, 'invalid-request'],
     ['discardPage', { method: 'POST', url: T + '/_api/sitepages/pages(1)/discardPage', body: {} }, 'invalid-request'],
     ['promoteToNews', { method: 'POST', url: T + '/_api/sitepages/pages(1)/promoteToNews', body: {} }, 'invalid-request'],
+    // Round 3: a generic upload never creates an HTML page, so it is off the allow-list entirely.
+    ['AddUsingPath (any form)', { method: 'POST', url: ADD_USING_PATH, textBody: true }, 'invalid-request'],
+    ['HTML page with another content type', { method: 'POST', url: T + '/_api/sitepages/pages', body: { Name: 'a.html', ContentTypeId: '0x0101' } }, 'invalid-request'],
+    ['HTML page with an extra field', { method: 'POST', url: T + '/_api/sitepages/pages', body: { Name: 'a.html', ContentTypeId: CT, Title: 'x' } }, 'invalid-request'],
+    ['HTML page name with a path', { method: 'POST', url: T + '/_api/sitepages/pages', body: { Name: '../a.html', ContentTypeId: CT } }, 'invalid-request'],
+    ['HTML page name that is not .html', { method: 'POST', url: T + '/_api/sitepages/pages', body: { Name: 'a.aspx', ContentTypeId: CT } }, 'invalid-request'],
+    ['HTML page name .htm', { method: 'POST', url: T + '/_api/sitepages/pages', body: { Name: 'a.htm', ContentTypeId: CT } }, 'invalid-request'],
+    ['create with a text body', { method: 'POST', url: T + '/_api/sitepages/pages', textBody: true }, 'invalid-request'],
+    ['save with currentVersion=-1', { method: 'POST', url: T + '/_api/htmlpages/pages(12)/save(currentVersion=-1,generateNewVersion=true)', textBody: true }, 'invalid-request'],
+    ['save with currentVersion=0', { method: 'POST', url: T + '/_api/htmlpages/pages(12)/save(currentVersion=0,generateNewVersion=true)', textBody: true }, 'invalid-request'],
+    ['save without a new version', { method: 'POST', url: T + '/_api/htmlpages/pages(12)/save(currentVersion=1,generateNewVersion=false)', textBody: true }, 'invalid-request'],
+    ['save with a JSON body', { method: 'POST', url: SAVE, body: { html: 'x' } }, 'invalid-request'],
+    ['save with IF-MATCH', { method: 'POST', url: SAVE, textBody: true, ifMatch: '*' }, 'invalid-request'],
+    ['save of item 0', { method: 'POST', url: T + '/_api/htmlpages/pages(0)/save(currentVersion=1,generateNewVersion=true)', textBody: true }, 'invalid-request'],
+    ['other htmlpages action', { method: 'POST', url: T + '/_api/htmlpages/pages(12)/publish', textBody: true }, 'invalid-request'],
+    ['text body on publish', { method: 'POST', url: T + '/_api/sitepages/pages(12)/publish', textBody: true }, 'invalid-request'],
+    ['verify outside the allow-list', { method: 'GET', url: VERIFY('/sites/other/SitePages/a.html') }, 'outside-allow-list'],
+    ['verify with traversal', { method: 'GET', url: VERIFY('/sites/target/../other/a.html') }, 'invalid-request'],
+    ['verify with a relative path', { method: 'GET', url: VERIFY('SitePages/a.html') }, 'invalid-request'],
+    ['verify alias not quoted', { method: 'GET', url: VERIFY('/x').replace(/@filePath=.*$/, '@filePath=%2Fsites%2Ftarget%2Fa.html') }, 'invalid-request'],
+    ['verify with another select', { method: 'GET', url: VERIFY('/sites/target/SitePages/a.html').replace('UIVersion,', '') }, 'invalid-request'],
+    ['verify with an extra parameter', { method: 'GET', url: VERIFY('/sites/target/SitePages/a.html') + '&$top=1' }, 'invalid-request'],
+    ['GET with a text body', { method: 'GET', url: VERIFY('/sites/target/SitePages/a.html'), textBody: true }, 'invalid-request'],
     [
       'Overwrite=true',
       { method: 'POST', url: T + "/_api/web/GetFolderByServerRelativePath(decodedurl='%2Fsites%2Ftarget%2FSitePages')/Files/AddUsingPath(decodedurl='a.html',Overwrite=true)", textBody: true },
@@ -87,7 +120,7 @@ describe('write request policy', () => {
     [
       'upload to a folder outside the allow-list',
       { method: 'POST', url: T + "/_api/web/GetFolderByServerRelativePath(decodedurl='%2Fsites%2Fother%2FSitePages')/Files/AddUsingPath(decodedurl='a.html',Overwrite=false)", textBody: true },
-      'outside-allow-list'
+      'invalid-request' // Round 3: AddUsingPath is off the allow-list whatever the folder
     ],
     [
       'upload name with a path',
@@ -102,6 +135,15 @@ describe('write request policy', () => {
     ['injected quote', { method: 'GET', url: T + "/_api/web/GetFileByServerRelativePath(decodedurl='/sites/target/a')/recycle()?x='" }, 'invalid-request']
   ])('refuses %s', (_label, req, expected) => {
     expect(reason(req)).toBe(expected);
+  });
+
+  it('@filePath quoting round-trips quotes, # and % and refuses anything but one quoted literal', () => {
+    const p = "/sites/target/SitePages/Director's plan #1 100%.html";
+    expect(decodeFilePathAlias(encodeFilePathAlias(p))).toBe(p);
+    expect(encodeFilePathAlias(p)).toBe(encodeURIComponent("'/sites/target/SitePages/Director''s plan #1 100%.html'"));
+    expect(decodeFilePathAlias(encodeURIComponent("'a'b'"))).toBeUndefined();
+    expect(decodeFilePathAlias(encodeURIComponent('/a'))).toBeUndefined();
+    expect(decodeFilePathAlias('%E0%A4%A')).toBeUndefined();
   });
 
   it('decodedurl quoting round-trips quotes and special characters', () => {
