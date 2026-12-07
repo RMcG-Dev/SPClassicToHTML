@@ -165,7 +165,7 @@ describe('Scan control bar', () => {
     let finish: () => void = () => undefined;
     class EngineOrderService extends FakeService {
       public start(settings: Parameters<FakeService['start']>[0]): Promise<void> {
-        super.start(settings);
+        void super.start(settings);
         return new Promise<void>((resolve) => {
           finish = () => {
             this.emit({ type: 'run-finished', status: 'completed' });
