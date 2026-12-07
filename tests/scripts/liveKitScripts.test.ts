@@ -1,12 +1,16 @@
 /**
  * Static checks on the Round 2 live kit scripts: scripts/RESET-SEED-SITE.ps1 and
- * scripts/SCAN-ACCOUNT-ACCESS.ps1. PowerShell is not available in the build environment, so these
+ * scripts/SCAN-ACCOUNT-ACCESS.ps1. PowerShell may not be available in the build environment, so these
  * tests read the script text (see psStatic.ts) and check the safety structure: SupportsShouldProcess,
  * every write cmdlet inside an `if ($PSCmdlet.ShouldProcess(...)) { }` block with a target assertion
- * before it and an explicit -Connection, the refusals, typed confirmations and logs.
+ * before it and an explicit -Connection, the refusals, typed confirmations and logs. The one
+ * exception is ConvertTo-UtcSecond, a pure helper, which is also run through pwsh when it is on PATH
+ * (the test is skipped with a message otherwise); no tenant is ever contacted.
  */
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
+import { spawnSync } from 'child_process';
 import { WRITE_CMDLET, IWriteSite, toCodeLines, findWrites } from './psStatic';
 
 const root = path.join(__dirname, '../..');
@@ -172,11 +176,68 @@ describe('scripts/RESET-SEED-SITE.ps1', () => {
       expect(fnBody('ConvertTo-UtcSecond')).not.toBe('');
     });
 
-    it('Get-FileState returns the Modified field as UTC ISO-8601 to the second', () => {
+    it("Get-FileState returns the file's TimeLastModified (what the manifest stores), not the item's Modified", () => {
       const body = fnBody('Get-FileState');
-      expect(body).toMatch(/Modified = ConvertTo-UtcSecond \$item\.FieldValues\['Modified'\]/);
-      expect(body).toMatch(/UniqueId = /);
-      expect(body).toMatch(/Version = /);
+      const bodyCode = codeOf(body);
+      // UniqueId and version still come from the list item.
+      expect(body).toMatch(/\$item = Get-PnPFile -Url \$ServerRelativeUrl -AsListItem -ThrowExceptionIfFileNotFound -Connection \$Connection -ErrorAction Stop/);
+      expect(body).toContain("UniqueId = ConvertTo-NormalGuid \"$($item.FieldValues['UniqueId'])\"");
+      expect(body).toContain("Version = \"$($item.FieldValues['_UIVersionString'])\"");
+      // The modified time comes from the File object (Get-PnPFile without -AsListItem).
+      expect(bodyCode).toMatch(/\$file = Get-PnPFile -Url \$ServerRelativeUrl -ThrowExceptionIfFileNotFound -Connection \$Connection -ErrorAction Stop\s*\n/);
+      expect(bodyCode).toMatch(/\$modified = ConvertTo-UtcSecond \$file\.TimeLastModified/);
+      expect(bodyCode).toMatch(/Modified = \$modified/);
+      expect(body).not.toMatch(/FieldValues\['Modified'\]/);
+      // A failure to read it leaves $null (listed as manual by section 4), never a made-up value.
+      expect(bodyCode).toMatch(/\$modified = \$null\s*\n\s*try \{/);
+      expect(bodyCode).toMatch(/catch \{\s*\n\s*if \(Test-SafetyStop \$_\) \{ throw \}\s*\n\s*\$modified = \$null\s*\n\s*\}/);
+    });
+
+    describe('ConvertTo-UtcSecond run through PowerShell (de-DE and ar-SA cultures)', () => {
+      const probe = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', '$PSVersionTable.PSVersion.Major'], { encoding: 'utf8' });
+      const hasPwsh = !probe.error && probe.status === 0;
+      const runIt = hasPwsh ? it : it.skip;
+      if (!hasPwsh) {
+        console.warn('Skipped: pwsh (PowerShell 7) is not on PATH, so ConvertTo-UtcSecond was only checked statically.');
+      }
+      const cases: Array<[string, string, string | null]> = [
+        ['DateTime Kind Utc', '[datetime]::new(2026, 12, 7, 22, 54, 54, [DateTimeKind]::Utc)', '2026-12-07T22:54:54Z'],
+        ['DateTime Kind Local', '[datetime]::new(2026, 12, 7, 22, 54, 54, [DateTimeKind]::Utc).ToLocalTime()', '2026-12-07T22:54:54Z'],
+        ['DateTime Kind Unspecified (taken as UTC)', '[datetime]::new(2026, 12, 7, 22, 54, 54, [DateTimeKind]::Unspecified)', '2026-12-07T22:54:54Z'],
+        ['DateTimeOffset +10:00', '[DateTimeOffset]::new(2026, 12, 8, 8, 54, 54, [TimeSpan]::FromHours(10))', '2026-12-07T22:54:54Z'],
+        ['ISO string with Z', "'2026-12-07T22:54:54Z'", '2026-12-07T22:54:54Z'],
+        ['ISO string with milliseconds', "'2026-12-07T22:54:54.789Z'", '2026-12-07T22:54:54Z'],
+        ['ISO string with offset', "'2026-12-08T08:54:54+10:00'", '2026-12-07T22:54:54Z'],
+        ['ConvertFrom-Json value', "('{\"m\":\"2026-12-07T22:58:00Z\"}' | ConvertFrom-Json).m", '2026-12-07T22:58:00Z'],
+        ['garbage string', "'not a date'", null],
+        ['empty string', "''", null],
+        ['null', '$null', null]
+      ];
+
+      runIt.each(['de-DE', 'ar-SA'])('formats every sample correctly under %s', (culture) => {
+        const lines2 = [
+          "$ErrorActionPreference = 'Stop'",
+          'Set-StrictMode -Version 3.0',
+          fnBody('ConvertTo-UtcSecond'),
+          `[System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::GetCultureInfo('${culture}')`,
+          `[System.Globalization.CultureInfo]::CurrentCulture = [System.Globalization.CultureInfo]::GetCultureInfo('${culture}')`,
+          '$out = [ordered]@{}',
+          ...cases.map(([name, expr]) => `$out['${name}'] = ConvertTo-UtcSecond (${expr})`),
+          '$out | ConvertTo-Json -Compress'
+        ];
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'utcsecond-'));
+        const file = path.join(dir, 'probe.ps1');
+        fs.writeFileSync(file, lines2.join('\n'), 'utf8');
+        try {
+          const res = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-File', file], { encoding: 'utf8' });
+          expect(res.stderr).toBe('');
+          expect(res.status).toBe(0);
+          const got = JSON.parse(res.stdout.trim()) as Record<string, string | null>;
+          cases.forEach(([name, , want]) => expect({ name, value: got[name] }).toEqual({ name, value: want }));
+        } finally {
+          fs.rmSync(dir, { recursive: true, force: true });
+        }
+      }, 60000);
     });
 
     it('formats times with ToUniversalTime, InvariantCulture and yyyy-MM-ddTHH:mm:ssZ', () => {

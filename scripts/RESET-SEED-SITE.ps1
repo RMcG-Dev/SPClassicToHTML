@@ -49,7 +49,7 @@
     written by the Convert module). For each entry under -SiteUrl it reads the file at
     serverRelativeUrl and recycles it ONLY if the current UniqueId equals entries[].uniqueId and
     (unless -IncludeModified) the current version label (_UIVersionString) equals entries[].version
-    AND the current Modified time (UTC, to the second) equals entries[].modifiedAt. A page whose
+    AND the file's TimeLastModified (UTC, to the second) equals entries[].modifiedAt. A page whose
     version or Modified time differs, or where either cannot be read, is listed as 'manual': in a
     library that keeps only major versions a draft save changes Modified but not the version label.
     Everything else (modified, different id, outside the site) is listed for a person to check.
@@ -72,7 +72,7 @@
       |--------------------------|-----------------------------------------------------|------------|
       | Connect-PnPOnline        | -Url -Interactive -ClientId -ReturnConnection       | verified   |
       | Get-PnPWeb               | -Includes                                           | verified   |
-      | Get-PnPFile              | -Url -AsListItem -ThrowExceptionIfFileNotFound      | verified   |
+      | Get-PnPFile              | -Url [-AsListItem] -ThrowExceptionIfFileNotFound    | verified   |
       | Remove-PnPFile           | -ServerRelativeUrl -Recycle -Force                  | verified ("When provided, the file will be moved to recycle bin") |
       | Get-PnPListItem          | -List -Id                                           | verified   |
       | Remove-PnPListItem       | -List -Identity -Recycle -Force                     | verified ("items will be sent to the recycle bin") |
@@ -86,7 +86,8 @@
       | Set-PnPHomePage          | -RootFolderRelativeUrl                              | verified   |
     UNVERIFIED (no tenant was contacted when this script was written): not-found error texts of
     Get-PnPFile; that the UniqueId field value read with -AsListItem matches the GUID format in the
-    rollback manifest (compared without braces, case-insensitive).
+    rollback manifest (compared without braces, case-insensitive); that the File object Get-PnPFile
+    returns (without -AsListItem) has TimeLastModified loaded (if not, the page is listed as manual).
 
 .PARAMETER SiteUrl
     The seed site, https://<tenant>.sharepoint.com/sites/<name>.
@@ -263,8 +264,10 @@ function ConvertTo-UtcSecond {
 }
 
 function Get-FileState {
-    # Read-only. Returns UniqueId, version label and Modified time (UTC ISO-8601 to the second, or
-    # $null when it cannot be read), or $null when the file does not exist.
+    # Read-only. Returns UniqueId, version label and the FILE's TimeLastModified (UTC ISO-8601 to the
+    # second, or $null when it cannot be read), or $null when the file does not exist.
+    # Modified is the file's TimeLastModified, not the list item's Modified field: the rollback manifest
+    # stores TimeLastModified (LiveWriteProvider), and a metadata-only change moves only the item field.
     param($Connection, [string]$ServerRelativeUrl)
     try {
         $item = Get-PnPFile -Url $ServerRelativeUrl -AsListItem -ThrowExceptionIfFileNotFound -Connection $Connection -ErrorAction Stop
@@ -276,10 +279,21 @@ function Get-FileState {
         throw
     }
     if ($null -eq $item) { return $null }
+    # Any failure here (not loaded, not returned) leaves $modified as $null, so the caller lists the
+    # page as 'manual'; it never makes a page look unmodified.
+    $modified = $null
+    try {
+        $file = Get-PnPFile -Url $ServerRelativeUrl -ThrowExceptionIfFileNotFound -Connection $Connection -ErrorAction Stop
+        if ($null -ne $file) { $modified = ConvertTo-UtcSecond $file.TimeLastModified }
+    }
+    catch {
+        if (Test-SafetyStop $_) { throw }
+        $modified = $null
+    }
     return [pscustomobject]@{
         UniqueId = ConvertTo-NormalGuid "$($item.FieldValues['UniqueId'])"
         Version = "$($item.FieldValues['_UIVersionString'])"
-        Modified = ConvertTo-UtcSecond $item.FieldValues['Modified']
+        Modified = $modified
     }
 }
 
