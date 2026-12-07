@@ -597,7 +597,7 @@ describe('buildPageContent: layouts', () => {
 describe('targetFileName', () => {
   it.each([
     ['Home.aspx', 'Home-modern.aspx'],
-    ['Team%20News.aspx', 'Team News-modern.aspx'],
+    ['Team%20News.aspx', 'Team-News-modern.aspx'],
     ['a%23b%25c~d&e{f}.aspx', 'a-b-c-d-e-f-modern.aspx'],
     ['..hidden..aspx', 'hidden-modern.aspx']
   ])('%s -> %s', (name, expected) => {

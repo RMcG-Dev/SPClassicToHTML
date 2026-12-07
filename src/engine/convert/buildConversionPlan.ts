@@ -59,16 +59,21 @@ function lastPathSegment(url: string | undefined): string {
   }
 }
 
-/** '<original-name>-modern.aspx'. The original page is never overwritten. */
+/**
+ * '<original-name>-modern.aspx'. The original page is never overwritten. Whitespace runs become a
+ * single '-' and repeated dashes collapse, because SharePoint names a new modern page that way (the
+ * title 'How To Use' gives 'How-To-Use.aspx'), so the plan names the page SharePoint will create.
+ */
 export function proposeTargetName(page: IClassicPageFinding): string {
   const seg = lastPathSegment(page.location.serverRelativeUrl || page.location.pageUrl);
   let base = seg
     .replace(/\.aspx$/i, '')
     .replace(INVALID_FILE_CHARS, '-')
-    .trim();
-  base = base.replace(/^[.\s]+|[.\s]+$/g, '');
+    .replace(/\s+/g, '-')
+    .replace(/-{2,}/g, '-');
+  base = base.replace(/^[.\s-]+|[.\s-]+$/g, '');
   if (!base) base = 'page-' + makeFindingId('name', page.id).split(':')[1];
-  if (base.length > 120) base = base.substring(0, 120);
+  if (base.length > 120) base = base.substring(0, 120).replace(/[.\s-]+$/g, '');
   return base + '-modern.aspx';
 }
 
@@ -334,7 +339,7 @@ function metadataNotesFor(page: IClassicPageFinding): IReason[] {
   const notes: IReason[] = [
     reason(
       'PLAN-META-AUTHOR',
-      'Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. Round 2 will record the original values on the work item.'
+      'Author, editor, created and modified values cannot be carried over automatically; the new page shows the account that creates it. The original page keeps its author, editor and dates, and the note at the top of the new page links to it and gives its last modified date when it is known.'
     ),
     reason(
       'PLAN-META-VERSIONS',

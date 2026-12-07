@@ -649,7 +649,9 @@ export function convertedFromHtml(
 }
 
 function pageTitle(page: IClassicPageFinding, plan: IConversionPlan): string {
-  const t = str(page.title);
+  // Classic wiki and web part pages often carry the file name as their Title ('Home.aspx'), so a
+  // trailing '.aspx' is removed and the stem that is left ('Home') becomes the title.
+  const t = (str(page.title) || '').replace(/\.aspx$/i, '').trim();
   if (t) return truncate(t, 255);
   const p = page.location.serverRelativeUrl || plan.sourcePageUrl || '';
   const seg = decodeSafe(p.split('?')[0].replace(/\/+$/, '').split('/').pop() || '').replace(/\.aspx$/i, '');

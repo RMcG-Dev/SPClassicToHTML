@@ -82,6 +82,16 @@ export interface IScriptRoutesService {
   uploadStarter(file: IHtmlStarterFile, webUrl: AbsoluteUrl, approval: IUploadApproval): Promise<ICreatedObject>;
 }
 
+/**
+ * Earlier runs of this browser session (not part of the frozen IConvertService). Planning again
+ * starts a new run; the earlier ones stay here so their rollback preview, rollback and manifest
+ * download remain available, and so a repeated wave still knows what they created (W7).
+ */
+export interface IConvertHistoryService {
+  /** Runs planned before the current one in this session, oldest first. */
+  getEarlierRuns(): IConversionRun[];
+}
+
 class Signal implements ICancellationSignal {
   public aborted = false;
   private _listeners: Array<() => void> = [];
@@ -95,6 +105,8 @@ class Signal implements ICancellationSignal {
   }
 }
 
+const FINISHED: ReadonlyArray<IConversionWave['status']> = ['completed', 'cancelled', 'failed'];
+
 function json(value: unknown): string {
   return JSON.stringify(value, null, 2) + '\n';
 }
@@ -103,7 +115,7 @@ function reason(ruleId: string, text: string): { ruleId: string; text: string } 
   return { ruleId, text };
 }
 
-export class ConvertService implements IConvertService, IScriptRoutesService {
+export class ConvertService implements IConvertService, IScriptRoutesService, IConvertHistoryService {
   private readonly _d: IConvertServiceDeps;
   private readonly _now: () => string;
   private readonly _listeners: Array<(e: ConversionProgressEvent) => void> = [];
@@ -112,6 +124,8 @@ export class ConvertService implements IConvertService, IScriptRoutesService {
   private readonly _rollback = createRollbackExecutor();
   private readonly _uploads: ICreatedObject[] = [];
   private _run: IConversionRun | undefined;
+  /** Earlier runs of this session that finished at least one wave, oldest first. */
+  private readonly _history: IConversionRun[] = [];
   private _signal = new Signal();
 
   public constructor(deps: IConvertServiceDeps) {
@@ -127,6 +141,10 @@ export class ConvertService implements IConvertService, IScriptRoutesService {
 
   public getRun(): IConversionRun | undefined {
     return this._run;
+  }
+
+  public getEarlierRuns(): IConversionRun[] {
+    return this._history.slice();
   }
 
   public onProgress(listener: (e: ConversionProgressEvent) => void): () => void {
@@ -162,7 +180,10 @@ export class ConvertService implements IConvertService, IScriptRoutesService {
         });
       });
     const createdAt = this._now();
-    const runId = 'cv-' + stableHash(createdAt + '|' + result.run.runId);
+    // Keep the run being replaced when any of its waves finished: its manifest still matters.
+    if (this._run && this._run.waves.some((w) => FINISHED.indexOf(w.status) >= 0)) this._history.push(this._run);
+    const runId =
+      'cv-' + stableHash(createdAt + '|' + result.run.runId + (this._history.length ? '|' + this._history.length : ''));
     const waves: IConversionWave[] = [];
     bySite.forEach((entry, siteUrl) => {
       for (let i = 0; i < entry.ids.length; i += size) {
@@ -259,8 +280,9 @@ export class ConvertService implements IConvertService, IScriptRoutesService {
     this._executor.cancel();
   }
 
+  /** Manifest for one wave (of this run or an earlier run of this session), or the current run. */
   public getManifest(waveId?: string): IRollbackManifest {
-    const manifest = buildRollbackManifest(this._runOrEmpty(), waveId, this._now());
+    const manifest = buildRollbackManifest(this._runFor(waveId), waveId, this._now());
     if (!waveId && this._uploads.length) {
       return {
         ...manifest,
@@ -275,9 +297,9 @@ export class ConvertService implements IConvertService, IScriptRoutesService {
   }
 
   public getDownloads(waveId?: string): IDownload[] {
-    const run = this._runOrEmpty();
+    const run = this._runFor(waveId);
     const suffix = waveId ? '-wave-' + (run.waves.filter((w) => w.waveId === waveId)[0] || { index: 0 }).index : '';
-    const map = this.getRedirectMap();
+    const map = buildRedirectMap(run, this._assessment().classicPages, this._now());
     const out: IDownload[] = [
       { fileName: 'rollback-manifest' + suffix + '.json', mimeType: 'application/json', content: json(this.getManifest(waveId)) },
       { fileName: 'redirect-map.csv', mimeType: 'text/csv', content: writeRedirectMapCsv(map) },
@@ -370,6 +392,16 @@ export class ConvertService implements IConvertService, IScriptRoutesService {
     };
   }
 
+  /** The run that holds waveId: the current run, else an earlier run of this session. */
+  private _runFor(waveId: string | undefined): IConversionRun {
+    const current = this._runOrEmpty();
+    if (!waveId || current.waves.some((w) => w.waveId === waveId)) return current;
+    for (let i = this._history.length - 1; i >= 0; i--) {
+      if (this._history[i].waves.some((w) => w.waveId === waveId)) return this._history[i];
+    }
+    return current;
+  }
+
   private _wave(waveId: string): IConversionWave {
     const w = this._run ? this._run.waves.filter((x) => x.waveId === waveId)[0] : undefined;
     if (!w) throw new Error('Unknown wave.');
@@ -391,9 +423,19 @@ export class ConvertService implements IConvertService, IScriptRoutesService {
     });
   }
 
-  /** Manifest of everything this run created so far (W7: a repeated wave creates nothing). */
+  /**
+   * Manifest of everything this session created so far: earlier runs and the current run
+   * (W7: a repeated wave creates nothing, also after planning again).
+   */
   private _previousManifest(): IRollbackManifest | undefined {
-    return this._run ? buildRollbackManifest(this._run, undefined, this._now()) : undefined;
+    if (!this._run) return undefined;
+    const now = this._now();
+    const manifest = buildRollbackManifest(this._run, undefined, now);
+    const earlier = this._history.reduce<IRollbackManifest['entries']>(
+      (all, run) => all.concat(buildRollbackManifest(run, undefined, now).entries),
+      []
+    );
+    return earlier.length ? { ...manifest, entries: earlier.concat(manifest.entries) } : manifest;
   }
 
   private _script(id: string): { script: IAssessmentResult['scriptCustomisations'][number]; page?: IClassicPageFinding } {

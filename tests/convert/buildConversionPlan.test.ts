@@ -378,9 +378,9 @@ describe('buildConversionPlan: plan metadata', () => {
   it('proposes <original-name>-modern.aspx and never the original name', () => {
     expect(proposeTargetName(page({ pageType: 'WikiPage' }, 'Home.aspx'))).toBe('Home-modern.aspx');
     expect(proposeTargetName(page({ pageType: 'WikiPage' }, 'Team%20News.aspx'))).toBe(
-      'Team News-modern.aspx'
+      'Team-News-modern.aspx'
     );
-    expect(proposeTargetName(page({ pageType: 'WikiPage' }, 'a%3Cb%3E.aspx'))).toBe('a-b--modern.aspx');
+    expect(proposeTargetName(page({ pageType: 'WikiPage' }, 'a%3Cb%3E.aspx'))).toBe('a-b-modern.aspx');
     const noName = page({ pageType: 'WikiPage' });
     noName.location = { siteUrl: SITE, webUrl: SITE };
     expect(proposeTargetName(noName)).toMatch(/^page-[0-9a-f]{8}-modern\.aspx$/);
@@ -398,7 +398,8 @@ describe('buildConversionPlan: plan metadata', () => {
       'PLAN-META-VERSIONS',
       'PLAN-META-BLOG'
     ]);
-    expect(a.metadataNotes[0].text).toMatch(/Round 2/);
+    expect(a.metadataNotes[0].text).toMatch(/original page keeps its author, editor and dates/);
+    expect(a.metadataNotes[0].text).not.toMatch(/Round \d/);
     const pub = buildConversionPlan(page({ pageType: 'PublishingPage' }), []);
     expect(pub.metadataNotes.map((n) => n.ruleId)).toContain('PLAN-META-PUBLISHING');
   });
