@@ -1,33 +1,45 @@
 /**
- * Risk rules for HTML pages (WS-C). Exported so reports can list every rule with its level and wording.
- * Rule ids are stable: reports, CSV exports and tests key on them.
+ * Risk rules for HTML pages (WS-C; re-calibrated in Round 3, WS-Q). Exported so reports can list every rule
+ * with its level and wording. Rule ids are stable: reports, CSV exports and tests key on them.
  *
- * Levels (brief, FINDINGS F-02):
- *  - high: something that will not work inside the HTML page sandbox and breaks functionality.
- *  - medium: something that needs an allow-list entry, a review or a check on a live tenant.
- *  - low: informational; does not raise the page's risk.
+ * Platform contract (SharePoint /_html guidance, FINDINGS F-02 and F-10): an HTML page renders in
+ * `<iframe sandbox="allow-scripts">` under the Content Security Policy
+ * `default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:;
+ * font-src data: blob:; media-src data: blob:; connect-src 'none'; worker-src 'none'; object-src 'none';
+ * base-uri 'none'; form-action 'none'` (plus `frame-src 'none'`). Non-compliant HTML fails silently.
+ * No external URL loads from any host (this tenant and Microsoft CDNs included); libraries come only by
+ * name through a ka-lib-manifest, and data only through a ka-livedata-manifest.
+ *
+ * Levels:
+ *  - high: the page depends on something that will not load or will not work (a blocked resource, a
+ *    network call, storage, workers, form submission, a LiveData manifest over its limit, an oversized page).
+ *  - medium: something that will not work as written but may not break the page, or needs a review.
+ *  - low: informational; does not raise the page's risk. A page with only inline content and valid
+ *    ka manifests is low.
  */
 import type { IReason, RiskRating, Severity } from '../../../contracts';
 
 export type HtmlRuleId =
   | 'HTML-DEP-SAME-TENANT'
   | 'HTML-DEP-DATA-URI'
-  | 'HTML-DEP-MICROSOFT-CDN'
   | 'HTML-DEP-EXTERNAL-SCRIPT'
   | 'HTML-DEP-PUBLIC-CDN-SUPPORTED-LIBRARY'
   | 'HTML-DEP-EXTERNAL-STYLESHEET'
   | 'HTML-DEP-EXTERNAL-FONT'
   | 'HTML-DEP-EXTERNAL-MEDIA'
+  | 'HTML-DEP-EMBEDDED-FRAME'
   | 'HTML-DEP-EXTERNAL-OTHER'
   | 'HTML-DEP-OUTBOUND-CALL'
   | 'HTML-DEP-TENANT-DATA-CALL'
   | 'HTML-DEP-EXTERNAL-FORM'
   | 'HTML-DEP-LINK-ALLOW-LIST'
-  | 'HTML-DEP-IFRAME-ALLOW-LIST'
   | 'HTML-DEP-ALLOW-LISTED'
   | 'HTML-DEP-OTHER-TENANT-LINK'
   | 'HTML-CODE-STORAGE'
   | 'HTML-CODE-COOKIE'
+  | 'HTML-CODE-WORKER'
+  | 'HTML-CODE-NAVIGATION'
+  | 'HTML-CODE-FORM'
   | 'HTML-CODE-NETWORK-CALL'
   | 'HTML-CODE-OUTBOUND-UNRESOLVED'
   | 'HTML-CODE-EVAL'
@@ -37,6 +49,10 @@ export type HtmlRuleId =
   | 'HTML-CODE-DOCUMENT-WRITE'
   | 'HTML-CODE-META-REFRESH'
   | 'HTML-CODE-LARGE-INLINE-DATA'
+  | 'HTML-MANIFEST-INVALID'
+  | 'HTML-MANIFEST-LIB-UNKNOWN'
+  | 'HTML-MANIFEST-LIB-OVER-LIMIT'
+  | 'HTML-MANIFEST-LIVEDATA-OVER-LIMIT'
   | 'HTML-CONTENT-EMBEDDED-INSTRUCTIONS'
   | 'HTML-PAGE-OVERSIZE'
   | 'HTML-CONTENT-NOT-ANALYSED'
@@ -56,141 +72,215 @@ export interface IHtmlRiskRule {
   unverified?: boolean;
 }
 
+/** Shared wording: why a URL does not load. */
+const CSP_BLOCKS_URLS =
+  "The HTML page Content Security Policy (default-src 'none') blocks every external URL, whatever the host: this tenant, Microsoft CDNs and public CDNs alike, and the page breaks silently.";
+/** Shared wording: network calls are blocked; use LiveData. */
+const USE_LIVEDATA =
+  "The HTML page Content Security Policy (connect-src 'none') blocks every network call, including calls to this tenant and the SharePoint REST API. To show SharePoint file or list data, declare it in a ka-livedata-manifest and read window.__LD_RESULTS__ instead.";
+
 export const HTML_RISK_RULES: ReadonlyArray<IHtmlRiskRule> = [
   // ---- high ----
   {
     id: 'HTML-DEP-EXTERNAL-SCRIPT',
     level: 'high',
     severity: 'high',
-    title: 'External script',
-    text: 'The page loads script from outside this tenant. HTML pages support only Chart.js, Mermaid, React, Fluent UI and Babylon.js from the Microsoft-managed CDN, so this script will not load and the features that depend on it will stop working.'
+    title: 'Script loaded from a URL',
+    text:
+      'The page loads a script file from a URL (script src, a module import or a preload), so the script will not run and the features that depend on it will stop working. ' +
+      CSP_BLOCKS_URLS +
+      ' Copy the code into an inline <script>, or, for a library SharePoint provides, declare its name in a ka-lib-manifest.'
   },
   {
     id: 'HTML-DEP-PUBLIC-CDN-SUPPORTED-LIBRARY',
     level: 'high',
     severity: 'high',
-    title: 'Supported library from a non-Microsoft CDN',
-    text: 'The page loads a library that HTML pages support (Chart.js, Mermaid, React, Fluent UI or Babylon.js) from a public CDN. Only the Microsoft-managed CDN build is supported; switching the reference to that build should fix it.'
+    title: 'Provided library loaded from a URL',
+    text:
+      'The page loads, from a URL, a library that SharePoint provides to HTML pages by name, so it will not load. ' +
+      CSP_BLOCKS_URLS +
+      ' Remove the script src and declare the library name in a <script type="application/json" class="ka-lib-manifest"> block; SharePoint then injects a pinned version.'
+  },
+  {
+    id: 'HTML-DEP-EXTERNAL-STYLESHEET',
+    level: 'high',
+    severity: 'high',
+    title: 'Stylesheet loaded from a URL',
+    text:
+      'The page loads a stylesheet from a URL (link rel=stylesheet or @import), so the page will lose that styling. ' +
+      CSP_BLOCKS_URLS +
+      ' Copy the styles into a <style> element or style attributes.'
+  },
+  {
+    id: 'HTML-DEP-EXTERNAL-FONT',
+    level: 'high',
+    severity: 'high',
+    title: 'Font loaded from a URL',
+    text:
+      'The page loads a web font from a URL, so a fallback font will be shown. ' +
+      CSP_BLOCKS_URLS +
+      ' Embed the font as a data: URI, or use system or theme fonts.'
+  },
+  {
+    id: 'HTML-DEP-EXTERNAL-MEDIA',
+    level: 'high',
+    severity: 'high',
+    title: 'Image or media loaded from a URL',
+    text:
+      'The page shows an image, video or audio file from a URL (src, srcset, poster or CSS url()), so it will not appear. ' +
+      CSP_BLOCKS_URLS +
+      ' Embed it as a data: URI (it counts towards the 10 MB page limit), or use inline SVG.'
+  },
+  {
+    id: 'HTML-DEP-EMBEDDED-FRAME',
+    level: 'high',
+    severity: 'high',
+    title: 'Embedded frame or object',
+    text: "The page embeds other content (iframe, frame, embed or object). HTML pages block embedded frames and plugins (frame-src 'none', object-src 'none') for every host, including this tenant, so it will be empty. Replace it with a link."
   },
   {
     id: 'HTML-DEP-OUTBOUND-CALL',
     level: 'high',
     severity: 'high',
-    title: 'Outbound network call',
-    text: 'The page script calls an external service (fetch, XMLHttpRequest, beacon, WebSocket or EventSource). SharePoint blocks arbitrary fetch requests and outbound API calls from HTML pages, so this data will not load.'
+    title: 'Network call',
+    text:
+      'The page script calls a web address (fetch, XMLHttpRequest, beacon, WebSocket or EventSource), so this data will not load. ' +
+      USE_LIVEDATA
+  },
+  {
+    id: 'HTML-DEP-TENANT-DATA-CALL',
+    level: 'high',
+    severity: 'high',
+    title: 'Network call to this tenant',
+    text:
+      'The page script calls this tenant (for example the SharePoint REST API), so this data will not load. ' +
+      USE_LIVEDATA
+  },
+  {
+    id: 'HTML-CODE-NETWORK-CALL',
+    level: 'high',
+    severity: 'high',
+    title: 'Network calls in script',
+    text:
+      'The page script makes network calls (fetch, XMLHttpRequest, jQuery ajax, axios, SharePoint JSOM, beacon, WebSocket or EventSource). ' +
+      USE_LIVEDATA
+  },
+  {
+    id: 'HTML-CODE-OUTBOUND-UNRESOLVED',
+    level: 'high',
+    severity: 'high',
+    title: 'Network call with computed address',
+    text:
+      'The page script makes a network call whose address is built at run time; it is blocked whatever its destination. ' +
+      USE_LIVEDATA
   },
   {
     id: 'HTML-DEP-EXTERNAL-FORM',
     level: 'high',
     severity: 'high',
-    title: 'Form submits to an external site',
-    text: 'A form on the page submits to a site outside this tenant. Outbound requests are blocked in HTML pages, so the form will not work as it does today.'
+    title: 'Form submits to an address',
+    text: "A form on the page submits to an address. HTML pages block form submission to every address, including this tenant (form-action 'none' and a sandbox without forms), so the form will not work as it does today."
   },
   {
     id: 'HTML-CODE-STORAGE',
     level: 'high',
     severity: 'high',
     title: 'Browser storage',
-    text: 'The page script uses browser storage (localStorage, sessionStorage or IndexedDB). The HTML page sandbox cannot access localStorage, so saved state and settings will not work. Session storage and IndexedDB are expected to behave the same way (not yet confirmed by Microsoft).',
-    unverified: true
+    text: 'The page script uses browser storage (localStorage, sessionStorage or IndexedDB). HTML pages run in an opaque-origin sandbox with no storage, so the calls fail and can stop the script. Keep state in memory, or in location.hash for state that must survive a reload.'
   },
   {
     id: 'HTML-CODE-COOKIE',
     level: 'high',
     severity: 'high',
     title: 'Cookie access',
-    text: 'The page script reads or writes document.cookie. A sandboxed page has no access to cookies, so this is expected to fail (not yet confirmed by Microsoft).',
-    unverified: true
+    text: 'The page script reads or writes document.cookie. HTML pages run in an opaque-origin sandbox with no cookies, so this fails. Keep state in memory or in location.hash.'
+  },
+  {
+    id: 'HTML-CODE-WORKER',
+    level: 'high',
+    severity: 'high',
+    title: 'Web workers',
+    text: "The page script starts a web worker or service worker. HTML pages block workers (worker-src 'none'), so this code will not run. Run the work in the page script instead."
+  },
+  {
+    id: 'HTML-MANIFEST-LIVEDATA-OVER-LIMIT',
+    level: 'high',
+    severity: 'high',
+    title: 'LiveData manifest over 32 items',
+    text: 'The ka-livedata-manifest blocks on the page list more than 32 distinct items. Over that limit SharePoint drops ALL LiveData results, so no data appears. Reduce the manifests to 32 items or fewer.'
   },
   {
     id: 'HTML-PAGE-OVERSIZE',
     level: 'high',
     severity: 'high',
     title: 'Page over 10 MB',
-    text: 'The HTML file is larger than the 10 MB limit for HTML pages (images and video excluded). It needs to be reduced, for example by moving embedded data or images to Site Assets.'
+    text: 'The HTML file is larger than the 10 MB limit for HTML pages. It needs to be reduced, for example by moving embedded data to a SharePoint list or file read through a ka-livedata-manifest.'
   },
   // ---- medium ----
   {
-    id: 'HTML-DEP-EXTERNAL-STYLESHEET',
+    id: 'HTML-CODE-FORM',
     level: 'medium',
     severity: 'medium',
-    title: 'External stylesheet',
-    text: 'The page loads a stylesheet from outside this tenant. Content Security Policy isolation is expected to block it, so the page will look different. Copy the styles into the page or Site Assets.'
+    title: 'Form element',
+    text: 'The page contains a form. HTML pages cannot submit forms, so pressing Enter or a submit button does nothing and submit events do not fire. Handle the inputs with click listeners instead.'
   },
   {
-    id: 'HTML-DEP-EXTERNAL-FONT',
+    id: 'HTML-CODE-NAVIGATION',
     level: 'medium',
     severity: 'medium',
-    title: 'Remote font',
-    text: 'The page loads a web font from outside this tenant. Content Security Policy isolation is expected to block it, so a fallback font will be shown.'
+    title: 'Popups or top-level navigation',
+    text: 'The page script opens windows (window.open), navigates the top or parent page, or calls history.pushState or replaceState. The HTML page sandbox blocks popups and top-level navigation, and the history calls throw an error. Use links, or location.hash for in-page state.'
   },
   {
-    id: 'HTML-DEP-EXTERNAL-MEDIA',
+    id: 'HTML-MANIFEST-LIB-UNKNOWN',
     level: 'medium',
     severity: 'medium',
-    title: 'External image or media',
-    text: 'The page shows images or media hosted outside this tenant. These are likely blocked by the page Content Security Policy; please verify on a live tenant, and consider moving them to Site Assets.',
-    unverified: true
+    title: 'Unknown name in ka-lib-manifest',
+    text: 'The ka-lib-manifest names a library SharePoint does not provide. Unknown names are ignored, so script that uses it will fail. Allowed names: babylon, chart.js, d3, topojson-client, world-countries-110m, us-counties-10m, @floating-ui/core, @floating-ui/dom, lucide, gsap, mermaid, react, fluentui.'
+  },
+  {
+    id: 'HTML-MANIFEST-LIB-OVER-LIMIT',
+    level: 'medium',
+    severity: 'medium',
+    title: 'More than 6 libraries in ka-lib-manifest',
+    text: 'The ka-lib-manifest blocks on the page name more than 6 libraries, the most SharePoint injects, so some libraries may not be provided. Declare only the libraries the page uses.'
+  },
+  {
+    id: 'HTML-MANIFEST-INVALID',
+    level: 'medium',
+    severity: 'medium',
+    title: 'Manifest is not a JSON list',
+    text: 'A ka-lib-manifest or ka-livedata-manifest block is not a valid JSON list, so SharePoint will provide nothing for it. Fix the JSON.'
   },
   {
     id: 'HTML-DEP-LINK-ALLOW-LIST',
     level: 'medium',
     severity: 'medium',
-    title: 'External link needs allow-list entry',
-    text: "The page links to a domain outside SharePoint. Links to other domains work only when the domain is in the site's HTML Field Security allow list."
-  },
-  {
-    id: 'HTML-DEP-IFRAME-ALLOW-LIST',
-    level: 'medium',
-    severity: 'medium',
-    title: 'Embedded external content',
-    text: 'The page embeds content from another site (iframe, embed or object). We expect it to need an HTML Field Security allow-list entry; this is not documented by Microsoft for HTML pages, so please verify on a live tenant.',
+    title: 'Link outside this tenant',
+    text: "The page links to a domain outside this tenant. HTML pages open links only to this tenant's SharePoint hosts and a short Microsoft list (microsoft.ghe.com, onedrive.cloud.microsoft, 1drv.ms), so this link may not open. Whether the site's HTML Field Security allow list extends this is not documented; please verify on a live tenant.",
     unverified: true
   },
   {
-    id: 'HTML-CODE-OUTBOUND-UNRESOLVED',
+    id: 'HTML-DEP-OTHER-TENANT-LINK',
     level: 'medium',
     severity: 'medium',
-    title: 'Network call with computed address',
-    text: 'The page script makes a network call whose address is built at run time, so its destination could not be determined. If it targets an external service it will be blocked; please review.'
-  },
-  {
-    id: 'HTML-CODE-EVAL',
-    level: 'medium',
-    severity: 'medium',
-    title: 'eval or string timers',
-    text: 'The page script runs code from text (eval, or setTimeout/setInterval with a string). The page Content Security Policy may block this; please verify on a live tenant and consider rewriting it.',
+    title: 'Link to another SharePoint tenant',
+    text: "The page links to another SharePoint Online tenant. HTML pages open links only to this tenant's SharePoint hosts and a short Microsoft list, so this link may not open; please verify on a live tenant.",
     unverified: true
-  },
-  {
-    id: 'HTML-CODE-NEW-FUNCTION',
-    level: 'medium',
-    severity: 'medium',
-    title: 'new Function',
-    text: 'The page script builds functions from text (new Function). The page Content Security Policy may block this; please verify on a live tenant and consider rewriting it.',
-    unverified: true
-  },
-  {
-    id: 'HTML-CODE-INLINE-HANDLER',
-    level: 'medium',
-    severity: 'medium',
-    title: 'Inline event handlers',
-    text: 'The page uses inline event handler attributes (for example onclick). Inline script works in HTML pages today, but these handlers are harder to review and may be affected by a stricter Content Security Policy.'
   },
   {
     id: 'HTML-CODE-JAVASCRIPT-URL',
     level: 'medium',
     severity: 'medium',
     title: 'JavaScript URL links',
-    text: 'The page uses links whose address starts with javascript. These may be blocked by the page Content Security Policy; replacing them with event listeners is safer.',
-    unverified: true
+    text: 'The page uses links whose address starts with javascript. HTML pages reject javascript: (and data:) link addresses, so these links do nothing. Use buttons with event listeners instead.'
   },
   {
     id: 'HTML-CODE-LARGE-INLINE-DATA',
     level: 'medium',
     severity: 'medium',
     title: 'Large inline data',
-    text: 'The page embeds a very large block of data or text. It counts towards the 10 MB page limit and makes the page slow to load; consider moving the data to a SharePoint list or Excel file.'
+    text: 'The page embeds a very large block of data or text. It counts towards the 10 MB page limit and makes the page slow to load; consider a SharePoint list or file read through a ka-livedata-manifest.'
   },
   {
     id: 'HTML-CONTENT-EMBEDDED-INSTRUCTIONS',
@@ -211,59 +301,50 @@ export const HTML_RISK_RULES: ReadonlyArray<IHtmlRiskRule> = [
     id: 'HTML-DEP-SAME-TENANT',
     level: 'low',
     severity: 'info',
-    title: 'Same-tenant resource',
-    text: 'The page references resources in this tenant.'
+    title: 'Link within this tenant',
+    text: 'The page links to addresses in this tenant (or names them in a hint that loads nothing). Links to this tenant open normally; files from this tenant are not loaded into the page.'
   },
   {
     id: 'HTML-DEP-DATA-URI',
     level: 'low',
     severity: 'info',
     title: 'Embedded data URI',
-    text: 'The page embeds content as data: URIs. These travel with the page and make no external request, but they count towards the 10 MB limit.'
-  },
-  {
-    id: 'HTML-DEP-MICROSOFT-CDN',
-    level: 'low',
-    severity: 'info',
-    title: 'Supported library from the Microsoft CDN',
-    text: 'The page loads a supported library from a Microsoft-owned CDN host. The exact Microsoft-managed CDN addresses are not published, so this match is provisional until verified on a live tenant.',
-    unverified: true
+    text: 'The page embeds images, fonts or media as data: URIs. HTML pages allow these (they make no external request), but they count towards the 10 MB limit.'
   },
   {
     id: 'HTML-DEP-EXTERNAL-OTHER',
     level: 'low',
     severity: 'info',
     title: 'Other external reference',
-    text: 'The page contains an external reference that is not loaded as content (for example a canonical link or a preconnect hint). It has no effect inside the sandbox.'
-  },
-  {
-    id: 'HTML-DEP-TENANT-DATA-CALL',
-    level: 'low',
-    severity: 'low',
-    title: 'Call to this tenant',
-    text: 'The page script calls this tenant (for example the SharePoint REST API). HTML pages support live data from SharePoint lists and Excel; whether direct REST calls from the sandbox are authenticated is not documented, so please verify on a live tenant.',
-    unverified: true
+    text: 'The page contains an external reference that is not loaded as content (for example a canonical link, an icon or a preconnect hint). It has no effect inside the sandbox.'
   },
   {
     id: 'HTML-DEP-ALLOW-LISTED',
     level: 'low',
     severity: 'info',
     title: 'External link already allowed',
-    text: "The page links to or embeds a domain that is already in the site's HTML Field Security allow list."
+    text: "The page links to a domain on the HTML pages link allow list (microsoft.ghe.com, onedrive.cloud.microsoft, 1drv.ms) or in the site's HTML Field Security allow list."
   },
   {
-    id: 'HTML-DEP-OTHER-TENANT-LINK',
+    id: 'HTML-CODE-EVAL',
     level: 'low',
-    severity: 'info',
-    title: 'Link to another SharePoint tenant',
-    text: 'The page links to another SharePoint Online tenant. Microsoft states such links work without an allow-list entry.'
+    severity: 'low',
+    title: 'eval or string timers',
+    text: "The page script runs code from text (eval, or setTimeout/setInterval with a string). HTML pages allow this ('unsafe-eval'), but it is harder to review."
   },
   {
-    id: 'HTML-CODE-NETWORK-CALL',
+    id: 'HTML-CODE-NEW-FUNCTION',
     level: 'low',
-    severity: 'info',
-    title: 'Network calls in script',
-    text: 'The page script makes network calls; see the dependency list for their destinations.'
+    severity: 'low',
+    title: 'new Function',
+    text: "The page script builds functions from text (new Function). HTML pages allow this ('unsafe-eval'), but it is harder to review."
+  },
+  {
+    id: 'HTML-CODE-INLINE-HANDLER',
+    level: 'low',
+    severity: 'low',
+    title: 'Inline event handlers',
+    text: 'The page uses inline event handler attributes (for example onclick). HTML pages support them, but they are an injection risk if they template data the author does not control; use addEventListener for such data.'
   },
   {
     id: 'HTML-CODE-DOCUMENT-WRITE',
@@ -307,9 +388,9 @@ export function riskOrder(r: RiskRating): number {
   return LEVEL_ORDER[r];
 }
 
-/** Reason for a rule, optionally with a count suffix ("Found 3."). */
-export function ruleReason(id: HtmlRuleId, count?: number): IReason {
+/** Reason for a rule, optionally with a count suffix ("Found 3.") and one extra sentence. */
+export function ruleReason(id: HtmlRuleId, count?: number, extra?: string): IReason {
   const rule = RULE_INDEX[id];
   const suffix = count !== undefined && count > 0 ? ' Found ' + count + '.' : '';
-  return { ruleId: id, text: rule.text + suffix };
+  return { ruleId: id, text: rule.text + suffix + (extra ? ' ' + extra : '') };
 }

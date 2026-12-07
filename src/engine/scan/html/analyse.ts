@@ -26,6 +26,7 @@ import {
   normaliseUrlText,
   ReferenceRole
 } from './classify';
+import { isKnownKaLibName, KA_LIB_MAX_ENTRIES, KA_LIVEDATA_MAX_ITEMS } from './cdnConfig';
 import { extractCssReferences } from './css';
 import { HTML_RISK_RULES, HtmlRuleId, getHtmlRule, maxRisk, riskOrder, ruleReason } from './rules';
 import { IScriptScanResult, scanScriptText } from './script';
@@ -77,7 +78,9 @@ function emptyCounts(): IScriptScanResult['counts'] {
     localStorage: 0,
     sessionStorage: 0,
     indexedDb: 0,
-    cookie: 0
+    cookie: 0,
+    worker: 0,
+    navigation: 0
   };
 }
 
@@ -204,7 +207,8 @@ export const analyseHtmlDocument: AnalyseHtmlDocument = (
                   : as === 'fetch'
                     ? 'fetch'
                     : 'other';
-    } else if (rel.indexOf('icon') >= 0) role = 'image';
+    }
+    // Icons (rel=icon) stay 'other': the page frame shows no favicon, so a missing icon breaks nothing.
     add(href, role);
   });
 
@@ -234,7 +238,8 @@ export const analyseHtmlDocument: AnalyseHtmlDocument = (
   toArray(doc.querySelectorAll('iframe, frame, embed')).forEach((f) => add(attr(f, 'src'), 'iframe'));
   toArray(doc.querySelectorAll('object')).forEach((o) => add(attr(o, 'data'), 'iframe'));
 
-  // ---- forms ----
+  // ---- forms (no form can submit in an HTML page; one with an address is also a blocked dependency) ----
+  const formCount = doc.querySelectorAll('form').length;
   toArray(doc.querySelectorAll('form[action]')).forEach((f) => {
     const action = attr(f, 'action');
     if (action !== undefined && action.trim() !== '') add(action, 'form', { formMethod: attr(f, 'method') });
@@ -314,11 +319,31 @@ export const analyseHtmlDocument: AnalyseHtmlDocument = (
   pattern('meta-refresh', metaRefresh, 'HTML-CODE-META-REFRESH');
   pattern('embedded-instructions', embeddedInstructions, 'HTML-CONTENT-EMBEDDED-INSTRUCTIONS');
   hit('HTML-CODE-OUTBOUND-UNRESOLVED', counts.unresolvedCalls);
+  hit('HTML-CODE-WORKER', counts.worker);
+  hit('HTML-CODE-NAVIGATION', counts.navigation);
+  hit('HTML-CODE-FORM', formCount);
+
+  // ---- ka manifests: valid ones raise nothing; problems are flagged ----
+  const manifests = checkKaManifests(doc);
+  const extras: Record<string, string> = {};
+  hit('HTML-MANIFEST-INVALID', manifests.invalid);
+  hit('HTML-MANIFEST-LIB-UNKNOWN', manifests.unknownLibraries.length);
+  if (manifests.unknownLibraries.length > 0) {
+    extras['HTML-MANIFEST-LIB-UNKNOWN'] = 'Not recognised: ' + manifests.unknownLibraries.join(', ') + '.';
+  }
+  if (manifests.libraries.length > KA_LIB_MAX_ENTRIES) {
+    hit('HTML-MANIFEST-LIB-OVER-LIMIT', 1);
+    extras['HTML-MANIFEST-LIB-OVER-LIMIT'] = 'Names declared: ' + manifests.libraries.length + '.';
+  }
+  if (manifests.liveDataItems > KA_LIVEDATA_MAX_ITEMS) {
+    hit('HTML-MANIFEST-LIVEDATA-OVER-LIMIT', 1);
+    extras['HTML-MANIFEST-LIVEDATA-OVER-LIMIT'] = 'Distinct items declared: ' + manifests.liveDataItems + '.';
+  }
   if (exceedsPageCap(rawHtml)) hit('HTML-PAGE-OVERSIZE', 1);
 
   dependencies.forEach((d) => hit(d.reason.ruleId as HtmlRuleId, 1));
 
-  const { risk, riskReasons } = rateRisk(hits);
+  const { risk, riskReasons } = rateRisk(hits, extras);
 
   const title = (doc.title || '').trim();
   const result: IHtmlAnalysis = { dependencies, patterns, risk, riskReasons };
@@ -329,8 +354,12 @@ export const analyseHtmlDocument: AnalyseHtmlDocument = (
 /**
  * Rate a page from rule hits (rule id -> count). The level is the highest rule level hit; reasons are
  * listed from the highest level down, in rules-table order. A low rating always carries HTML-RISK-LOW.
+ * extras (rule id -> sentence) adds detail to a reason, for example the unknown library names.
  */
-export function rateRisk(hits: Record<string, number>): { risk: RiskRating; riskReasons: IReason[] } {
+export function rateRisk(
+  hits: Record<string, number>,
+  extras?: Record<string, string>
+): { risk: RiskRating; riskReasons: IReason[] } {
   let risk: RiskRating = 'low';
   const ids = HTML_RISK_RULES.filter((r) => (hits[r.id] || 0) > 0 && r.id !== 'HTML-RISK-LOW');
   ids.forEach((r) => {
@@ -340,7 +369,86 @@ export function rateRisk(hits: Record<string, number>): { risk: RiskRating; risk
     .map((r, i) => ({ r, i }))
     .sort((a, b) => riskOrder(b.r.level) - riskOrder(a.r.level) || a.i - b.i)
     .map((x) => x.r);
-  const riskReasons: IReason[] = sorted.map((r) => ruleReason(r.id, hits[r.id]));
+  const riskReasons: IReason[] = sorted.map((r) => ruleReason(r.id, hits[r.id], extras && extras[r.id]));
   if (risk === 'low') riskReasons.unshift(ruleReason('HTML-RISK-LOW'));
   return { risk, riskReasons };
+}
+
+/** JSON manifests read per page are capped at this size (untrusted text; parsed with JSON.parse only). */
+export const KA_MANIFEST_MAX_CHARS = 1024 * 1024;
+/** At most this many unknown library names are quoted in a reason (each capped at 40 characters). */
+const MAX_QUOTED_NAMES = 10;
+
+export interface IKaManifestCheck {
+  /** Distinct names declared across every ka-lib-manifest block, in order. */
+  libraries: string[];
+  /** Declared names SharePoint does not provide (capped for quoting). */
+  unknownLibraries: string[];
+  /** Distinct LiveData items across every ka-livedata-manifest block (de-duplicated by spItemUrl). */
+  liveDataItems: number;
+  /** Manifest blocks that are not a JSON list. */
+  invalid: number;
+}
+
+function isManifestBlock(s: Element, name: string): boolean {
+  if ((s.getAttribute('type') || '').split(';')[0].trim().toLowerCase() !== 'application/json') return false;
+  if ((s.getAttribute('id') || '').trim() === name) return true;
+  return (' ' + (s.getAttribute('class') || '').replace(/\s+/g, ' ') + ' ').indexOf(' ' + name + ' ') >= 0;
+}
+
+function parseJsonList(text: string): unknown[] | undefined {
+  if (text.length > KA_MANIFEST_MAX_CHARS) return undefined;
+  try {
+    const v = JSON.parse(text) as unknown;
+    return Array.isArray(v) ? (v as unknown[]) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Reads ka-lib-manifest and ka-livedata-manifest blocks (`<script type="application/json">` with that
+ * class, or that id). Contents are untrusted data: parsed with JSON.parse, counted and quoted (capped);
+ * nothing is fetched or executed.
+ */
+export function checkKaManifests(doc: Document): IKaManifestCheck {
+  const out: IKaManifestCheck = { libraries: [], unknownLibraries: [], liveDataItems: 0, invalid: 0 };
+  const seenItems: Record<string, boolean> = {};
+  toArray(doc.querySelectorAll('script')).forEach((s) => {
+    const isLib = isManifestBlock(s, 'ka-lib-manifest');
+    const isLiveData = !isLib && isManifestBlock(s, 'ka-livedata-manifest');
+    if (!isLib && !isLiveData) return;
+    const list = parseJsonList((s.textContent || '').trim());
+    if (!list) {
+      out.invalid++;
+      return;
+    }
+    if (isLib) {
+      list.forEach((x) => {
+        const raw =
+          typeof x === 'string'
+            ? x
+            : x && typeof x === 'object' && typeof (x as Record<string, unknown>).name === 'string'
+              ? ((x as Record<string, unknown>).name as string)
+              : '';
+        const name = raw.trim();
+        if (!name || out.libraries.indexOf(name) >= 0) return;
+        out.libraries.push(name);
+        if (!isKnownKaLibName(name) && out.unknownLibraries.length < MAX_QUOTED_NAMES) {
+          out.unknownLibraries.push(name.length > 40 ? name.slice(0, 40) + '...' : name);
+        }
+      });
+      return;
+    }
+    list.forEach((x) => {
+      const o = x && typeof x === 'object' ? (x as Record<string, unknown>) : undefined;
+      const key = o && typeof o.spItemUrl === 'string' ? o.spItemUrl : undefined;
+      if (key !== undefined) {
+        if (seenItems[key]) return;
+        seenItems[key] = true;
+      }
+      out.liveDataItems++;
+    });
+  });
+  return out;
 }

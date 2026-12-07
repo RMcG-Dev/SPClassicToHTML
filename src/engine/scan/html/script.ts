@@ -28,6 +28,10 @@ export interface IScriptScanResult {
     sessionStorage: number;
     indexedDb: number;
     cookie: number;
+    /** new Worker, new SharedWorker, navigator.serviceWorker.register, importScripts. */
+    worker: number;
+    /** window.open, top or parent navigation, history.pushState/replaceState. */
+    navigation: number;
   };
   /** Length in characters of the longest string literal found. */
   longestStringLiteral: number;
@@ -225,14 +229,19 @@ export function scanScriptText(source: string): IScriptScanResult {
     }
   }
 
-  const xhrCalls = Math.max(xhrNew, xhrOpenLits) + jqCalls + axiosCalls;
+  // SharePoint JSOM and the cross-domain RequestExecutor make network calls with no readable address.
+  const jsomCalls =
+    countMatches(/\.executeQueryAsync\s*\(/g, bare) + countMatches(/\bnew\s+SP\.RequestExecutor\b/g, bare);
+
+  const xhrCalls = Math.max(xhrNew, xhrOpenLits) + jqCalls + axiosCalls + jsomCalls;
   const unresolved =
     Math.max(0, fetchCalls - fetchLits) +
     Math.max(0, beaconCalls - beaconLits) +
     Math.max(0, xhrNew - xhrOpenLits) +
     Math.max(0, jqCalls - jqLits) +
     Math.max(0, axiosCalls - axiosLits) +
-    Math.max(0, wsCalls - wsLits);
+    Math.max(0, wsCalls - wsLits) +
+    jsomCalls;
 
   return {
     urls,
@@ -249,7 +258,15 @@ export function scanScriptText(source: string): IScriptScanResult {
       localStorage: countMatches(/\blocalStorage\b/g, code),
       sessionStorage: countMatches(/\bsessionStorage\b/g, code),
       indexedDb: countMatches(/\bindexedDB\b/g, code),
-      cookie: countMatches(/\bdocument\.cookie\b/g, code)
+      cookie: countMatches(/\bdocument\.cookie\b/g, code),
+      worker:
+        countMatches(/\bnew\s+(?:Shared)?Worker\s*\(/g, bare) +
+        countMatches(/\bnavigator\.serviceWorker\.register\s*\(/g, bare) +
+        countMatches(/(^|[^\w$.])importScripts\s*\(/g, bare),
+      navigation:
+        countMatches(/\b(?:window|self|globalThis)\.open\s*\(/g, bare) +
+        countMatches(/(^|[^\w$.])(?:window\.)?(?:top|parent)\.location\b/g, bare) +
+        countMatches(/\bhistory\.(?:pushState|replaceState)\s*\(/g, bare)
     },
     longestStringLiteral: stripped.longestString
   };

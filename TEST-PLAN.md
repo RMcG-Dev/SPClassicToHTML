@@ -54,7 +54,7 @@ Round 1 status: **800 tests in 35 suites, all passing** (`npm test`, 2026-12-05)
 ## Needs a live tenant run (steps in LIVE-RUN-COMMANDS.txt)
 - L-1: whether the HTML pages feature (b35f1374-...) is on the test site; HTML page count via PnP.
 - L-3 to L-6: deploy, add the web part, run a **live, read-only** scan of the test site; check the coverage statement, HTML page inventory and exports.
-- L-6: record the real Microsoft CDN URL used by a Copilot-generated chart page, to calibrate `cdnConfig.ts`.
+- L-6: check that a page with any `<script src>` (including this tenant or a Microsoft CDN) is reported high, and that a Copilot-generated chart page declares its library in a `ka-lib-manifest` (Round 3: no CDN URL is allowed, so `cdnConfig.ts` no longer needs calibrating).
 - L-7 (after L-8; 7a and 7d on the SEED site): whether REST exposes Script Editor `Content`, Content Editor `ContentLink` and `ZoneId` through GetLimitedWebPartManager; content type of uploaded .html pages; readability of `CustomScriptSafeDomains`; search postquery response shape and DocId paging; `effectiveBasePermissions` on a NoScript site.
 - L-8: seed a NEW dedicated site (first with -WhatIf), scan it and compare with the expected dispositions table (classic detection cannot be validated on the modern test site).
 - Workbench/manual: theme variants and Windows high contrast, 320 px reflow, screen reader progress announcements, downloads in Edge and Chrome inside SharePoint.

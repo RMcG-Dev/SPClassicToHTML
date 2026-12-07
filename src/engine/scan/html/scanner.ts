@@ -3,9 +3,11 @@
  * library, list template 119) in every web of a site collection and analyses each one with
  * analyseHtmlDocument. Read-only: it uses only ISharePointProvider read methods.
  *
- * UNVERIFIED (FINDINGS F-02): Microsoft has not documented how to identify HTML pages through REST.
- * Working assumption: an HTML page is an item in a list with base template 119 whose file extension
- * is html or htm. .html files in ordinary document libraries are not HTML pages and are not reported.
+ * Identification: an HTML page is an item in a list with base template 119 whose file extension is html
+ * or htm. .html files in ordinary document libraries are not HTML pages and are not reported. When the
+ * item's content type id is read, it is checked against the HTML Page content type id prefix published in
+ * the SharePoint /_html guidance (HTML_PAGE_CONTENT_TYPE_ID_PREFIX; child content types also match), and
+ * the finding carries a note saying whether the item has that content type.
  */
 /* eslint-disable require-atomic-updates -- each web's coverage object is local to one scanWeb call and is
    never shared between concurrent tasks, so updates after an await cannot race. */
@@ -28,6 +30,19 @@ import { isProviderError, makeFindingId } from '../../../contracts';
 import { HTML_EXTENSIONS, HTML_PAGE_MAX_BYTES, LIST_TEMPLATE, originOf, tenantHostsFor } from '../../shared';
 import { analyseHtmlDocument } from './analyse';
 import { maxRisk, ruleReason } from './rules';
+
+/**
+ * Content type id prefix of the HTML Page content type (SharePoint /_html guidance). An item's content type
+ * id equals it or starts with it (child content types are valid).
+ */
+export const HTML_PAGE_CONTENT_TYPE_ID_PREFIX =
+  '0x0101009D1CB255DA76424F860D91F20E6C411800EE3B4FE2C29A4DCDB55229ADEB3DBFE4';
+
+/** True when a content type id is the HTML Page content type or a child of it (case-insensitive hex). */
+export function isHtmlPageContentTypeId(contentTypeId: string | undefined): boolean {
+  if (!contentTypeId) return false;
+  return contentTypeId.trim().toUpperCase().indexOf(HTML_PAGE_CONTENT_TYPE_ID_PREFIX.toUpperCase()) === 0;
+}
 
 /** Page size used when listing Site Pages items. */
 export const HTML_SCAN_PAGE_SIZE = 100;
@@ -356,10 +371,17 @@ class HtmlScanner implements ISiteScanner {
     }
     if (item.contentTypeId) {
       notes.push(
-        reason(
-          'HTML-NOTE-CONTENT-TYPE',
-          'Content type id recorded for later identification: ' + item.contentTypeId + '.'
-        )
+        isHtmlPageContentTypeId(item.contentTypeId)
+          ? reason(
+              'HTML-NOTE-HTML-PAGE-CONTENT-TYPE',
+              'The item has the HTML Page content type, so SharePoint renders it as an HTML page under the HTML page sandbox rules.'
+            )
+          : reason(
+              'HTML-NOTE-NOT-HTML-PAGE-CONTENT-TYPE',
+              'The item does not have the HTML Page content type (content type id ' +
+                (item.contentTypeId.length > 200 ? item.contentTypeId.slice(0, 200) + '...' : item.contentTypeId) +
+                '), so SharePoint may not render it as an HTML page. The sandbox findings apply once it is created as an HTML page.'
+            )
       );
     }
     if (settings && settings.htmlPagesFeature === 'inactive') {

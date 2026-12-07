@@ -225,12 +225,13 @@ L-6  Scan the test site and export results (READ-ONLY)
      custom script state source (tenant-admin, effective-permissions or unknown).
    - Classic page inventory: counts by type (Wiki, WebPart, Publishing, Blog, ASPX) match what you know.
    - HTML page inventory: count matches the L-1 step 1f count; each page has a risk level and reasons.
-   - Microsoft CDN host check (FINDINGS F-02, UNVERIFIED): if you have a Copilot-generated HTML page with
-     a chart, open it in Site Pages, download it (or View source in the editor), and record the exact
-     <script src="..."> URL used for Chart.js. Send that URL back so the CDN host list can be calibrated.
-     Note whether the report labels it microsoft-cdn-supported or blocked-other.
+   - Library check (FINDINGS F-02, Round 3): if you have a Copilot-generated HTML page with a chart,
+     open it in Site Pages, download it (or View source in the editor), and note whether it declares
+     its library in a <script type="application/json" class="ka-lib-manifest"> block or uses a
+     <script src="...">. HTML pages load no URL from any host (not this tenant, not a Microsoft CDN),
+     so any <script src> must be reported high; a page with only inline code and ka manifests is low.
 6. Report back: the three export files (shared privately, not committed), the coverage statement text,
-   anything that looks wrong, and the CDN URL from 5.
+   anything that looks wrong, and the library check result from 5.
 
 
 L-7  Check behaviours marked UNVERIFIED in FINDINGS (READ-ONLY; run AFTER L-8)

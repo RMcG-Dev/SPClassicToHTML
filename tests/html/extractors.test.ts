@@ -33,7 +33,10 @@ describe('dependency extractors', () => {
     expect(depBy(a, (d) => d.reference.indexOf('f.woff2') > 0).kind).toBe('font');
     expect(depBy(a, (d) => d.reference.indexOf('p.js') > 0).kind).toBe('script');
     expect(depBy(a, (d) => d.reference.indexOf('m.js') > 0).kind).toBe('script');
-    expect(depBy(a, (d) => d.reference.indexOf('favicon') > 0).kind).toBe('image');
+    // Round 3 (WS-Q): an icon is no longer an image dependency; the page frame shows no favicon.
+    const icon = depBy(a, (d) => d.reference.indexOf('favicon') > 0);
+    expect(icon.kind).toBe('other');
+    expect(icon.sandboxIncompatible).toBe(false);
     const canon = depBy(a, (d) => d.reference.indexOf('/page') > 0);
     expect(canon.kind).toBe('other');
     expect(canon.reason.ruleId).toBe('HTML-DEP-EXTERNAL-OTHER');
