@@ -368,19 +368,24 @@ function Add-CreatedItem {
     # In-memory record only (not a tenant write). Every entry carries the seed run id, the object
     # type and the details RESET-SEED-SITE.ps1 needs to remove exactly this object and nothing else.
     # ObjectType: site, setting, feature, web, list, listItem, file, navigationNode, homePage,
-    # contentUpdate. RESET removes only web (opt-in), list, listItem, file, navigationNode and
+    # contentUpdate, none (a failed or skipped step). RESET removes only web (opt-in), list, listItem, file, navigationNode and
     # homePage (restore) entries whose Status starts with 'Created' or 'Set'.
     param(
         [string]$Step,
         [string]$Kind,
         [string]$Url,
         [string]$Status,
-        [ValidateSet('site', 'setting', 'feature', 'web', 'list', 'listItem', 'file', 'navigationNode', 'homePage', 'contentUpdate')]
+        [ValidateSet('site', 'setting', 'feature', 'web', 'list', 'listItem', 'file', 'navigationNode', 'homePage', 'contentUpdate', 'none')]
         [string]$ObjectType = 'setting',
         [string]$ServerRelativeUrl = '',
         [string]$WebUrl = '',
         [hashtable]$Details = @{}
     )
+    # A failed or skipped step created nothing, so it has no object type (Round 3 live run: failed
+    # pages were labelled 'setting' in the summary). RESET never removes 'none' entries.
+    if ($Status.StartsWith('Failed') -or $Status.StartsWith('Skipped')) {
+        $ObjectType = 'none'
+    }
     $entry = [ordered]@{
         Step = $Step
         Kind = $Kind
@@ -780,6 +785,7 @@ try {
     # -----------------------------------------------------------------------------------------
     # S3 publishing subsite and page (WRITE) - refused on or after 2027-03-01
     # -----------------------------------------------------------------------------------------
+    $pubWebFailure = $null   # set when the publishing subsite could not be created (S3 page and S12 are then skipped)
     if (-not $SkipPublishing) {
         if (-not (Test-AlreadyPresent -Type siteFeature -Value $PublishingInfrastructureFeatureId -Connection $siteConn -Step 'S3' -Kind 'Publishing infrastructure feature (site)' -Url $SiteUrl)) {
             if ($PSCmdlet.ShouldProcess($SiteUrl, "S3 activate site feature SharePoint Server Publishing Infrastructure ($PublishingInfrastructureFeatureId)")) {
@@ -811,11 +817,16 @@ try {
                 catch {
                     if (Test-SafetyStop $_) { throw }
                     Write-Warning "S3 subsite failed: $($_.Exception.Message)"
+                    $pubWebFailure = $_.Exception.Message
                     Add-CreatedItem -Step 'S3' -Kind 'Publishing subsite' -Url "$SiteUrl/publishing" -Status "Failed: $($_.Exception.Message)"
                 }
             }
         }
-        if ($PSCmdlet.ShouldProcess("$SiteUrl/publishing/Pages/Seed-Publishing.aspx", 'S3 create publishing page (ArticleLeft)')) {
+        if ($null -ne $pubWebFailure) {
+            Write-Warning "S3 page skipped: the publishing subsite was not created."
+            Add-CreatedItem -Step 'S3' -Kind 'Publishing page (ArticleLeft)' -Url "$SiteUrl/publishing/Pages/Seed-Publishing.aspx" -Status "Skipped: publishing subsite not created ($pubWebFailure)"
+        }
+        elseif ($PSCmdlet.ShouldProcess("$SiteUrl/publishing/Pages/Seed-Publishing.aspx", 'S3 create publishing page (ArticleLeft)')) {
             try {
                 Assert-PublishingAllowed
                 $pubConn = Connect-SeedSite -Url "$SiteUrl/publishing"
@@ -839,6 +850,7 @@ try {
     # -----------------------------------------------------------------------------------------
     # S4 blog subsite and post (WRITE)
     # -----------------------------------------------------------------------------------------
+    $blogWebFailure = $null   # set when the blog subsite could not be created (the post is then skipped)
     if (-not $SkipBlog) {
         $blogExisted = Test-AlreadyPresent -Type web -Value "$SiteServerRelativeUrl/blog" -Connection $siteConn -Step 'S4' -Kind 'Blog subsite and post' -Url "$SiteUrl/blog"
         if (-not $blogExisted) {
@@ -855,10 +867,15 @@ try {
                 catch {
                     if (Test-SafetyStop $_) { throw }
                     Write-Warning "S4 subsite failed: $($_.Exception.Message)"
+                    $blogWebFailure = $_.Exception.Message
                     Add-CreatedItem -Step 'S4' -Kind 'Blog subsite' -Url "$SiteUrl/blog" -Status "Failed: $($_.Exception.Message)"
                 }
             }
-            if ($PSCmdlet.ShouldProcess("$SiteUrl/blog/Lists/Posts", 'S4 add blog post "Seed blog post"')) {
+            if ($null -ne $blogWebFailure) {
+                Write-Warning "S4 post skipped: the blog subsite was not created."
+                Add-CreatedItem -Step 'S4' -Kind 'Blog post' -Url "$SiteUrl/blog/Lists/Posts" -Status "Skipped: blog subsite not created ($blogWebFailure)"
+            }
+            elseif ($PSCmdlet.ShouldProcess("$SiteUrl/blog/Lists/Posts", 'S4 add blog post "Seed blog post"')) {
                 try {
                     $blogConn = Connect-SeedSite -Url "$SiteUrl/blog"
                     Assert-TargetSite -Connection $blogConn
@@ -1054,7 +1071,11 @@ try {
     # -----------------------------------------------------------------------------------------
     # S12 publishing page with page fields set (WRITE) - refused on or after 2027-03-01
     # -----------------------------------------------------------------------------------------
-    if (-not $SkipPublishing) {
+    if (-not $SkipPublishing -and $null -ne $pubWebFailure) {
+        Write-Warning "S12 skipped: the publishing subsite was not created."
+        Add-CreatedItem -Step 'S12' -Kind 'Publishing page with fields (ArticleLeft)' -Url (ConvertTo-AbsoluteUrl $s12Url) -Status "Skipped: publishing subsite not created ($pubWebFailure)"
+    }
+    elseif (-not $SkipPublishing) {
         if ($PSCmdlet.ShouldProcess((ConvertTo-AbsoluteUrl $s12Url), 'S12 create publishing page (ArticleLeft) and set Title, PublishingPageContent, PublishingRollupImage and ArticleByLine')) {
             try {
                 Assert-PublishingAllowed

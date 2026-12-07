@@ -174,6 +174,22 @@ describe('scripts/SEED-TEST-SITE.ps1', () => {
     expect(seedText.indexOf("Write local JSON seed manifest")).toBeGreaterThan(finallyAt);
   });
 
+  it('labels failed and skipped rows with object type none (live run: they showed as "setting")', () => {
+    expect(seedText).toMatch(/ValidateSet\([^)]*'contentUpdate', 'none'\)/);
+    expect(seedText).toMatch(/\$Status\.StartsWith\('Failed'\) -or \$Status\.StartsWith\('Skipped'\)\) \{\s*\$ObjectType = 'none'/);
+  });
+
+  it('skips the S3 page, S12 and the S4 post when their subsite could not be created (live run: tenant blocks subsites)', () => {
+    expect(seedText).toContain('$pubWebFailure = $_.Exception.Message');
+    expect(seedText).toContain('$blogWebFailure = $_.Exception.Message');
+    const s3Page = seedText.indexOf("'S3 create publishing page (ArticleLeft)'");
+    expect(seedText.lastIndexOf('if ($null -ne $pubWebFailure)', s3Page)).toBeGreaterThan(seedText.indexOf('$pubWebFailure = $_.Exception.Message'));
+    const s4Post = seedText.indexOf('\'S4 add blog post "Seed blog post"\'');
+    expect(seedText.lastIndexOf('if ($null -ne $blogWebFailure)', s4Post)).toBeGreaterThan(seedText.indexOf('$blogWebFailure = $_.Exception.Message'));
+    const s12 = seedText.indexOf("'S12 create publishing page (ArticleLeft)");
+    expect(seedText.lastIndexOf('-not $SkipPublishing -and $null -ne $pubWebFailure', s12)).toBeGreaterThan(0);
+  });
+
   it('records which cmdlets were verified', () => {
     expect(seedText).toContain('CMDLET VERIFICATION');
     expect(seedText).toContain('https://raw.githubusercontent.com/pnp/powershell/dev/documentation/');
