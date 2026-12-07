@@ -321,6 +321,7 @@ describe('check an HTML page', () => {
     expect(textOf(report.querySelector('[data-testid="check-axe"]') as HTMLElement)).toContain(
       'Ran (version 4.14.1): 1 violation(s), 2 item(s) needing review.'
     );
+    expect(report.querySelector('[data-testid="check-axe-not-run"]')).toBeNull();
     const summaryRows = Array.prototype.slice.call(
       (report.querySelector('[data-testid="check-summary"]') as HTMLElement).querySelectorAll('tbody tr')
     ) as HTMLElement[];
@@ -415,6 +416,9 @@ describe('check an HTML page', () => {
     expect(report.innerHTML).not.toContain('<img');
     expect(report.innerHTML).not.toContain('<script');
     expect(textOf(report.querySelector('[data-testid="check-axe"]') as HTMLElement)).toContain('Did not run');
+    expect(textOf(report.querySelector('[data-testid="check-axe-not-run"]') as HTMLElement)).toContain(
+      'static accessibility checks only'
+    );
     expect(report.querySelectorAll('[data-testid="check-finding"]').length).toBe(4);
     expect(textOf(report)).toContain('Critical');
   });

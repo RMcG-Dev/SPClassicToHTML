@@ -88,6 +88,14 @@ describe('writeCheckReportHtml', () => {
     expect(html).toContain('The brand check was not run because no site theme tokens were supplied.');
     expect(html).toContain('No findings in this category.');
   });
+
+  it('says plainly when the rendered axe audit did not run', () => {
+    const r = hostileReport();
+    r.axe = { ran: false, error: 'the rendered audit did not finish in time' };
+    const html = writeCheckReportHtml(r);
+    expect(html).toContain('rendered audit with axe-core: DID NOT RUN (the rendered audit did not finish in time)');
+    expect(html).toContain('static accessibility rules only');
+  });
 });
 
 describe('writeCheckReportJson', () => {

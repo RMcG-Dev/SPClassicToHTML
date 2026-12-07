@@ -190,7 +190,7 @@ export function createSandboxAxeRunner(options: ISandboxAxeRunnerOptions): IAxeR
         }
 
         win.addEventListener('message', onMessage);
-        timer.id = setTimeout(() => finish(failed(strings.TkAuditTimeout)), timeoutMs);
+        timer.id = setTimeout(() => finish(failed(strings.TkAuditTimeoutHostCsp)), timeoutMs);
         frame.setAttribute('srcdoc', srcdoc);
         host.appendChild(frame);
       });

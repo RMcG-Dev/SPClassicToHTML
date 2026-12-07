@@ -548,6 +548,8 @@
     "TkMegabytes": "{0} MB",
     "TkAuditFrameTitle": "Accessibility audit (hidden)",
     "TkAuditTimeout": "the rendered audit did not finish in time",
+    "TkAuditTimeoutHostCsp": "the rendered audit did not finish in time. On a SharePoint page the hidden audit frame inherits the page's Content Security Policy, which can stop the audit script from running",
+    "TkAxeNotRunWarning": "The rendered accessibility audit (axe-core) did not run, so this report has the static accessibility checks only. Review the page with a screen reader or an accessibility checker before you publish it.",
     "TkUploadHeading": "Upload to Site Pages",
     "TkUploadNeedsConvert": "Uploading needs Convert mode (Settings). Generating, previewing, checking and downloading work without it.",
     "TkUpIntro": "Upload the generated page to a site's Site Pages library. Each file needs your approval, and an existing file is never replaced.",

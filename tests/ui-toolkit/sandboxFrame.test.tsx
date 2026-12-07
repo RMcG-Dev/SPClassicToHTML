@@ -132,7 +132,9 @@ describe('createSandboxAxeRunner', () => {
     expect(frames().length).toBe(1);
     jest.advanceTimersByTime(1);
     const result = await p;
-    expect(result).toEqual({ ran: false, violations: [], incomplete: 0, error: 'the rendered audit did not finish in time' });
+    expect(result).toEqual({ ran: false, violations: [], incomplete: 0, error: expect.stringMatching(/^the rendered audit did not finish in time/) });
+    // Round 3 live finding: on SharePoint the srcdoc frame inherits the host header CSP, so say so.
+    expect(result.error).toMatch(/Content Security Policy/);
     expect(frames().length).toBe(0);
     expect(remove.mock.calls.some((c) => c[0] === 'message')).toBe(true);
   });
