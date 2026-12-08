@@ -283,8 +283,13 @@ function Get-FileState {
     # page as 'manual'; it never makes a page look unmodified.
     $modified = $null
     try {
-        $file = Get-PnPFile -Url $ServerRelativeUrl -ThrowExceptionIfFileNotFound -Connection $Connection -ErrorAction Stop
-        if ($null -ne $file) { $modified = ConvertTo-UtcSecond $file.TimeLastModified }
+        # No -ThrowExceptionIfFileNotFound here: live, that switch without -AsListItem made the call fail, so
+        # every page read as 'modified time cannot be read' (L-17a re-run, 2026-12-08). The file exists (read above).
+        $file = Get-PnPFile -Url $ServerRelativeUrl -Connection $Connection -ErrorAction Stop
+        if ($null -ne $file) {
+            $null = Get-PnPProperty -ClientObject $file -Property TimeLastModified -Connection $Connection
+            $modified = ConvertTo-UtcSecond $file.TimeLastModified
+        }
     }
     catch {
         if (Test-SafetyStop $_) { throw }

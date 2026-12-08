@@ -184,7 +184,11 @@ describe('scripts/RESET-SEED-SITE.ps1', () => {
       expect(body).toContain("UniqueId = ConvertTo-NormalGuid \"$($item.FieldValues['UniqueId'])\"");
       expect(body).toContain("Version = \"$($item.FieldValues['_UIVersionString'])\"");
       // The modified time comes from the File object (Get-PnPFile without -AsListItem).
-      expect(bodyCode).toMatch(/\$file = Get-PnPFile -Url \$ServerRelativeUrl -ThrowExceptionIfFileNotFound -Connection \$Connection -ErrorAction Stop\s*\n/);
+      // Live (L-17a re-run): -ThrowExceptionIfFileNotFound without -AsListItem made this call fail every time,
+      // so the File read must not use it, and must load TimeLastModified explicitly.
+      expect(bodyCode).toMatch(/\$file = Get-PnPFile -Url \$ServerRelativeUrl -Connection \$Connection -ErrorAction Stop\s*\n/);
+      expect(bodyCode).not.toMatch(/\$file = Get-PnPFile[^\n]*-ThrowExceptionIfFileNotFound/);
+      expect(bodyCode).toMatch(/Get-PnPProperty -ClientObject \$file -Property TimeLastModified -Connection \$Connection/);
       expect(bodyCode).toMatch(/\$modified = ConvertTo-UtcSecond \$file\.TimeLastModified/);
       expect(bodyCode).toMatch(/Modified = \$modified/);
       expect(body).not.toMatch(/FieldValues\['Modified'\]/);
