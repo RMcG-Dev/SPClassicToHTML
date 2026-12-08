@@ -636,3 +636,21 @@ $seed = Connect-PnPOnline -Url $SeedSiteUrl -Interactive -ClientId $ClientId -Re
 Get-PnPRecycleBinItem -FirstStage -Connection $seed | Select-Object LeafName, DirName, DeletedDate | Sort-Object DeletedDate -Descending | Select-Object -First 40
 Get-PnPListItem -List 'Site Pages' -PageSize 500 -Fields 'FileLeafRef' -Connection $seed | ForEach-Object { $_.FieldValues['FileLeafRef'] }
 # Report back: the reset log CSV (it holds URLs only) and anything listed as manual, failed or refused.
+
+
+ROUND 3 - STILL TO RUN BY THE OWNER (added 2026-12-08; all optional, none needed before review)
+-----------------------------------------------------------------------------------------------
+# R3-a  Unblock the variables file so batches run without a process-scoped Bypass (D-065). LOCAL only.
+Unblock-File C:\Projects\LIVE-RUN-VARS.ps1
+
+# R3-b  READ-ONLY reset dry run of the seed site, with the wave-1 rollback manifest only (the file name the build
+#       session saved; the copy you saved as rollback-manifest-wave-1.json is identical, so name one file only).
+. C:\Projects\LIVE-RUN-VARS.ps1
+$SeedManifests = @(Get-ChildItem -LiteralPath $LocalDir -Filter "seed-manifest-$SeedSite-*.local.json" | ForEach-Object FullName)
+$RollbackManifests = @(Join-Path $LocalDir 'rollback-manifest-wave-1-cv-4c040dfc.json')
+& (Join-Path $RepoRoot 'scripts\RESET-SEED-SITE.ps1') -SiteUrl $SeedSiteUrl -ManifestPath $SeedManifests -RollbackManifestPath $RollbackManifests -ClientId $ClientId -WhatIf
+
+# R3-c  WRITE (only when you want the seed site emptied; NOT needed for a demo, which uses the seed content):
+#       recycle bin only, seed site only, asks you to type the site name. The page edited in L-14f stays
+#       (listed as manual) unless you add -IncludeModified after checking it.
+& (Join-Path $RepoRoot 'scripts\RESET-SEED-SITE.ps1') -SiteUrl $SeedSiteUrl -ManifestPath $SeedManifests -RollbackManifestPath $RollbackManifests -ClientId $ClientId

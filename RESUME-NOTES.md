@@ -17,10 +17,14 @@ step that is not PASS. Never repeat a completed WRITE step: check the tenant sta
 - L-0, L-1a, L-2 (2026-12-05). L-1c to L-1g, L-3b, L-4, L-8a, L-8b, L-3, L-5, L-13, L-7, L-11a/c/d, L-10,
   L-16 (no-op path), L-3 redeploy, L-6, L-14 (a to f, see R2), L-15a/c, L-17a (2026-12-08).
 
+- Phase F (2026-12-08): WS-P, WS-Q, WS-R, WS-S merged, plus review fixes; final package redeployed;
+  L-14e dry run (Create 0, Skip 3) and L-17a dry run (edited page manual) re-run and PASS.
+
 ## Next
-- Phase F fixes: WS-P (Convert names, titles, run history, two-column split), WS-Q (HTML classifier per the
-  page CSP), WS-R (toolkit save path, BOM, host theme), WS-S (RESET modified-time check). Then rebuild,
-  redeploy and re-run only the affected live steps (L-14e dry run, L-17a).
+- Owner: review and merge the work branch; decisions listed in the Round 3 report; optional commands in
+  LIVE-RUN-COMMANDS.txt "ROUND 3 - STILL TO RUN".
+- Not yet live-tested: the HTML page save path (L-15b, needs "Allow HTML files" confirmed), the web part's
+  rollback on live pages (needs a new wave in one browser session), publishing/blog pages and S8.
 
 ## Tenant state created by Round 3
 - Seed site (new classic team site, seed marker in its description) with S1, S2, S5, S6, S7, S9, S10, S11, S13, S14, S15. No S3, S4, S8, S12 (tenant blocks publishing and subsites; HTML pages feature not on the site at seeding).
